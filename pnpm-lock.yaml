@@ -224,6 +224,9 @@ importers:
       '@prospectflow/catalog':
         specifier: workspace:*
         version: link:../../packages/features/catalog
+      '@prospectflow/conversations':
+        specifier: workspace:*
+        version: link:../../packages/features/conversations
       '@prospectflow/crm':
         specifier: workspace:*
         version: link:../../packages/features/crm
@@ -233,6 +236,9 @@ importers:
       '@prospectflow/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@prospectflow/outreach':
+        specifier: workspace:*
+        version: link:../../packages/features/outreach
       '@prospectflow/prospecting':
         specifier: workspace:*
         version: link:../../packages/features/prospecting

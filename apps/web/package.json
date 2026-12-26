@@ -18,7 +18,9 @@
     "@prospectflow/workbooks": "workspace:*",
     "@prospectflow/crm": "workspace:*",
     "@prospectflow/enrichment": "workspace:*",
-    "@prospectflow/prospecting": "workspace:*"
+    "@prospectflow/prospecting": "workspace:*",
+    "@prospectflow/outreach": "workspace:*",
+    "@prospectflow/conversations": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.6"
