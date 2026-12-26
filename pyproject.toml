@@ -35,7 +35,7 @@ namespaces = false
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-prospectflow = ["templates/*.html", "templates/components/*.html", "locales/*.json", "static/css/*.css", "static/js/*.js", "static/brand/*.svg"]
+prospectflow = ["templates/*.html", "templates/components/*.html", "locales/*.json", "static/css/*.css", "static/js/*.js", "static/brand/*.svg", "static/web/*.html", "static/web/assets/*"]
 "prospectflow.ui_kit.prospectflow_ui_kit" = ["templates/pf_ui/*.html", "static/*.css", "static/*.woff2", "static/*.txt"]
 
 [tool.ruff]

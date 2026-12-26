@@ -8,6 +8,7 @@ Rode com:
 
 import importlib.util
 import json
+import os
 import queue
 import socket
 import threading
@@ -42,6 +43,7 @@ from prospectflow.interfaces.http import outreach as outreach_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
 from prospectflow.interfaces.http.locales import register_locales
+from prospectflow.interfaces.http.workspace import render_workspace
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
 from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 
@@ -78,6 +80,7 @@ app = Flask(
 register_locales(app, messages_for)
 register_ui_kit(app)
 app.config["JSON_AS_ASCII"] = False
+app.config["PROSPECTFLOW_REACT_PREVIEW"] = os.environ.get("PROSPECTFLOW_REACT_PREVIEW") == "1"
 
 # Estado global
 _state: dict[str, Any] = {
@@ -293,6 +296,8 @@ def _autoconv_log(msg: str, level: str = "info") -> None:
 # Rotas
 @app.route("/")
 def index() -> ResponseReturnValue:
+    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
+        return render_workspace(PACKAGE_ROOT / "static")
     return render_template("index.html", demo_mode=request.environ.get("prospectflow.demo", False))
 
 
@@ -658,11 +663,15 @@ def leads_filtros() -> ResponseReturnValue:
 
 @app.route("/central")
 def central_leads() -> ResponseReturnValue:
+    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
+        return render_workspace(PACKAGE_ROOT / "static")
     return render_template("central.html")
 
 
 @app.route("/relatorio")
 def relatorio_mobile() -> ResponseReturnValue:
+    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
+        return render_workspace(PACKAGE_ROOT / "static")
     return render_template("report.html")
 
 

@@ -13,7 +13,9 @@
     "build:ui": "turbo run build",
     "storybook": "pnpm --filter @prospectflow/ui-kit storybook",
     "build:storybook": "pnpm --filter @prospectflow/ui-kit build:storybook",
-    "test:storybook": "pnpm --filter @prospectflow/ui-kit test:a11y"
+    "test:storybook": "pnpm --filter @prospectflow/ui-kit test:a11y",
+    "web:bundle": "pnpm --filter @prospectflow/web build && node scripts/prepare-web-bundle.mjs --write",
+    "web:bundle:check": "pnpm --filter @prospectflow/web build && node scripts/prepare-web-bundle.mjs"
   },
   "devDependencies": {
     "turbo": "2.11.17",

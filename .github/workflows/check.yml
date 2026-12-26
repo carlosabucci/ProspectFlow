@@ -79,7 +79,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:ui
-      - run: pnpm build:ui
+      - run: pnpm web:bundle:check
 
   storybook:
     runs-on: ubuntu-latest

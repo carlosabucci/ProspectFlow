@@ -9,11 +9,12 @@ import time
 import venv
 from collections.abc import Iterator
 from contextlib import contextmanager
+from http.cookiejar import CookieJar
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPCookieProcessor, build_opener, urlopen
 from zipfile import ZipFile
 
 
@@ -24,10 +25,17 @@ def _port() -> int:
 
 
 @contextmanager
-def _local_process(command: list[str], folder: Path, port: int) -> Iterator[str]:
+def _local_process(
+    command: list[str], folder: Path, port: int, *, react: bool = False
+) -> Iterator[str]:
     origin = f"http://127.0.0.1:{port}"
     env = {**os.environ, "PROSPECTFLOW_HOME": str(folder / "workspace")}
     env.pop("PYTHONPATH", None)
+    if react:
+        env["PROSPECTFLOW_REACT_PREVIEW"] = "1"
+        env["PATH"] = str(Path(command[0]).parent)
+    else:
+        env.pop("PROSPECTFLOW_REACT_PREVIEW", None)
     with (folder / "service.log").open("w+", encoding="utf-8") as log:
         with subprocess.Popen(
             command, cwd=folder, env=env, stdout=log, stderr=subprocess.STDOUT
@@ -56,6 +64,11 @@ def _assert_wheel_contents(wheel: Path) -> None:
     with ZipFile(wheel) as archive:
         filenames = set(archive.namelist())
     assert "prospectflow/templates/index.html" in filenames
+    assert "prospectflow/static/web/index.html" in filenames
+    assert any(
+        name.startswith("prospectflow/static/web/assets/index-") and name.endswith(".js")
+        for name in filenames
+    )
     assert "prospectflow/templates/components/crm.html" in filenames
     assert "core/lead_scorer.py" in filenames
     assert "server.py" in filenames
@@ -106,6 +119,34 @@ for family in ("geist", "playfair-display"):
     assert client.get(f"/ui-kit/{family}-latin-wght.woff2").data.startswith(b"wOF2")
 """
     subprocess.run([python, "-c", program], cwd=folder, check=True)
+
+
+def _assert_react(origin: str, *, demo: bool) -> None:
+    import re
+
+    client = build_opener(HTTPCookieProcessor(CookieJar()))
+    asset_paths: set[str] = set()
+    for route in ("/?lang=en", "/central", "/relatorio"):
+        with client.open(f"{origin}{route}", timeout=4) as response:
+            assert response.status == 200
+            assert "Cookie" in response.headers["Vary"]
+            source = response.read().decode()
+            assert '<html lang="en" data-locale="en">' in source
+            assert f'data-demo="{str(demo).lower()}"' in source
+            assert '<div id="root"></div>' in source
+            asset_paths.update(re.findall(r'(?:src|href)="(/static/web/assets/[^"]+)"', source))
+    assert any(path.endswith(".js") for path in asset_paths)
+    assert any(path.endswith(".css") for path in asset_paths)
+    for asset in sorted(asset_paths):
+        with client.open(f"{origin}{asset}", timeout=4) as response:
+            assert response.status == 200
+            assert len(response.read()) > 200
+    try:
+        client.open(f"{origin}/api/does-not-exist", timeout=4)
+    except HTTPError as error:
+        assert error.code == 404
+    else:
+        raise AssertionError("Unknown API paths must not fall back to React")
 
 
 def main() -> None:
@@ -161,8 +202,15 @@ def main() -> None:
             with urlopen(f"{origin}/api/leads/preview/demo-leads.xlsx", timeout=3) as response:
                 fixture = json.load(response)
                 assert "Ateliê Aurora" in str(fixture)
+        port = _port()
+        with _local_process(
+            [command, "--no-browser", "--port", str(port)], folder, port, react=True
+        ) as origin:
+            _assert_react(origin, demo=False)
+        with _local_process([demo], folder, 5050, react=True) as origin:
+            _assert_react(origin, demo=True)
         print(
-            "Both wheels installed outside the checkout; app commands and standalone Flask kit passed."
+            "Both wheels installed outside the checkout; Flask and React candidate passed without Node."
         )
 
 
