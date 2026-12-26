@@ -2227,9 +2227,18 @@ def enrich_completo():
 @app.route("/api/proposal/gerar", methods=["POST"])
 def proposal_gerar():
     """Gera proposta comercial HTML personalizada para um lead."""
-    data     = request.json or {}
-    lead     = data.get("lead", {})
-    servicos = data.get("servicos", None)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"erro": "Envie os dados da proposta em JSON"}), 400
+    lead = data.get("lead", {})
+    servicos = data.get("servicos")
+    precos = data.get("precos", {})
+    if not isinstance(lead, dict) or not isinstance(precos, dict):
+        return jsonify({"erro": "Dados da proposta inválidos"}), 400
+    if servicos is not None and (
+        not isinstance(servicos, list) or any(not isinstance(item, str) for item in servicos)
+    ):
+        return jsonify({"erro": "Seleção de serviços inválida"}), 400
 
     try:
         from core.proposal import gerar_proposta_html
@@ -2244,10 +2253,14 @@ def proposal_gerar():
     }
 
     try:
-        html = gerar_proposta_html(lead, autor, servicos)
+        html = gerar_proposta_html(lead, autor, servicos, precos)
         return jsonify({"html": html, "ok": True})
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except ValueError as e:
+        return jsonify({"erro": str(e)}), 400
+    except Exception:
+        app.logger.exception("Falha ao gerar proposta")
+        return jsonify({"erro": "Não foi possível gerar a proposta"}), 500
+
 
 
 @app.route("/api/proposal/precos", methods=["GET"])
