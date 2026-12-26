@@ -6,7 +6,7 @@ Rode com:
     python server.py
 """
 
-from flask import Flask, render_template, jsonify, request, Response, send_file
+from flask import Flask, render_template, jsonify, request, Response
 import threading
 import queue
 import json
@@ -22,6 +22,8 @@ import importlib.util
 import webbrowser
 
 import importlib.util as ilu
+
+from prospectflow.web import workbooks as workbook_views
 
 try:
     from core.enricher import (
@@ -340,70 +342,17 @@ def status():
 
 @app.route("/api/leads")
 def list_leads():
-    files = []
-    for f in sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True):
-        try:
-            stat  = f.stat()
-            rows  = "?"
-            nicho = cidade = ""
-            try:
-                import openpyxl
-                wb = openpyxl.load_workbook(str(f), read_only=True, data_only=True)
-                ws = wb["Leads"]
-                rows = max(0, ws.max_row - 1)
-                nicho  = str(ws.cell(2, 2).value or "")
-                cidade = str(ws.cell(2, 3).value or "")
-                wb.close()
-            except Exception:
-                pass
-            files.append({
-                "name":  f.name,
-                "nicho": nicho,
-                "cidade": cidade,
-                "size":  _fmt_size(stat.st_size),
-                "date":  datetime.fromtimestamp(stat.st_mtime).strftime("%d/%m/%Y %H:%M"),
-                "rows":  rows,
-            })
-        except Exception:
-            pass
-    return jsonify({"files": files})
+    return workbook_views.list_leads(LEADS_DIR)
 
 
 @app.route("/api/leads/preview/<path:filename>")
 def preview_lead(filename):
-    safe = Path(filename).name
-    path = LEADS_DIR / safe
-    if not path.exists():
-        return jsonify({"error":"Nao encontrado"}), 404
-    try:
-        import openpyxl
-        wb   = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
-        ws   = wb["Leads"]
-        hdrs = [ws.cell(1, c).value for c in range(1, min(ws.max_column+1, 20))]
-        rows = []
-        for r in range(2, min(ws.max_row+1, 52)):
-            row = [str(ws.cell(r, c).value or "") for c in range(1, min(ws.max_column+1, 20))]
-            if any(v for v in row):
-                rows.append(row)
-        wb.close()
-        return jsonify({"headers":hdrs,"rows":rows,"total":ws.max_row-1})
-    except Exception as e:
-        return jsonify({"error":str(e)}), 500
+    return workbook_views.preview_lead(LEADS_DIR, filename)
 
 
 @app.route("/api/leads/download/<path:filename>")
 def download_lead(filename):
-    safe = Path(filename).name
-    path = LEADS_DIR / safe
-    if not path.exists():
-        return jsonify({"error":"Nao encontrado"}), 404
-    return send_file(str(path), as_attachment=True, download_name=safe)
-
-
-def _fmt_size(b: int) -> str:
-    if b < 1024:    return f"{b} B"
-    if b < 1048576: return f"{b/1024:.1f} KB"
-    return f"{b/1048576:.1f} MB"
+    return workbook_views.download_lead(LEADS_DIR, filename)
 
 
 # Rotas de Envio Automatico
