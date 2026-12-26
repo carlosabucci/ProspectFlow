@@ -4,7 +4,7 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 
 ## Where things live
 
-- `apps/api/src/prospectflow/app.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
+- `apps/api/src/prospectflow/bootstrap/server.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
 - `apps/api/src/prospectflow/interfaces/http/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
 - `apps/api/src/prospectflow/infrastructure/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
 - `apps/api/src/core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
