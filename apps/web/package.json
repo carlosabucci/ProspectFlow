@@ -14,7 +14,8 @@
     "@prospectflow/report": "workspace:*",
     "@prospectflow/catalog": "workspace:*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@prospectflow/workbooks": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.6"

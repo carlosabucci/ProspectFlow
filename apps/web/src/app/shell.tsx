@@ -41,6 +41,8 @@ export function WorkspaceShell({
       /* optional preference */
     }
   }, [compact]);
+  const homeTab =
+    path === '/' ? (new URLSearchParams(location.search).get('tab') ?? 'dashboard') : '';
   const compactLabel = t(compact ? 'Expandir barra lateral' : 'Recolher barra lateral');
   const brand = (
     <a className="pf-brand" href="/" aria-label="ProspectFlow">
@@ -67,7 +69,14 @@ export function WorkspaceShell({
       <nav className="ui-nav tab-nav" aria-label={t('Áreas do ProspectFlow')}>
         <p className="ui-nav-label">{t('Área de trabalho')}</p>
         {primaryTabs.map(([id, text, glyph]) => (
-          <a key={id} className="ui-nav-item" title={t(text)} data-nav={id} href={`/?tab=${id}`}>
+          <a
+            key={id}
+            className="ui-nav-item"
+            title={t(text)}
+            data-nav={id}
+            aria-current={homeTab === id ? 'page' : undefined}
+            href={`/?tab=${id}${locale === 'en' ? '&lang=en' : ''}`}
+          >
             <Icon name={glyph} />
             <span>{t(text)}</span>
           </a>
