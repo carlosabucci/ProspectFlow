@@ -23,6 +23,8 @@ import webbrowser
 
 import importlib.util as ilu
 
+from core.proposal import PROPOSAL_CHOICES
+
 try:
     from core.enricher import (
         enriquecer_cnpj, buscar_dono_telefone, extrair_emails_do_site,
@@ -231,7 +233,11 @@ def _autoconv_log(msg: str, level: str = "info"):
 # Rotas
 @app.route("/")
 def index():
-    return render_template("index.html", demo_mode=request.environ.get("prospectflow.demo", False))
+    return render_template(
+        "index.html",
+        demo_mode=request.environ.get("prospectflow.demo", False),
+        proposal_choices=PROPOSAL_CHOICES,
+    )
 
 
 @app.route("/api/data")

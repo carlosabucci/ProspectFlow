@@ -6,8 +6,8 @@ import sys
 
 def main() -> None:
     checks = (
-        ("ruff", "check", "scripts", "tests"),
-        ("ruff", "format", "--check", "scripts", "tests"),
+        ("ruff", "check", "scripts", "tests", "core/proposal.py"),
+        ("ruff", "format", "--check", "scripts", "tests", "core/proposal.py"),
         ("mypy",),
         ("unittest", "discover", "-v"),
         ("compileall", "-q", "server.py", "core", "scripts", "tests"),

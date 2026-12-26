@@ -7,7 +7,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["scripts", "tests"]
+files = ["scripts", "tests", "core/proposal.py"]
 strict = true
 follow_imports = "silent"
 

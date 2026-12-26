@@ -15,7 +15,11 @@ from scripts.demo import demo_storage, read_only_demo
 
 @Request.application
 def crm_test_app(request: Request) -> Response:
-    if (request.method, request.path) in {("GET", "/"), ("PATCH", "/api/crm/status")}:
+    if (request.method, request.path) in {
+        ("GET", "/"),
+        ("PATCH", "/api/crm/status"),
+        ("POST", "/api/proposal/gerar"),
+    }:
         return Response.from_app(server.app, request.environ)
     return Response.from_app(read_only_demo, request.environ)
 
@@ -40,6 +44,27 @@ def verify(browser: Browser, origin: str, output: Path | None) -> None:
             ]:
                 page.get_by_role("button", name=tab, exact=True).click()
                 expect(page.locator(f"main #page-{slug}")).to_be_visible()
+            if width == 1280:
+                page.get_by_role("button", name="Proposta", exact=True).click()
+                page.get_by_role("button", name="Gerar prévia").click()
+                expect(page.locator("#proposalMessage")).to_have_text(
+                    "Selecione pelo menos um serviço"
+                )
+                page.get_by_role("textbox", name="Empresa", exact=True).fill(
+                    "Estúdio Aurora & Filhos"
+                )
+                page.get_by_role("checkbox", name="Site profissional").check()
+                page.get_by_role("spinbutton", name="Valor de Site profissional").fill("1450.50")
+                page.get_by_role("button", name="Gerar prévia").click()
+                preview = page.frame_locator("#propPreview")
+                expect(preview.get_by_role("heading", level=1)).to_contain_text(
+                    "Estúdio Aurora & Filhos"
+                )
+                expect(preview.locator(".por")).to_have_text("R$ 1.450,50")
+                if output:
+                    page.locator("#propPreview").scroll_into_view_if_needed()
+                    page.screenshot(path=output / "proposal-preview.png", animations="disabled")
+                page.get_by_role("button", name="CRM", exact=True).click()
             expect(page.locator("#crmStatTotal")).to_have_text("4")
             expect(page.locator("#kanbanBoard .crm-card")).to_have_count(4)
             search = page.get_by_role("searchbox", name="Buscar lead")

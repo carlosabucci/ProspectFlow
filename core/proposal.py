@@ -49,6 +49,11 @@ UI_SERVICES: dict[str, ServicePrice] = {
     "consultoria": {"de": 500, "por": 500, "descricao": "Consultoria digital"},
 }
 CATALOG = {**PRECOS_PADRAO, **UI_SERVICES}
+PROPOSAL_CHOICES = (
+    ("site", UI_SERVICES["site"]["descricao"], UI_SERVICES["site"]["por"]),
+    ("seo", "SEO / Google", 800),  # Existing browser default; the unpriced API default stays 890.
+    *((key, item["descricao"], item["por"]) for key, item in UI_SERVICES.items() if key != "site"),
+)
 PRICE_PATTERN = re.compile(r"[0-9]{1,12}(?:\.[0-9]{1,2})?")
 
 
@@ -103,6 +108,7 @@ def gerar_proposta_html(
     total_ref = f'<div class="de">De {_brl(total_de)}</div>' if total_de > total_por else ""
 
     data_hoje = datetime.now().strftime("%d/%m/%Y")
+    context_line = " · ".join(part for part in (nicho, cidade, f"Emitida em {data_hoje}") if part)
     analysis = lead.get("_analise_site", {})
     analysis = analysis if isinstance(analysis, dict) else {}
     problems = analysis.get("problemas") or []
@@ -136,13 +142,13 @@ def gerar_proposta_html(
 <title>Proposta Comercial — {nome_empresa}</title>
 <style>
   body {{ font-family: 'Segoe UI', sans-serif; color: #333; max-width: 800px; margin: 0 auto; padding: 40px 20px; background: #f9f9f9; }}
-  .header {{ background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 40px; border-radius: 16px; margin-bottom: 30px; }}
-  .header h1 {{ margin: 0 0 8px; font-size: 28px; }}
-  .header p {{ margin: 0; opacity: 0.8; }}
+  .header {{ background: #fff; border: 1px solid #e1e1e5; color: #1d1d1f; padding: 32px; border-radius: 16px; margin-bottom: 20px; }}
+  .header h1 {{ margin: 0 0 8px; font-size: 28px; font-weight: 600; overflow-wrap: anywhere; }}
+  .header p {{ margin: 0; color: #57575d; }}
   .card {{ background: white; border-radius: 12px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }}
   .price-box {{ background: linear-gradient(135deg, #2d6a4f, #40916c); color: white; border-radius: 12px; padding: 24px; text-align: center; }}
   .price-box .de {{ font-size: 18px; opacity: 0.7; text-decoration: line-through; }}
-  .price-box .por {{ font-size: 42px; font-weight: bold; }}
+  .price-box .por {{ font-size: 36px; font-weight: 600; color: #005ea8; font-variant-numeric: tabular-nums; }}
   .footer {{ text-align: center; color: #999; font-size: 13px; margin-top: 30px; }}
   table {{ width: 100%; border-collapse: collapse; }}
   td {{ padding: 12px; border-bottom: 1px solid #eee; }}
@@ -151,21 +157,20 @@ def gerar_proposta_html(
   .problem-list li {{ margin-bottom: 8px; color: #c0392b; }}
   .opp-list li {{ margin-bottom: 8px; color: #27ae60; }}
   .cta {{ background: #1a1a2e; color: white; padding: 20px 30px; border-radius: 12px; text-align: center; }}
-  .cta a {{ color: #4fc3f7; text-decoration: none; font-weight: bold; font-size: 18px; }}
+  .cta a {{ color: #c7e1fc; text-decoration: none; font-weight: bold; font-size: 18px; }}
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div style="font-size:13px;opacity:0.6;margin-bottom:8px">PROPOSTA COMERCIAL EXCLUSIVA</div>
-  <h1>Transformação Digital para<br><span style="color:#4fc3f7">{nome_empresa}</span></h1>
-  <p>{nicho.title()} · {cidade} · Emitida em {data_hoje}</p>
+  <h1>Proposta para {nome_empresa}</h1>
+  <p>{context_line}</p>
 </div>
 
 {diagnostic}
 
 <div class="card">
-  <h2 style="margin-top:0">Serviços Propostos</h2>
+  <h2 style="margin-top:0">Serviços propostos</h2>
   <table>
     <thead>
       <tr style="background:#f5f5f5">
@@ -183,7 +188,7 @@ def gerar_proposta_html(
 <div class="price-box">
   {total_ref}
   <div class="por">{_brl(total_por)}</div>
-  <div style="margin-top:8px;opacity:0.9">Investimento total (oferta especial)</div>
+  <div style="margin-top:8px;opacity:0.9">Investimento total</div>
   <div style="margin-top:16px;font-size:13px;opacity:0.7">Proposta válida por 7 dias · Parcelamento disponível</div>
 </div>
 

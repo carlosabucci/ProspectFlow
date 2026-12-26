@@ -1,0 +1,54 @@
+<section class="page proposal-page" id="page-proposta" aria-labelledby="proposalTitle">
+  <style>
+    .proposal-page.active { display: grid; gap: 20px; }
+    .proposal-page h2 { font-size: 28px; font-weight: 600; }
+    .proposal-page p { color: #57575d; margin-top: 4px; }
+    .proposal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: 16px; }
+    .proposal-panel { display: grid; gap: 12px; min-width: 0; padding: 16px; background: #fff; border: 1px solid #e1e1e5; border-radius: 12px; }
+    .proposal-panel h3 { font-size: 16px; font-weight: 600; }
+    .proposal-panel label { display: grid; gap: 4px; color: #57575d; font-size: 13px; }
+    .proposal-panel input:not([type=checkbox]) { width: 100%; min-height: 36px; padding: 8px; font: inherit; border: 1px solid #d2d2d7; border-radius: 8px; color: #1d1d1f; }
+    .proposal-row { display: grid; grid-template-columns: minmax(0, 1fr) 116px; align-items: end; gap: 12px; }
+    .proposal-panel .proposal-option { display: flex; align-items: center; gap: 8px; min-height: 36px; color: #1d1d1f; }
+    .proposal-panel input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
+    .proposal-panel .btn-primary { border-radius: 8px; min-height: 36px; justify-self: start; }
+    .proposal-preview { display: grid; gap: 8px; }
+    .proposal-preview[hidden] { display: none; }
+    .proposal-preview iframe { width: 100%; min-height: 600px; border: 1px solid #e1e1e5; border-radius: 12px; background: #fff; }
+    @media (max-width: 700px) { .proposal-grid { grid-template-columns: 1fr; } }
+  </style>
+  <header>
+    <h2 id="proposalTitle">Gerador de propostas</h2>
+    <p>Confira os serviços e valores antes de compartilhar a proposta</p>
+  </header>
+  <form class="proposal-grid" id="proposalForm">
+    <section class="proposal-panel">
+      <h3>Dados do lead</h3>
+      <label>Nome do contato<input id="propNome"></label>
+      <label>Empresa<input id="propEmpresa"></label>
+      <label>Telefone<input id="propTelefone" type="tel"></label>
+      <label>Email<input id="propEmail" type="email"></label>
+      <label>Cidade<input id="propCidade"></label>
+      <label>Nicho ou segmento<input id="propNicho"></label>
+    </section>
+    <section class="proposal-panel">
+      <h3>Serviços e preços</h3>
+      {% for key, name, price in proposal_choices %}
+      <div class="proposal-row">
+        <label class="proposal-option"><input type="checkbox" class="prop-servico" value="{{ key }}">{{ name }}</label>
+        <label>Valor (R$)<input aria-label="Valor de {{ name }}" type="number" data-servico="{{ key }}" value="{{ price }}" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      {% endfor %}
+      {% if demo_mode %}
+      <p>A demonstração não gera propostas</p>
+      {% else %}
+      <button class="btn-primary" type="submit" id="proposalGenerate">Gerar prévia</button>
+      {% endif %}
+      <p id="proposalMessage" role="status"></p>
+    </section>
+  </form>
+  <section id="propPreviewWrap" class="proposal-preview" aria-labelledby="proposalPreviewTitle" hidden>
+    <h3 id="proposalPreviewTitle">Prévia da proposta</h3>
+    <iframe id="propPreview" title="Prévia da proposta" sandbox=""></iframe>
+  </section>
+</section>

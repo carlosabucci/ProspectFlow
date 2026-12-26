@@ -12,6 +12,7 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Browser: dashboard → Planilhas → preview | `python -m scripts.capture_demo` | Verified in Chromium with demo data |
 | Browser CRM | `python -m scripts.check_browser` verifies lookup, filters, update and reload against the real Flask API and a synthetic workbook | Verified in Chromium |
 | Live discovery, enrichment providers, Gmail, WhatsApp and LLMs | No provider calls made; changes there need dedicated fixtures and separate review | Not run |
-| Original SSE workers, proposal interaction, mobile and Windows/macOS execution | Not covered by the initial slice | Not run locally |
+| Proposal preview, service selections, and prices | `tests/test_proposal.py` and `python -m scripts.check_browser` verify exact totals and validation | Verified offline and in Chromium |
+| Original SSE workers and Windows/macOS browser execution | Not covered by these checks | Not run locally |
 
 To reproduce: `python -m scripts.check`. Every extraction should preserve covered behavior and add characterization for the specific boundary it moves. Passing this suite does not certify untested parts of the product.
