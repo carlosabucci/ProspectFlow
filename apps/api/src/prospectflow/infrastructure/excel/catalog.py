@@ -7,6 +7,7 @@ import openpyxl
 
 from prospectflow.domain.catalog import CatalogFacets, LeadRecord
 from prospectflow.domain.prospecting.contact import classificar_telefone
+from prospectflow.infrastructure.excel.workbooks import workspace_workbooks
 
 
 class WorkbookCatalog:
@@ -15,9 +16,7 @@ class WorkbookCatalog:
 
     def _paths(self) -> Iterator[Path]:
         for directory in self._directories:
-            yield from sorted(
-                directory.glob("*.xlsx"), key=lambda path: path.stat().st_mtime, reverse=True
-            )
+            yield from workspace_workbooks(directory)
 
     def leads(self) -> Iterator[LeadRecord]:
         names: set[str] = set()

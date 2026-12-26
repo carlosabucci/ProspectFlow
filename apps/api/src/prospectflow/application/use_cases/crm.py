@@ -23,7 +23,11 @@ class CRMService:
 
     def board(self) -> dict[str, Any]:
         metadata = self._store.load()
-        self._read_legacy_send_log()
+        try:
+            self._read_legacy_send_log()
+        except (OSError, ValueError):
+            # The board does not use send history; outreach still fails closed.
+            pass
         leads: list[dict[str, Any]] = []
         kanban: dict[str, list[dict[str, Any]]] = {status: [] for status in CRM_STATUSES}
         for row in self._read_leads():

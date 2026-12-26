@@ -9,7 +9,7 @@ from prospectflow.application.use_cases.enrichment import EnrichmentService
 def build_enrichment() -> EnrichmentService | None:
     try:
         from prospectflow.infrastructure.providers import enrichment
-    except Exception as error:
-        print(f"[warn] core/enricher nao carregado: {error}")
+    except Exception:
+        print("[warn] Provedor de enriquecimento indisponivel")
         return None
     return EnrichmentService(cast(EnrichmentProvider, enrichment))

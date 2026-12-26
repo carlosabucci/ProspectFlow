@@ -4,12 +4,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from prospectflow.domain.crm import WorkbookLead
+from prospectflow.infrastructure.excel.workbooks import workspace_workbooks
 
 
 def read_crm_leads(leads_dir: Path) -> Iterator[WorkbookLead]:
     import openpyxl
 
-    files = sorted(leads_dir.glob("*.xlsx"), key=lambda path: path.stat().st_mtime, reverse=True)
+    files = workspace_workbooks(leads_dir)
     for path in files[:20]:
         try:
             workbook = openpyxl.load_workbook(str(path), read_only=True, data_only=True)

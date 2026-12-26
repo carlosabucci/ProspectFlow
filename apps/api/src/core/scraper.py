@@ -68,13 +68,13 @@ def _salvar_emergencia():
             print(f"{len(leads)} leads salvos em: {arquivo}")
             return
         except Exception as e:
-            print(f"Falha xlsx ({e}), tentando JSON...")
+            print("Falha xlsx, tentando JSON...")
     ts     = datetime.now().strftime("%Y%m%d_%H%M%S")
     backup = arquivo.replace(".xlsx", f"_backup_{ts}.json") if arquivo else f"leads_backup_{ts}.json"
     try:
         save_json_locked(Path(backup), json.loads(json.dumps(leads, default=str)))
     except Exception as e:
-        print(f"Falha ao salvar: {e}")
+        print("Falha ao salvar")
 
 
 def _handler_ctrl_c(sig, frame):

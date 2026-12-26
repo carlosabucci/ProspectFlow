@@ -1,6 +1,5 @@
 """Run the existing conversation provider on the existing local thread."""
 
-import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -55,28 +54,31 @@ def run_conversation(
     agente.historico   = historico
     set_agent(agente)
 
-    orig = sys.stdout
+    def report(*parts: object, **_format: object) -> None:
+        message = " ".join(str(part) for part in parts).strip()
+        if not message:
+            return
+        normalized = message.lower()
+        if "erro" in normalized or "falhou" in normalized:
+            level = "error"
+        elif "aviso" in normalized or "bot" in normalized:
+            level = "warn"
+        elif "enviada" in normalized or "resposta" in normalized or "pronto" in normalized:
+            level = "success"
+        elif "aguard" in normalized or "ciclo" in normalized or "===" in normalized:
+            level = "dim"
+        else:
+            level = "info"
+        log(message, level)
+        if "respondido" in normalized:
+            state["stats"]["respondidos"] += 1
+        elif "automatica" in normalized or "bot" in normalized:
+            state["stats"]["bots_ignorados"] += 1
+        elif "sem interesse" in normalized:
+            state["stats"]["sem_interesse"] += 1
+        notify({"type": "stats", "data": dict(state["stats"])})
 
-    class _ACWriter:
-        def write(self_, t):
-            if t and t.strip():
-                s = t.strip()
-                lvl = "info"
-                if any(x in s for x in ("ERRO", "erro", "falhou", "Erro")): lvl = "error"
-                elif any(x in s for x in ("Aviso", "aviso", "Bot")): lvl = "warn"
-                elif any(x in s for x in ("enviada", "Resposta", "pronto")): lvl = "success"
-                elif any(x in s for x in ("Aguard", "Ciclo", "===")): lvl = "dim"
-                log(s, lvl)
-                if "respondido" in s.lower():
-                    state["stats"]["respondidos"] += 1
-                elif "automatica" in s.lower() or "bot" in s.lower():
-                    state["stats"]["bots_ignorados"] += 1
-                elif "sem interesse" in s.lower():
-                    state["stats"]["sem_interesse"] += 1
-                notify({"type": "stats", "data": dict(state["stats"])})
-        def flush(self_): pass
-
-    sys.stdout = _ACWriter()
+    agente.report = report
 
     try:
         log(
@@ -87,7 +89,6 @@ def run_conversation(
     except Exception:
         log("Falha no provedor de conversas", "error")
     finally:
-        sys.stdout = orig
         try:
             agente.fechar()
         except Exception:

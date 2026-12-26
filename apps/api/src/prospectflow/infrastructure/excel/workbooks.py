@@ -26,6 +26,18 @@ def existing_workbook(directory: Path, name: str) -> Path | None:
         return None
 
 
+def workspace_workbooks(directory: Path) -> list[Path]:
+    candidates: list[tuple[float, Path]] = []
+    for entry in directory.glob("*.xlsx"):
+        path = existing_workbook(directory, entry.name)
+        if path is not None:
+            try:
+                candidates.append((path.stat().st_mtime, path))
+            except OSError:
+                continue
+    return [path for _, path in sorted(candidates, key=lambda pair: pair[0], reverse=True)]
+
+
 def outreach_workbook(value: str, *directories: Path) -> Path | None:
     candidate = Path(value)
     for directory in directories:
@@ -43,10 +55,7 @@ class LocalWorkbookStore:
 
     def summaries(self) -> list[WorkbookSummary]:
         files: list[tuple[float, WorkbookSummary]] = []
-        for entry in self._directory.glob("*.xlsx"):
-            path = existing_workbook(self._directory, entry.name)
-            if path is None:
-                continue
+        for path in workspace_workbooks(self._directory):
             try:
                 stat = path.stat()
                 rows: str | int = "?"

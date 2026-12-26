@@ -95,7 +95,14 @@ def run_outreach(
             notify({"type": "rate", "data": dict(state["rate"])})
         else:
             ja_enviados_email.add(chave)
-        save_sent(envios_log)
+        try:
+            save_sent(envios_log)
+        except (OSError, ValueError):
+            state["should_stop"] = True
+            state["persistence_failed"] = True
+            log("Nao foi possivel registrar o envio. O job foi interrompido.", "error")
+            return False
+        return True
 
     def _aplicar_rate_limit_pos_wa():
         nonlocal envios_sessao_wa
@@ -284,7 +291,8 @@ def run_outreach(
                         sent_ch.append("email")
                         state["stats"]["emails"] += 1
                         log(f"Email {nome_str} -> {email_dest}", "success")
-                        _registrar_envio("email", email_key, nome=nome_str, nicho=nicho, cidade=cidade)
+                        if not _registrar_envio("email", email_key, nome=nome_str, nicho=nicho, cidade=cidade):
+                            break
                         time.sleep(3 + random.uniform(0, 2))
                     except Exception:
                         log(f"Erro Email ({nome_str})", "error")
@@ -314,7 +322,8 @@ def run_outreach(
                                 state["stats"]["whatsapp"] += 1
                                 aviso = " sem confirmacao visual" if res["motivo"] == "sem_confirmacao_visual" else ""
                                 log(f"WA {nome_str} -> {num_intl}{aviso}", "success")
-                                _registrar_envio("whatsapp", wa_key, nome=nome_str, nicho=nicho, cidade=cidade)
+                                if not _registrar_envio("whatsapp", wa_key, nome=nome_str, nicho=nicho, cidade=cidade):
+                                    break
                                 _aplicar_rate_limit_pos_wa()
                                 if state["should_stop"]:
                                     break
@@ -344,7 +353,8 @@ def run_outreach(
                             sent_ch.append("whatsapp")
                             state["stats"]["whatsapp"] += 1
                             log(f"WA {nome_str} -> {num_intl} (sem verificacao)", "warn")
-                            _registrar_envio("whatsapp", wa_key, nome=nome_str, nicho=nicho, cidade=cidade)
+                            if not _registrar_envio("whatsapp", wa_key, nome=nome_str, nicho=nicho, cidade=cidade):
+                                break
                             _aplicar_rate_limit_pos_wa()
                             if state["should_stop"]:
                                 break
@@ -389,7 +399,7 @@ def run_outreach(
         f"{state['stats']['errors']} erros.",
         "success")
 
-    if params.get("auto_conversa") and not conversation_state["running"]:
+    if params.get("auto_conversa") and not state.get("persistence_failed") and not conversation_state["running"] and not conversation_state.get("worker_active"):
         log("Iniciando Auto Conversa automaticamente...", "info")
         conversation_state["running"]     = True
         conversation_state["should_stop"] = False

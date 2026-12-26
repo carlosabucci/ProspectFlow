@@ -167,14 +167,10 @@ def formatar_numero_wa(telefone: str) -> str:
 
 # Persistencia
 def carregar_historico() -> dict:
-    p = Path(HISTORICO_FILE)
-    if p.exists():
-        try:
-            with open(p, encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {}
+    try:
+        return JsonRecords(Path(HISTORICO_FILE)).read()
+    except FileNotFoundError:
+        return {}
 
 
 def salvar_historico(historico: dict):
@@ -314,7 +310,7 @@ def verificar_ollama(ollama_url: str, modelo: str) -> bool:
     except requests.exceptions.ConnectionError:
         return False
     except Exception as e:
-        print(f"  Aviso: Erro verificando Ollama: {e}")
+        print("  Aviso: Erro verificando Ollama")
         return False
 
 
@@ -374,7 +370,7 @@ def gerar_resposta_ollama(
     except requests.exceptions.Timeout:
         print("  Ollama timeout — modelo demorou demais, tente um modelo menor")
     except Exception as e:
-        print(f"  Erro Ollama: {e}")
+        print("  Erro Ollama")
 
     return ""
 
@@ -791,6 +787,7 @@ class AutoConversador:
         pausa_resposta: int = 5,
         profile_dir: str = WA_PROFILE_DIR,
     ):
+        self.report = print
         self.modelo = modelo
         self.ollama_url = ollama_url
         self.intervalo = intervalo
@@ -829,11 +826,11 @@ class AutoConversador:
         self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
         self._page.set_default_timeout(30000)
 
-        print("Abrindo WhatsApp Web...")
+        self.report("Abrindo WhatsApp Web...")
         if primeiro_uso:
-            print("Primeiro uso — escaneie o QR code (ate 90s)...")
+            self.report("Primeiro uso — escaneie o QR code (ate 90s)...")
         else:
-            print("Perfil salvo — entrando automaticamente...")
+            self.report("Perfil salvo — entrando automaticamente...")
 
         self._page.goto("https://web.whatsapp.com", wait_until="domcontentloaded", timeout=30000)
 
@@ -842,9 +839,9 @@ class AutoConversador:
                 ", ".join(self._SEL_CHAT_LIST),
                 timeout=90000,
             )
-            print("WhatsApp Web pronto!\n")
+            self.report("WhatsApp Web pronto!\n")
         except Exception:
-            print("Aviso: Nao confirmou o login — verifique o navegador e pressione Enter.")
+            self.report("Aviso: Nao confirmou o login — verifique o navegador e pressione Enter.")
             input()
 
     def fechar(self):
@@ -1019,7 +1016,7 @@ class AutoConversador:
                 pass
 
         if not input_el:
-            print("  Campo de texto nao encontrado")
+            self.report("  Campo de texto nao encontrado")
             return False
 
         try:
@@ -1040,7 +1037,7 @@ class AutoConversador:
             return True
 
         except Exception as e:
-            print(f"  Erro ao enviar mensagem: {e}")
+            self.report("  Erro ao enviar mensagem")
             return False
 
     def _aguardar_chat_carregar(self) -> bool:
@@ -1128,7 +1125,7 @@ class AutoConversador:
             return False
 
         if _eh_bot(ultima["texto"]):
-            print(f"  Mensagem automatica detectada — registrando sem responder")
+            self.report(f"  Mensagem automatica detectada — registrando sem responder")
             hist.setdefault("mensagens", []).append({
                 "de":    "eles",
                 "texto": ultima["texto"],
@@ -1140,10 +1137,10 @@ class AutoConversador:
             salvar_historico(self.historico)
             return False
 
-        print(f"  Mensagem: {ultima['texto'][:90]}")
+        self.report("  Mensagem recebida")
 
         if _eh_sem_interesse(ultima["texto"]):
-            print(f"  Lead sinalizou sem interesse — encerrando cortesmente")
+            self.report(f"  Lead sinalizou sem interesse — encerrando cortesmente")
             msg_encerramento = gerar_resposta_ollama(
                 ollama_url=self.ollama_url,
                 modelo=self.modelo,
@@ -1169,7 +1166,7 @@ class AutoConversador:
             salvar_historico(self.historico)
             return True
 
-        print(f"  Gerando resposta ({self.modelo})...")
+        self.report(f"  Gerando resposta ({self.modelo})...")
         resposta = gerar_resposta_ollama(
             ollama_url=self.ollama_url,
             modelo=self.modelo,
@@ -1181,15 +1178,15 @@ class AutoConversador:
         )
 
         if not resposta:
-            print(f"  Nao gerou resposta — pulando")
+            self.report(f"  Nao gerou resposta — pulando")
             return False
 
-        print(f"  Resposta: {resposta[:100]}{'...' if len(resposta) > 100 else ''}")
+        self.report("  Resposta gerada")
 
         time.sleep(self.pausa_resposta)
 
         if not self._enviar_mensagem_chat(resposta):
-            print(f"  Falha ao enviar")
+            self.report(f"  Falha ao enviar")
             return False
 
         ts = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -1202,7 +1199,7 @@ class AutoConversador:
         self.historico[numero] = hist
         salvar_historico(self.historico)
 
-        print(f"  Resposta enviada!")
+        self.report(f"  Resposta enviada!")
         return True
 
     _JS_UNREAD_NUMBERS = """
@@ -1265,10 +1262,10 @@ class AutoConversador:
         try:
             numeros_raw = page.evaluate(self._JS_UNREAD_NUMBERS) or []
         except Exception as e:
-            print(f"  JS sidebar falhou: {e}")
+            self.report("  Leitura da barra lateral falhou")
 
         if numeros_raw:
-            print(f"  {len(numeros_raw)} numero(s) com mensagem nao lida detectado(s)")
+            self.report(f"  {len(numeros_raw)} numero(s) com mensagem nao lida detectado(s)")
         else:
             total_badges = 0
             for sel in self._SEL_UNREAD_BADGE:
@@ -1291,17 +1288,17 @@ class AutoConversador:
                     break
 
             if not numero or not info:
-                print(f"  {variacoes} — nao autorizado")
+                self.report(f"  {variacoes} — nao autorizado")
                 continue
 
             if numero in self._processados_ciclo:
                 continue
 
             nome = info.get("nome") or numero
-            print(f"  Autorizado: {nome} ({numero})")
+            self.report(f"  Autorizado: {nome} ({numero})")
 
             if not self._navegar_para_numero(numero):
-                print(f"  Nao conseguiu abrir chat de {numero}")
+                self.report(f"  Nao conseguiu abrir chat de {numero}")
                 continue
 
             if self._processar_chat(numero, info):
@@ -1328,39 +1325,39 @@ class AutoConversador:
         if not ativos:
             return
 
-        print(f"\n  Verificando {len(ativos)} contato(s) com conversa ativa...")
+        self.report(f"\n  Verificando {len(ativos)} contato(s) com conversa ativa...")
 
         for numero, info in ativos.items():
             nome = info.get("nome") or numero
-            print(f"  -> {nome[:45]}...", end="", flush=True)
+            self.report(f"  -> {nome[:45]}...", end="", flush=True)
 
             try:
                 if not self._navegar_para_numero(numero):
-                    print(" inacessivel")
+                    self.report(" inacessivel")
                     continue
 
                 respondeu = self._processar_chat(numero, info)
-                print(" " + ("respondido" if respondeu else "sem novidades"))
+                self.report(" " + ("respondido" if respondeu else "sem novidades"))
 
                 if respondeu:
                     self._processados_ciclo.add(numero)
 
             except Exception as e:
-                print(f" {str(e)[:50]}")
+                self.report(" Falha ao consultar o contato")
 
             self._voltar_para_lista()
             time.sleep(2)
 
     def rodar(self):
         """Loop principal de monitoramento do WhatsApp."""
-        print(f"\n{'='*62}")
-        print(f"  AUTO CONVERSA — WhatsApp + Ollama ({self.modelo})")
-        print(f"{'='*62}")
-        print(f"  Contatos autorizados : {len(self.autorizados)}")
-        print(f"  Conversas no historico: {len(self.historico)}")
-        print(f"  Intervalo de varredura: {self.intervalo}s")
-        print(f"  Pausa antes de responder: {self.pausa_resposta}s")
-        print(f"  [Ctrl+C para parar com seguranca]\n")
+        self.report(f"\n{'='*62}")
+        self.report(f"  AUTO CONVERSA — WhatsApp + Ollama ({self.modelo})")
+        self.report(f"{'='*62}")
+        self.report(f"  Contatos autorizados : {len(self.autorizados)}")
+        self.report(f"  Conversas no historico: {len(self.historico)}")
+        self.report(f"  Intervalo de varredura: {self.intervalo}s")
+        self.report(f"  Pausa antes de responder: {self.pausa_resposta}s")
+        self.report(f"  [Ctrl+C para parar com seguranca]\n")
 
         ciclo = 0
 
@@ -1369,29 +1366,29 @@ class AutoConversador:
             self._processados_ciclo = set()
             agora = datetime.now().strftime("%H:%M:%S")
 
-            print(f"\n[{agora}] -- Ciclo #{ciclo} --")
+            self.report(f"\n[{agora}] -- Ciclo #{ciclo} --")
 
             try:
                 n_respostas = self._monitorar_sidebar()
 
                 if n_respostas == 0:
-                    print("  Nenhuma mensagem nova no sidebar")
+                    self.report("  Nenhuma mensagem nova no sidebar")
 
                 if ciclo % 5 == 0:
                     self._verificar_contatos_ativos()
 
             except Exception as e:
-                print(f"  Aviso: Erro no ciclo #{ciclo}: {e}")
+                self.report(f"  Aviso: Erro no ciclo #{ciclo}")
 
-            print(f"  Proxima varredura em {self.intervalo}s...")
+            self.report(f"  Proxima varredura em {self.intervalo}s...")
             for _ in range(self.intervalo):
                 if not self._rodando:
                     break
                 time.sleep(1)
 
-        print("\nEncerrando auto conversa...")
+        self.report("\nEncerrando auto conversa...")
         salvar_historico(self.historico)
-        print("Historico salvo. Ate mais!")
+        self.report("Historico salvo. Ate mais!")
 
 
 # CLI
@@ -1433,7 +1430,7 @@ def main():
         print(f"  Verificando Ollama ({args.modelo})...")
 
         if not verificar_ollama(args.ollama_url, args.modelo):
-            print(f"\nOllama nao disponivel em {args.ollama_url}")
+            print("\nOllama nao disponivel")
             sys.exit(1)
 
         agente = AutoConversador(
@@ -1480,7 +1477,7 @@ def main():
             try:
                 verifier.iniciar()
             except Exception as e:
-                print(f"Erro ao iniciar WhatsApp Web: {e}")
+                print("Erro ao iniciar WhatsApp Web")
                 sys.exit(1)
 
         try:

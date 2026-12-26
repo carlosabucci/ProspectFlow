@@ -27,27 +27,6 @@ def run_prospecting(
     scraper._GUI_MODE = True
     spec.loader.exec_module(scraper)
 
-    orig = sys.stdout
-
-    class _Writer:
-        def write(self_, t):
-            if t.strip():
-                s = t.strip()
-                if any(x in s for x in ("leads salvos","salvo")):
-                    lvl = "success"
-                elif "ERRO" in s or "erro" in s or "Erro" in s:
-                    lvl = "error"
-                elif any(x in s for x in ("Aviso","Duplicado","pulando","interrompido")):
-                    lvl = "warn"
-                elif any(x in s for x in ("---","===","Buscando","Max:")):
-                    lvl = "dim"
-                else:
-                    lvl = "info"
-                log(s, lvl)
-        def flush(self_): pass
-
-    sys.stdout = _Writer()
-
     cidades           = params["cidades"];   nichos      = params["nichos"]
     max_leads         = params["max_leads"]; auto_save   = params["auto_save"]
     buscar_cnpj       = params["cnpj"];      precos      = params["precos"]
@@ -218,10 +197,10 @@ def run_prospecting(
                                  "--leads", out, "--fallback"],
                                 capture_output=True, text=True, encoding="utf-8", timeout=300
                             )
-                            if r.stdout:
-                                for line in r.stdout.split("\n"):
-                                    if line.strip():
-                                        log(line.strip(), "info")
+                            if r.returncode != 0:
+                                log("Erro gerador email", "error")
+                            else:
+                                log("Gerador de emails concluiu", "success")
                         except Exception:
                             log("Erro gerador email", "error")
                 else:
@@ -241,7 +220,6 @@ def run_prospecting(
             break
 
     finally:
-        sys.stdout = orig
         state["running"]     = False
         state["should_stop"] = False
         push_stats()

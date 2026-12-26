@@ -33,7 +33,7 @@ from prospectflow.bootstrap.records import build_conversation_records, build_out
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.events import Event
 from prospectflow.infrastructure.events.queues import QueueEventSource, ReplayWindow
-from prospectflow.infrastructure.excel.workbooks import existing_workbook, outreach_workbook
+from prospectflow.infrastructure.excel.workbooks import outreach_workbook, workspace_workbooks
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
 from prospectflow.infrastructure.jobs.prospecting import run_prospecting
@@ -370,6 +370,7 @@ def _finish_job(
     finally:
         state["running"] = False
         state["should_stop"] = False
+        interrupted = interrupted or state.pop("persistence_failed", False)
         try:
             _journal().mark(name, "interrupted" if interrupted else "idle")
         except (OSError, ValueError):
@@ -377,7 +378,7 @@ def _finish_job(
             log("Nao foi possivel salvar o estado do job.", "error")
         state["interrupted"] = interrupted
         state["worker_active"] = False
-        notify({"type": "running", "data": False})
+        notify({"type": "running", "data": False, "interrupted": interrupted})
 
 
 # Rotas
@@ -507,15 +508,7 @@ def download_lead(filename: str) -> ResponseReturnValue:
 def send_files() -> ResponseReturnValue:
     files = []
     for directory, label in ((LEADS_DIR, "leads"), (BASE_DIR, "raiz")):
-        entries = []
-        for item in directory.glob("*.xlsx"):
-            workbook = existing_workbook(directory, item.name)
-            if workbook is not None:
-                try:
-                    entries.append((workbook.stat().st_mtime, workbook))
-                except OSError:
-                    continue
-        for _, workbook in sorted(entries, reverse=True):
+        for workbook in workspace_workbooks(directory):
             files.append({"name": workbook.name, "path": str(workbook), "dir": label})
     return jsonify({"files": files})
 
