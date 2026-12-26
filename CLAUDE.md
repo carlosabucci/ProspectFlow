@@ -9,7 +9,7 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 - `apps/api/src/prospectflow/infrastructure/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
 - `apps/api/src/core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
 - `apps/api/src/prospectflow/templates/` and `apps/api/src/prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
-- `apps/api/src/prospectflow/ui_kit/`: installable Jinja shell and visual primitives. Do not import product code here.
+- `packages/ui-kit/`: shared React shell and visual primitives. Do not import product code here.
 - `scripts/`: checks and the isolated demo. `apps/api/tests/` holds HTTP and storage characterization with temporary fixtures.
 - `docs/`: architecture, parity evidence, operations and decisions.
 

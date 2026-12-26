@@ -78,7 +78,7 @@ def read_only_demo(request: Request) -> Response:
         return Response(status=204)  # A safe empty stream; no workers run.
     if request.path == "/api/captcha/status":
         return Response('{"pendente":false}', content_type="application/json")
-    if request.path not in DEMO_READS and not request.path.startswith(("/static/", "/ui-kit/")):
+    if request.path not in DEMO_READS and not request.path.startswith("/static/web/"):
         return Response("Not available in the demo", status=404)
     request.environ["prospectflow.demo"] = True
     from prospectflow import app as server

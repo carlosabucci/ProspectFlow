@@ -8,7 +8,6 @@ Rode com:
 
 import importlib.util
 import json
-import os
 import queue
 import socket
 import threading
@@ -19,7 +18,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request
 from flask.typing import ResponseReturnValue
 
 from prospectflow.application.use_cases.catalog import CatalogService
@@ -30,7 +29,6 @@ from prospectflow.bootstrap.records import build_conversation_records, build_out
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.events import Event
 from prospectflow.infrastructure.events.queues import QueueEventSource
-from prospectflow.infrastructure.i18n.catalog import messages_for
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
 from prospectflow.infrastructure.jobs.prospecting import run_prospecting
@@ -45,7 +43,6 @@ from prospectflow.interfaces.http.events import event_response
 from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.interfaces.http.workspace import render_workspace
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
-from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 
 _enrichment = build_enrichment()
 
@@ -65,8 +62,6 @@ def _get_local_ip() -> str:
 BASE_DIR = workspace_root()
 LEADS_DIR = BASE_DIR / "data" / "leads"
 LOGS_DIR = BASE_DIR / "data" / "logs"
-TMPL_DIR = PACKAGE_ROOT / "templates"
-TMPL_DIR.mkdir(exist_ok=True)
 LEADS_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -75,12 +70,10 @@ _CRM_FILE = LOGS_DIR / "crm_status.json"
 app = Flask(
     "prospectflow.app",
     root_path=str(PACKAGE_ROOT),
-    template_folder=str(TMPL_DIR),
+    template_folder=None,
 )
-register_locales(app, messages_for)
-register_ui_kit(app)
+register_locales(app)
 app.config["JSON_AS_ASCII"] = False
-app.config["PROSPECTFLOW_REACT_PREVIEW"] = os.environ.get("PROSPECTFLOW_REACT_PREVIEW") == "1"
 
 # Estado global
 _state: dict[str, Any] = {
@@ -296,9 +289,7 @@ def _autoconv_log(msg: str, level: str = "info") -> None:
 # Rotas
 @app.route("/")
 def index() -> ResponseReturnValue:
-    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
-        return render_workspace(PACKAGE_ROOT / "static")
-    return render_template("index.html", demo_mode=request.environ.get("prospectflow.demo", False))
+    return render_workspace(PACKAGE_ROOT / "static")
 
 
 @app.route("/api/data")
@@ -663,16 +654,12 @@ def leads_filtros() -> ResponseReturnValue:
 
 @app.route("/central")
 def central_leads() -> ResponseReturnValue:
-    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
-        return render_workspace(PACKAGE_ROOT / "static")
-    return render_template("central.html")
+    return render_workspace(PACKAGE_ROOT / "static")
 
 
 @app.route("/relatorio")
 def relatorio_mobile() -> ResponseReturnValue:
-    if app.config["PROSPECTFLOW_REACT_PREVIEW"]:
-        return render_workspace(PACKAGE_ROOT / "static")
-    return render_template("report.html")
+    return render_workspace(PACKAGE_ROOT / "static")
 
 
 # Log persistente de envios (anti-duplicata cross-session)

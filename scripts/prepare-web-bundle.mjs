@@ -22,6 +22,12 @@ async function bundle(path, subpath = '') {
 }
 
 const built = await bundle(source);
+for (const file of ['geist-OFL.txt', 'playfair-display-OFL.txt']) {
+  built.set(
+    `licenses/${file}`,
+    await readFile(new URL(`../packages/ui-kit/src/tokens/${file}`, import.meta.url)),
+  );
+}
 assert.ok(built.has('index.html') && built.size >= 3, 'Incomplete Vite output');
 assert.match(built.get('index.html').toString(), /src="\/static\/web\/assets\/.+\.js"/);
 if (process.argv.includes('--write')) {

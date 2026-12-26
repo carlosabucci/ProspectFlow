@@ -35,8 +35,7 @@ namespaces = false
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-prospectflow = ["templates/*.html", "templates/components/*.html", "locales/*.json", "static/css/*.css", "static/js/*.js", "static/brand/*.svg", "static/web/*.html", "static/web/assets/*"]
-"prospectflow.ui_kit.prospectflow_ui_kit" = ["templates/pf_ui/*.html", "static/*.css", "static/*.woff2", "static/*.txt"]
+prospectflow = ["static/web/*.html", "static/web/assets/*", "static/web/licenses/*"]
 
 [tool.ruff]
 src = ["apps/api/src", "."]
@@ -81,4 +80,4 @@ layers = ["app", "bootstrap", "interfaces | infrastructure", "application", "dom
 name = "Application and domain must not import framework, provider or unlayered runtime code"
 type = "forbidden"
 source_modules = ["prospectflow.application", "prospectflow.domain"]
-forbidden_modules = ["core", "flask", "werkzeug", "openpyxl", "requests", "playwright", "prospectflow.paths", "prospectflow.cli", "prospectflow.demo", "prospectflow.ui_kit"]
+forbidden_modules = ["core", "flask", "werkzeug", "openpyxl", "requests", "playwright", "prospectflow.paths", "prospectflow.cli", "prospectflow.demo"]

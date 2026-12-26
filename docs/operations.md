@@ -11,15 +11,15 @@ python -m playwright install chromium
 python -m scripts.capture_demo
 ```
 
-Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser. For desktop and mobile CRM checks (including a real write to disposable fixture data), run `python -m scripts.check_browser`.
+Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser. For the desktop and mobile read-only browser check, run `python -m scripts.check_browser`. `pnpm exec playwright test` also checks a real CRM write to disposable fixture data.
 
 ## Distribution and workspace
 
 Build and install the wheel locally with `python -m pip wheel --no-deps --wheel-dir dist .` and `python -m pip install <wheel>`. The installed `prospectflow --no-browser` and `python -m prospectflow --no-browser` use the same loopback server. `prospectflow-demo` uses a disposable home in addition to its disposable workbook.
 
-For a wheel install, the default workspace is `~/.prospectflow`. Checkouts and editable installs keep their existing repo-relative `data`, configuration and browser profile paths. `PROSPECTFLOW_HOME` overrides the root in either mode. To keep using an existing checkout's data in the installed app, point that variable at the checkout; nothing is moved automatically. Code and templates are read from the installation, never from the writable workspace.
+For a wheel install, the default workspace is `~/.prospectflow`. Checkouts and editable installs keep their existing repo-relative `data`, configuration and browser profile paths. `PROSPECTFLOW_HOME` overrides the root in either mode. To keep using an existing checkout's data in the installed app, point that variable at the checkout; nothing is moved automatically. Python code and the built UI are read from the installation, never from the writable workspace.
 
-`python -m scripts.check_package` builds and installs the wheel in a fresh environment outside the checkout and checks the local and demo commands using HTTP. It verifies that credentials and data are absent from the wheel. It needs dependency download access but does not call product providers.
+`python -m scripts.check_package` builds and installs the wheel in a fresh environment outside the checkout and checks the local and demo commands using HTTP (`--browser` also renders the installed pages in Chromium). It verifies that credentials and data are absent from the wheel. It needs dependency download access but does not call product providers.
 
 ## Run the original app
 
@@ -33,7 +33,7 @@ Starting Flask does not configure any external provider. Do not use production a
 
 Brazilian Portuguese is the default. The PT and EN buttons switch the displayed interface and remember the choice in a browser cookie. You can also open `/?lang=en`, `/central?lang=en` or `/relatorio?lang=en`. Language does not change lead data, saved notes, API field names, currency, exported spreadsheets, or the language of provider-generated content and logs.
 
-English UI strings live in `apps/api/src/prospectflow/locales/en.json` and ship in the wheel. Add UI labels to the catalog when updating a template. The browser gate checks language switching, the CRM and spreadsheet preview, including that fixture names remain unchanged.
+English UI strings live in `packages/i18n/src/locales/en.json` and ship in the bundled UI. Add UI labels to the catalog when updating a React view. The browser gate checks language switching, the CRM and spreadsheet preview, including that fixture names remain unchanged.
 
 ## Verification
 

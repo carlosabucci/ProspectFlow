@@ -64,7 +64,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.13.14'
-      - run: uv run --locked --no-dev python -m scripts.check_package
+      - run: uv run --locked --no-dev python -m playwright install --with-deps chromium
+      - run: uv run --locked --no-dev python -m scripts.check_package --browser
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10

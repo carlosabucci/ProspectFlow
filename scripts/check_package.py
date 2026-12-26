@@ -1,7 +1,9 @@
 """Build a wheel, install it outside the checkout, and verify local HTTP behavior."""
 
+import argparse
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -25,17 +27,11 @@ def _port() -> int:
 
 
 @contextmanager
-def _local_process(
-    command: list[str], folder: Path, port: int, *, react: bool = False
-) -> Iterator[str]:
+def _local_process(command: list[str], folder: Path, port: int) -> Iterator[str]:
     origin = f"http://127.0.0.1:{port}"
     env = {**os.environ, "PROSPECTFLOW_HOME": str(folder / "workspace")}
     env.pop("PYTHONPATH", None)
-    if react:
-        env["PROSPECTFLOW_REACT_PREVIEW"] = "1"
-        env["PATH"] = str(Path(command[0]).parent)
-    else:
-        env.pop("PROSPECTFLOW_REACT_PREVIEW", None)
+    env["PATH"] = str(Path(command[0]).parent)
     with (folder / "service.log").open("w+", encoding="utf-8") as log:
         with subprocess.Popen(
             command, cwd=folder, env=env, stdout=log, stderr=subprocess.STDOUT
@@ -63,62 +59,21 @@ def _local_process(
 def _assert_wheel_contents(wheel: Path) -> None:
     with ZipFile(wheel) as archive:
         filenames = set(archive.namelist())
-    assert "prospectflow/templates/index.html" in filenames
+    retired = ("templates/", "ui_kit/", "static/brand/", "static/css/", "static/js/")
+    assert all(
+        not name.startswith(tuple(f"prospectflow/{part}" for part in retired)) for name in filenames
+    )
     assert "prospectflow/static/web/index.html" in filenames
     assert any(
         name.startswith("prospectflow/static/web/assets/index-") and name.endswith(".js")
         for name in filenames
     )
-    assert "prospectflow/templates/components/crm.html" in filenames
+    for license_file in ("geist-OFL.txt", "playfair-display-OFL.txt"):
+        assert f"prospectflow/static/web/licenses/{license_file}" in filenames
     assert "core/lead_scorer.py" in filenames
     assert "server.py" in filenames
     forbidden = {".env", "config.json", "credentials.json", "token.json", "data", "wa_profile"}
     assert all(forbidden.isdisjoint(name.split("/")) for name in filenames)
-
-
-KIT_FILES = (
-    "static/workspace.css",
-    "static/geist-latin-wght.woff2",
-    "static/geist-OFL.txt",
-    "static/playfair-display-latin-wght.woff2",
-    "static/playfair-display-OFL.txt",
-    "templates/pf_ui/shell.html",
-    "templates/pf_ui/components.html",
-)
-
-
-def _assert_kit_assets(app_wheel: Path, kit_wheel: Path) -> None:
-    with ZipFile(app_wheel) as app, ZipFile(kit_wheel) as kit:
-        for file in KIT_FILES:
-            expected = kit.read(f"prospectflow_ui_kit/{file}")
-            assert expected == app.read(f"prospectflow/ui_kit/prospectflow_ui_kit/{file}")
-        assert all(
-            name.startswith(("prospectflow_ui_kit/", "prospectflow_ui_kit-"))
-            for name in kit.namelist()
-        )
-
-
-def _assert_standalone_install(python: str, folder: Path, kit: Path) -> None:
-    subprocess.run([python, "-m", "pip", "install", str(kit)], cwd=folder, check=True)
-    program = """
-from flask import Flask, render_template
-from jinja2 import DictLoader
-from prospectflow_ui_kit import register_ui_kit
-app = Flask(__name__)
-register_ui_kit(app)
-app.jinja_loader = DictLoader({
-    "demo.html": '''{% extends "pf_ui/shell.html" %}{% block content %}
-        {% from "pf_ui/components.html" import heading %}{{ heading("Standalone preview") }}
-        {% endblock %}'''
-})
-app.add_url_rule("/", view_func=lambda: render_template("demo.html"))
-client = app.test_client()
-assert b"Standalone preview" in client.get("/").data
-assert b"--ui-ink" in client.get("/ui-kit/workspace.css").data
-for family in ("geist", "playfair-display"):
-    assert client.get(f"/ui-kit/{family}-latin-wght.woff2").data.startswith(b"wOF2")
-"""
-    subprocess.run([python, "-c", program], cwd=folder, check=True)
 
 
 def _assert_react(origin: str, *, demo: bool) -> None:
@@ -149,7 +104,65 @@ def _assert_react(origin: str, *, demo: bool) -> None:
         raise AssertionError("Unknown API paths must not fall back to React")
 
 
+def verify_react_browser(
+    origin: str,
+    *,
+    demo: bool,
+    chrome: str | None = None,
+    output: Path | None = None,
+    width: int = 390,
+) -> None:
+    from playwright.sync_api import Route, expect, sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=chrome)
+        context = browser.new_context(viewport={"width": width, "height": 800})
+
+        def only_local(route: Route) -> None:
+            if route.request.url.startswith(f"{origin}/") and route.request.method == "GET":
+                route.continue_()
+            else:
+                route.abort()
+
+        context.route("**/*", only_local)
+        page = context.new_page()
+        pages = {
+            "/?lang=en": "Prospecting dashboard",
+            "/?tab=planilhas": "Saved spreadsheets",
+            "/?tab=crm": "Lead CRM",
+            "/?tab=enviar": "Outreach",
+            "/?tab=enriquecimento": "Lead enrichment",
+            "/central": "Lead catalog",
+            "/relatorio": "Outreach report",
+        }
+        for path, heading in pages.items():
+            page.goto(f"{origin}{path}", wait_until="domcontentloaded")
+            expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            if output:
+                slug = path.removeprefix("/").replace("?tab=", "").replace("?lang=en", "dashboard")
+                page.screenshot(path=output / f"installed-{slug}-{width}.png")
+        if demo:
+            page.goto(f"{origin}/?tab=planilhas")
+            page.get_by_role("button", name="Preview", exact=True).click()
+            expect(
+                page.get_by_role("dialog").get_by_text("Ateliê Aurora", exact=True)
+            ).to_be_visible()
+            page.keyboard.press("Escape")
+            page.goto(f"{origin}/")
+            expect(page.get_by_role("button", name="Start search", exact=True)).to_be_disabled()
+            page.goto(f"{origin}/?tab=enviar")
+            expect(page.get_by_role("button", name="Start outreach", exact=True)).to_be_disabled()
+        context.close()
+        browser.close()
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--browser", action="store_true", help="Check the installed UI with Chromium"
+    )
+    args = parser.parse_args()
     checkout = Path(__file__).resolve().parent.parent
     with TemporaryDirectory(prefix="prospectflow-package-") as directory:
         folder = Path(directory)
@@ -160,19 +173,26 @@ def main() -> None:
             if find_spec("pip") is not None
             else ["uv", "build", "--wheel", "--out-dir", str(dist), "--python", sys.executable]
         )
-        subprocess.run([*build, "."], cwd=checkout, check=True)
+        source = folder / "source"
+        source.mkdir()
+        for name in ("pyproject.toml", "requirements.txt", "README.md", "uv.lock", "LICENSE"):
+            path = checkout / name
+            if path.is_file():
+                shutil.copyfile(path, source / name)
+        shutil.copytree(
+            checkout / "apps" / "api" / "src",
+            source / "apps" / "api" / "src",
+            ignore=shutil.ignore_patterns("__pycache__", "*.egg-info", "build", "dist"),
+        )
+        subprocess.run([*build, "."], cwd=source, check=True)
         (wheel,) = dist.glob("prospectflow-*.whl")
-        subprocess.run([*build, "./apps/api/src/prospectflow/ui_kit"], cwd=checkout, check=True)
-        (kit_wheel,) = dist.glob("prospectflow_ui_kit-*.whl")
         _assert_wheel_contents(wheel)
-        _assert_kit_assets(wheel, kit_wheel)
         environment = folder / "environment"
         venv.EnvBuilder(with_pip=True).create(environment)
         bin_dir = environment / ("Scripts" if os.name == "nt" else "bin")
         suffix = ".exe" if os.name == "nt" else ""
         python = str(bin_dir / f"python{suffix}")
         subprocess.run([python, "-m", "pip", "install", str(wheel)], cwd=folder, check=True)
-        _assert_standalone_install(python, folder, kit_wheel)
         workspace = folder / "workspace"
         command = str(bin_dir / f"prospectflow{suffix}")
         help_result = subprocess.run(
@@ -180,37 +200,23 @@ def main() -> None:
         )
         assert b"--no-browser" in help_result.stdout
         port = _port()
+        chrome = os.environ.get("PROSPECTFLOW_CHROME")
         with _local_process([command, "--no-browser", "--port", str(port)], folder, port) as origin:
-            for route in ("/", "/central", "/relatorio"):
-                with urlopen(f"{origin}{route}", timeout=3) as response:
-                    assert response.status == 200
-            with urlopen(f"{origin}/?lang=en", timeout=3) as response:
-                assert b'<html lang="en">' in response.read()
-            with urlopen(f"{origin}/ui-kit/workspace.css", timeout=3) as response:
-                assert b"--ui-ink" in response.read()
-            for asset in ("wordmark.svg", "monogram.svg"):
-                with urlopen(f"{origin}/static/brand/{asset}", timeout=3) as response:
-                    assert response.headers.get_content_type() == "image/svg+xml"
-                    assert response.read().startswith(b"<svg")
-            with urlopen(f"{origin}/static/js/index.js", timeout=3) as response:
-                assert b"import" in response.read()
+            _assert_react(origin, demo=False)
+            if args.browser or chrome:
+                verify_react_browser(origin, demo=False, chrome=chrome)
             assert (workspace / "data" / "leads").is_dir()
         with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 5050))  # Fail rather than verifying another local server.
+            probe.bind(("127.0.0.1", 5050))
         demo = str(bin_dir / f"prospectflow-demo{suffix}")
         with _local_process([demo], folder, 5050) as origin:
-            with urlopen(f"{origin}/api/leads/preview/demo-leads.xlsx", timeout=3) as response:
-                fixture = json.load(response)
-                assert "Ateliê Aurora" in str(fixture)
-        port = _port()
-        with _local_process(
-            [command, "--no-browser", "--port", str(port)], folder, port, react=True
-        ) as origin:
-            _assert_react(origin, demo=False)
-        with _local_process([demo], folder, 5050, react=True) as origin:
             _assert_react(origin, demo=True)
+            if args.browser or chrome:
+                verify_react_browser(origin, demo=True, chrome=chrome)
+            with urlopen(f"{origin}/api/leads/preview/demo-leads.xlsx", timeout=3) as response:
+                assert "Ateliê Aurora" in str(json.load(response))
         print(
-            "Both wheels installed outside the checkout; Flask and React candidate passed without Node."
+            "ProspectFlow wheel installed outside the checkout; React served without Node in both modes."
         )
 
 

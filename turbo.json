@@ -24,12 +24,6 @@
       ],
       "outputs": []
     },
-    "lint:legacy": {
-      "cache": false
-    },
-    "test:legacy": {
-      "cache": false
-    },
     "@prospectflow/api-client#test": {
       "cache": false,
       "outputs": []

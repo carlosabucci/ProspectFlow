@@ -25,9 +25,9 @@ flowchart LR
 | `apps/api/src/core/discovery.py`, `apps/api/src/core/scraper.py`, `apps/api/src/core/enricher.py` | Catalog, discovery and enrichment |
 | `apps/api/src/core/lead_scorer.py` | Lead scoring |
 | `apps/api/src/core/email_generator.py`, `apps/api/src/core/email_sender.py`, `apps/api/src/core/whatsapp.py` | Outreach content and provider adapters; not exercised offline |
-| `apps/api/src/prospectflow/templates/` | Product views, shared workspace configuration and translation wiring |
-| `apps/api/src/prospectflow/static/` | Feature-specific styles, ES modules, event bindings and SSE presentation |
-| `apps/api/src/prospectflow/ui_kit/` | Standalone Flask distribution: workspace shell, Jinja macros, shared tokens and local fonts |
+| `apps/web/src/`, `packages/features/` | React application composition and isolated workspace views |
+| `apps/api/src/prospectflow/static/web/` | Reproducible Vite bundle shipped in the Python wheel |
+| `packages/ui-kit/`, `packages/i18n/` | Shared React components, tokens and translations |
 | `scripts/demo.py`, `scripts/capture_demo.py`, `apps/api/tests/` | Demo allowlist and capture, reproducible fixtures, characterization |
 
 The measured baseline at `6c755f9`: 41 Flask route declarations; `server.py` has 2,300 lines and the dashboard template has 2,759. The tests start at behavior boundaries rather than asserting on this layout.

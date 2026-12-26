@@ -5,8 +5,7 @@ from pathlib import Path
 
 from flask import Response, request
 
-from prospectflow.domain.locales import DEFAULT_LOCALE, parse_locale
-from prospectflow.interfaces.http.locales import COOKIE_NAME
+from prospectflow.interfaces.http.locales import current_locale
 
 
 @lru_cache(maxsize=2)
@@ -15,11 +14,7 @@ def _entry(static_directory: Path) -> str:
 
 
 def render_workspace(static_directory: Path) -> Response:
-    locale = (
-        parse_locale(request.args.get("lang"))
-        or parse_locale(request.cookies.get(COOKIE_NAME))
-        or DEFAULT_LOCALE
-    )
+    locale = current_locale()
     demo = "true" if request.environ.get("prospectflow.demo") is True else "false"
     page = (
         _entry(static_directory)

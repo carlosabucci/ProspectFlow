@@ -21,10 +21,12 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Browser CRM | `python -m scripts.check_browser` verifies lookup, filters, update and reload against the real Flask API and a synthetic workbook | Verified in Chromium |
 | Live discovery, enrichment providers, Gmail, WhatsApp and LLMs | No provider calls made; changes there need dedicated fixtures and separate review | Not run |
 | Browser workspace and locales | `scripts/check_browser.py` exercises seven views, PT and EN, at desktop and narrow widths | Verified in Chrome at 1280, 390 and 320 CSS px |
-| Dashboard search settings, progress and trend | `scripts/check_ui_state.py` intercepts the start request and supplies a fictional SSE stream | Verified UI contract, not live workers |
-| Conversation settings and history; site analysis | `scripts/check_ui_state.py` intercepts local requests and checks the payloads, dialog focus, and rendered results | Verified UI contract, no provider calls |
-| Full and compact brand variants | `scripts/check_ui_state.py` verifies image loading, favicon, keyboard toggle, navigation, persistence and 320 px fallback | Verified in Chrome |
+| Dashboard search settings, progress and trend | `tests/e2e/prospecting.spec.ts` intercepts the start request and supplies a fictional SSE stream | Verified UI contract, not live workers |
+| Conversation settings and history; site analysis | `tests/e2e/delivery.spec.ts` and `tests/e2e/enrichment.spec.ts` intercept local requests and checks the payloads, dialog focus, and rendered results | Verified UI contract, no provider calls |
+| Full and compact brand variants | `tests/e2e/brand.spec.ts` verifies image loading, favicon, keyboard toggle, navigation, persistence and 320 px fallback | Verified in Chrome |
 | Package boundary | `scripts/check_package.py` installs both wheels and exercises the UI kit in a separate Flask app outside the source tree | Verified locally |
 | Original SSE workers and Windows/macOS execution | Not run in the local review | Not run locally |
 
 To reproduce: `python -m scripts.check`. Every extraction should preserve covered behavior and add characterization for the specific boundary it moves. Passing this suite does not certify untested parts of the product.
+
+See the [React cutover matrix](react-parity.md) for packaged browser checks and remaining behavior gaps.

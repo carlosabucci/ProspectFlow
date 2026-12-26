@@ -7,8 +7,8 @@
   },
   "scripts": {
     "lint:ui": "eslint packages apps/web --no-error-on-unmatched-pattern && pnpm format:check",
-    "test:ui": "turbo run test test:legacy",
-    "check:ui": "pnpm lint:ui && turbo run typecheck test lint:legacy test:legacy",
+    "test:ui": "turbo run test",
+    "check:ui": "pnpm lint:ui && turbo run typecheck test",
     "format:check": "prettier --check \"packages/**/*.{ts,tsx,mjs,json}\" \"apps/web/**/*.{ts,tsx,mjs,json}\"",
     "build:ui": "turbo run build",
     "storybook": "pnpm --filter @prospectflow/ui-kit storybook",

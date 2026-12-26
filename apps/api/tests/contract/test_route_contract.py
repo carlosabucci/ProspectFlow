@@ -15,7 +15,7 @@ class RouteContractTest(TestCase):
         actual = [
             {"endpoint": rule.endpoint, "path": rule.rule, "methods": sorted(rule.methods or [])}
             for rule in app.url_map.iter_rules()
-            if not rule.rule.startswith(("/static/", "/ui-kit/"))
+            if not rule.rule.startswith("/static/")
         ]
         actual.sort(key=lambda row: (str(row["path"]), str(row["endpoint"])))
         self.assertEqual(actual, json.loads(FIXTURE.read_text(encoding="utf-8")))

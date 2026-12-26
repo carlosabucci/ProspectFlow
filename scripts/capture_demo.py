@@ -16,7 +16,7 @@ def capture(browser: Browser, origin: str, output: Path) -> None:
     with browser.new_context(viewport={"width": 1280, "height": 820}) as context:
 
         def allow_local_only(route: Route) -> None:
-            if route.request.url.startswith(f"{origin}/"):
+            if route.request.url.startswith(f"{origin}/") and route.request.method == "GET":
                 route.continue_()
             else:
                 route.abort()
@@ -24,20 +24,20 @@ def capture(browser: Browser, origin: str, output: Path) -> None:
         context.route("**/*", allow_local_only)
         page = context.new_page()
         page.goto(origin, wait_until="domcontentloaded")
-        page.locator("#estadoSel option[value=PR]").wait_for(state="attached")
+        page.get_by_role("heading", name="Painel de prospecção", exact=True).wait_for()
         page.screenshot(path=output / "dashboard.png", animations="disabled")
-        page.get_by_role("button", name="Planilhas", exact=True).click()
+        page.get_by_role("link", name="Planilhas", exact=True).click()
         page.get_by_text("demo-leads.xlsx", exact=True).wait_for()
         page.screenshot(path=output / "spreadsheets.png", animations="disabled")
-        page.get_by_title("Visualizar", exact=True).click()
+        page.get_by_role("button", name="Visualizar", exact=True).click()
         page.get_by_text("Ateliê Aurora", exact=True).wait_for()
         page.screenshot(path=output / "spreadsheet-preview.png", animations="disabled")
-        page.locator("#previewModal button.btn-close").click()
-        page.get_by_role("button", name="CRM", exact=True).click()
+        page.keyboard.press("Escape")
+        page.get_by_role("link", name="CRM", exact=True).click()
         page.get_by_role("button", name="Ateliê Aurora", exact=False).wait_for()
         page.screenshot(path=output / "crm.png", animations="disabled")
         page.goto(f"{origin}/central?lang=pt-BR", wait_until="domcontentloaded")
-        page.locator("#tabela-wrap tbody tr").first.wait_for()
+        page.get_by_text("Ateliê Aurora", exact=True).wait_for()
         page.screenshot(path=output / "catalog.png", animations="disabled")
 
 

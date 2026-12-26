@@ -33,8 +33,8 @@ class OfflineContractTest(TestCase):
     def test_dashboard_and_catalog(self) -> None:
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'id="page-dashboard"', response.data)
-        self.assertIn(b'id="page-crm"', response.data)
+        self.assertIn(b'<div id="root"></div>', response.data)
+        self.assertIn(b"/static/web/assets/index-", response.data)
         catalog = self.client.get("/api/data").json
         assert catalog is not None
         self.assertEqual(
