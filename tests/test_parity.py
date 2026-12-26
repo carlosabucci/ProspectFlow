@@ -135,7 +135,7 @@ class OfflineContractTest(TestCase):
         invalid = self.client.patch("/api/crm/status", json={"id": lead_id, "status": "unknown"})
         self.assertEqual(invalid.status_code, 400)
 
-    def test_score_and_proposal_catalog(self) -> None:
+    def test_default_lead_score(self) -> None:
         response = self.client.post("/api/enrich/score", json={"lead": {"nome": "Synthetic Store"}})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
@@ -150,9 +150,12 @@ class OfflineContractTest(TestCase):
                 ],
             },
         )
-        response = self.client.get("/api/proposal/precos")
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json)
+
+    def test_standalone_proposal_generator_is_removed(self) -> None:
+        dashboard = self.client.get("/")
+        self.assertNotIn(b'id="page-proposta"', dashboard.data)
+        self.assertEqual(self.client.get("/api/proposal/precos").status_code, 404)
+        self.assertEqual(self.client.post("/api/proposal/gerar", json={}).status_code, 404)
 
     def test_demo_cannot_dispatch_writes_or_live_integrations(self) -> None:
         client = Client(read_only_demo, Response)

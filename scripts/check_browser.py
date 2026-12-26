@@ -33,9 +33,16 @@ def verify(browser: Browser, origin: str, output: Path | None) -> None:
             context.route("**/*", allow_local_only)
             page = context.new_page()
             page.goto(origin, wait_until="domcontentloaded")
+            expect(page.locator(".tab-btn")).to_have_text(
+                ["Dashboard", "Planilhas", "Enviar", "Enriquecimento", "CRM"]
+            )
+            if output:
+                page.screenshot(path=output / f"navigation-{width}.png", animations="disabled")
             for tab, slug in [
+                ("Dashboard", "dashboard"),
+                ("Planilhas", "planilhas"),
+                ("Enviar", "enviar"),
                 ("Enriquecimento", "enriquecimento"),
-                ("Proposta", "proposta"),
                 ("CRM", "crm"),
             ]:
                 page.get_by_role("button", name=tab, exact=True).click()
