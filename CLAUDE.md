@@ -16,6 +16,7 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 
 - Install: `python -m pip install -r requirements-dev.txt`
 - Check: `python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
+- Local development: `python server.py --no-browser`. Loopback by default; use `--lan` only on a trusted network.
 - Demo: `python -m scripts.demo`, localhost only; do not invoke external integrations in tests or capture media from real contacts.
 
 ## Changes

@@ -9,6 +9,8 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Endpoint names and URLs | `test_lead_and_crm_endpoints_keep_their_route_names` | Verified offline |
 | Storage and HTTP dependency directions | `tests/test_boundaries.py` | Verified by source check |
 | CRM API: list, status update, read-back, invalid status | `test_crm_status_persists` | Verified offline |
+| CRM state integrity | `tests/test_crm_storage.py` covers parallel saves, corrupt state and unavailable storage | Verified using synthetic local files |
+| Local startup options | `tests/test_runtime.py` covers loopback, explicit LAN and port validation | Verified offline |
 | Default score and price catalog | `test_score_and_proposal_catalog` | Verified offline |
 | Demo allows only synthetic reads, not external jobs | `test_demo_cannot_dispatch_writes_or_live_integrations` | Verified offline |
 | Browser: dashboard → Planilhas → preview | `python -m scripts.capture_demo` | Verified in Chromium with demo data |

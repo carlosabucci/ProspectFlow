@@ -1,23 +1,65 @@
-"""Persist CRM metadata in the existing local JSON format."""
+"""Persist CRM metadata atomically in the existing local JSON format."""
 
 import json
+import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from threading import Lock
 from typing import Any, cast
+
+_STATE_LOCK = Lock()
+
+
+class CRMStorageError(Exception):
+    """The existing data could not be read or the update was not stored."""
 
 
 def load_status(path: Path) -> dict[str, dict[str, Any]]:
-    try:
-        if path and path.exists():
-            with open(path, encoding="utf-8") as f:
-                return cast(dict[str, dict[str, Any]], json.load(f))
-    except Exception:
-        pass
-    return {}
+    with _STATE_LOCK:
+        return _load_status(path)
 
 
-def save_status(path: Path, crm: dict[str, dict[str, Any]]) -> None:
+def _load_status(path: Path) -> dict[str, dict[str, Any]]:
     try:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(crm, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+        with path.open(encoding="utf-8") as stream:
+            entries = json.load(stream)
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeError, ValueError) as exc:
+        raise CRMStorageError("Unable to read the CRM state") from exc
+    if not isinstance(entries, dict) or any(
+        not isinstance(entry, dict) for entry in entries.values()
+    ):
+        raise CRMStorageError("CRM state must map lead IDs to records")
+    return cast(dict[str, dict[str, Any]], entries)
+
+
+def update_status(path: Path, lead_id: str, entry: dict[str, Any]) -> None:
+    """Serialize read-modify-write within this process and replace only complete files."""
+    with _STATE_LOCK:
+        entries = _load_status(path)
+        entries[lead_id] = entry
+        temporary: Path | None = None
+        try:
+            with NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
+                json.dump(entries, stream, ensure_ascii=False, indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            temporary.replace(path)
+        except (OSError, ValueError, TypeError) as exc:
+            raise CRMStorageError("Unable to store the CRM state") from exc
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    # Cleanup failure must not mask the original storage error.
+                    pass

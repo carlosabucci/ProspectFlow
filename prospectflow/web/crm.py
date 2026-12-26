@@ -6,19 +6,23 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from flask import Response, jsonify, request
+from flask import current_app, jsonify, request
 from flask.typing import ResponseReturnValue
 
-from prospectflow.storage.crm_state import load_status, save_status
+from prospectflow.storage import crm_state
 
 
 def get_board(
     leads_dir: Path, crm_path: Path, read_legacy_send_log: Callable[[], object]
-) -> Response:
+) -> ResponseReturnValue:
     """Retorna todos os leads com status CRM."""
     import openpyxl as _opx
 
-    crm_data = load_status(crm_path)
+    try:
+        crm_data = crm_state.load_status(crm_path)
+    except crm_state.CRMStorageError:
+        current_app.logger.warning("CRM state could not be loaded")
+        return jsonify({"error": "Não foi possível ler o estado do CRM"}), 503
     read_legacy_send_log()
 
     leads = []
@@ -82,10 +86,14 @@ def get_board(
 
 def update_status(crm_path: Path) -> ResponseReturnValue:
     """Atualiza status de um lead no CRM."""
-    data = request.json or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Dados do CRM inválidos"}), 400
     lead_id = data.get("id", "")
     status = data.get("status", "prospectado")
     notas = data.get("notas", "")
+    if not isinstance(lead_id, str) or not lead_id.strip() or not isinstance(notas, str):
+        return jsonify({"error": "Lead ou nota inválida"}), 400
 
     valid_statuses = [
         "prospectado",
@@ -98,11 +106,17 @@ def update_status(crm_path: Path) -> ResponseReturnValue:
     if status not in valid_statuses:
         return jsonify({"error": "Status invalido"}), 400
 
-    crm = load_status(crm_path)
-    crm[lead_id] = {
-        "status": status,
-        "notas": notas,
-        "ultima_atualizacao": datetime.now().strftime("%d/%m/%Y %H:%M"),
-    }
-    save_status(crm_path, crm)
+    try:
+        crm_state.update_status(
+            crm_path,
+            lead_id,
+            {
+                "status": status,
+                "notas": notas,
+                "ultima_atualizacao": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            },
+        )
+    except crm_state.CRMStorageError:
+        current_app.logger.warning("CRM state could not be updated")
+        return jsonify({"error": "Não foi possível salvar o estado do CRM"}), 503
     return jsonify({"ok": True})

@@ -4,3 +4,5 @@
 | --- | --- |
 | [0001: Modular Flask monolith](0001-modular-monolith.md) | Proposed |
 | [0002: Read-only synthetic demo](0002-local-demo-boundary.md) | Proposed |
+| [0003: Atomic local CRM state](0003-crm-local-atomic-state.md) | Proposed |
+| [0004: Loopback default](0004-loopback-default.md) | Proposed |
