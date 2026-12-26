@@ -170,10 +170,10 @@ export interface operations {
   };
   enrich_cnpj_route: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': { cnpj?: string } } };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   enrich_completo: {
@@ -186,18 +186,20 @@ export interface operations {
   };
   enrich_emails: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': { url?: string; dominio?: string } } };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   enrich_redes: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: {
+      content: { 'application/json': { nome?: string; site?: string; cidade?: string } };
+    };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   enrich_score: {
@@ -210,26 +212,28 @@ export interface operations {
   };
   enrich_seo: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: {
+      content: { 'application/json': { url?: string; nome?: string; nicho?: string } };
+    };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   enrich_site: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': { url?: string } } };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   enrich_telefone: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': { numero?: string; telefone?: string } } };
     responses: {
       200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      default: { content: { 'application/json': { erro: string } } };
     };
   };
   list_leads: {

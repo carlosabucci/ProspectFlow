@@ -521,7 +521,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -532,7 +539,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "cnpj": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -599,7 +610,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -610,7 +628,15 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "dominio": {
+                    "type": "string",
+                    "description": "Legacy form field retained for UI behavior parity; the handler consumes the first field."
+                  }
+                }
               }
             }
           }
@@ -638,7 +664,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -649,7 +682,17 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "site": {
+                    "type": "string"
+                  },
+                  "cidade": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -716,7 +759,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -727,7 +777,17 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "nome": {
+                    "type": "string"
+                  },
+                  "nicho": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -755,7 +815,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -766,7 +833,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -794,7 +865,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "erro"
+                  ],
+                  "properties": {
+                    "erro": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -805,7 +883,15 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "numero": {
+                    "type": "string"
+                  },
+                  "telefone": {
+                    "type": "string",
+                    "description": "Legacy form field retained for UI behavior parity; the handler consumes the first field."
+                  }
+                }
               }
             }
           }
