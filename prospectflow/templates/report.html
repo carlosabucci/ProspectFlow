@@ -3,43 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ t('Relatorio de Envios') }}</title>
+<title>{{ t('Relatório de envios') }}</title>
+{% include "components/theme.html" %}
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0f0f0f;color:#e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:16px;min-height:100vh}
-  h1{font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px;color:#fff}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-  .card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:16px;text-align:center}
-  .card-val{font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
-  .card-lbl{font-size:.72rem;color:#9ca3af;margin-top:4px;text-transform:uppercase}
-  .card-wa .card-val{color:#25D366}
-  .card-email .card-val{color:#60a5fa}
-  .card-err .card-val{color:#f87171}
-  .card-total .card-val{color:#f59e0b}
-  .logs-wrap{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;max-height:340px;overflow-y:auto;margin-bottom:12px}
-  .logs-title{font-size:.78rem;color:#9ca3af;text-transform:uppercase;margin-bottom:8px}
-  .log-line{font-size:.78rem;line-height:1.5;padding:2px 0;border-bottom:1px solid #1f1f1f;display:flex;gap:8px}
-  .log-ts{color:#9ca3af;flex-shrink:0;font-size:.7rem;padding-top:1px}
-  .log-msg{word-break:break-word}
-  .lvl-success{color:#4ade80}.lvl-error{color:#f87171}.lvl-warn{color:#fbbf24}.lvl-info{color:#e5e5e5}
-  .refresh-ts{text-align:center;font-size:.72rem;color:#9ca3af;margin-top:12px}
-.localized-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--ui-bg); color:var(--ui-ink); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
+.card { background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:var(--ui-card); padding:16px; }
+.card-val { font-size:28px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1; }
+.card-lbl { font-size:13px; color:var(--ui-muted); margin-bottom:8px; }
+.card-err .card-val { color:var(--ui-bad); }
+.card-total { background:var(--ui-accent-tint); border-color:#bfd6ed; }
+.card-total .card-val { color:var(--ui-accent); }
+.logs-wrap { background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:var(--ui-card); padding:16px; margin-bottom:12px; }
+.logs-title { font-size:14px; font-weight:600; margin-bottom:8px; }
+#logs-container { max-height:340px; overflow-y:auto; }
+.log-line { font-size:13px; line-height:1.5; padding:8px 0; border-top:1px solid var(--ui-line); display:flex; gap:12px; }
+.log-ts { color:var(--ui-muted); flex-shrink:0; font-size:12px; font-variant-numeric:tabular-nums; }
+.log-msg { overflow-wrap:anywhere; }
+.lvl-success { color:var(--ui-good); }
+.lvl-error { color:var(--ui-bad); }
+.lvl-warn { color:var(--ui-warn); }
+.lvl-info { color:var(--ui-ink); }
+.refresh-ts { font-size:12px; color:var(--ui-muted); }
+@media (max-width: 600px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
 {% include "components/locale_assets.html" %}
 </head>
 <body>
-<header class="localized-heading"><h1>{{ t('Relatorio de Envios') }}</h1>{% include "components/locale_switcher.html" %}</header>
+<main class="workspace-page">
+<header class="workspace-heading"><div><h1>{{ t('Relatório de envios') }}</h1><p>{{ t('Veja os totais e o registro recente dos envios.') }}</p></div>{% include "components/locale_switcher.html" %}</header>
 <div class="cards">
-  <div class="card card-total"><div class="card-val" id="c-total">-</div><div class="card-lbl">Total</div></div>
-  <div class="card card-wa"><div class="card-val" id="c-wa">-</div><div class="card-lbl">WhatsApp</div></div>
-  <div class="card card-email"><div class="card-val" id="c-email">-</div><div class="card-lbl">Email</div></div>
-  <div class="card card-err"><div class="card-val" id="c-err">-</div><div class="card-lbl">{{ t('Erros') }}</div></div>
+  <div class="card card-total"><div class="card-lbl">Total</div><div class="card-val" id="c-total">-</div></div>
+  <div class="card card-wa"><div class="card-lbl">WhatsApp</div><div class="card-val" id="c-wa">-</div></div>
+  <div class="card card-email"><div class="card-lbl">Email</div><div class="card-val" id="c-email">-</div></div>
+  <div class="card card-err"><div class="card-lbl">{{ t('Erros') }}</div><div class="card-val" id="c-err">-</div></div>
 </div>
 <div class="logs-wrap">
-  <div class="logs-title">{{ t('Ultimos logs') }}</div>
+  <div class="logs-title">{{ t('Atividade recente') }}</div>
   <div id="logs-container"></div>
 </div>
-<div class="refresh-ts">{{ t('Atualiza a cada 5s —') }} <span id="last-ts">-</span></div>
+<div class="refresh-ts">{{ t('Atualiza a cada 5 s:') }} <span id="last-ts">-</span></div>
+</main>
 <script>
 const lvlClass={success:'lvl-success',error:'lvl-error',warn:'lvl-warn',info:'lvl-info'};
 async function refresh(){
