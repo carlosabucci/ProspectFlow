@@ -1,44 +1,39 @@
 # ProspectFlow
 
-ProspectFlow is a web dashboard for finding local business leads, enriching commercial data, generating outreach messages, and tracking follow-ups through email, WhatsApp, and a lightweight CRM.
+ProspectFlow is a Flask workspace for finding local businesses, reviewing lead data, exporting spreadsheets, and tracking follow-ups. The interface is in Brazilian Portuguese.
 
-## Features
+## Try it with fictional data
 
-- Search businesses by niche, city, and country.
-- Review digital presence, phone numbers, WhatsApp availability, websites, social profiles, and Brazilian CNPJ data.
-- Export lead results to Excel spreadsheets.
-- Generate outreach emails with local templates or the Anthropic API.
-- Send emails through Gmail OAuth.
-- Support WhatsApp Web follow-ups and local conversation handling with Ollama.
-- Track each lead through a simple CRM board.
+![ProspectFlow demo: opening Planilhas and previewing four fictional leads](docs/demo/demo.gif)
 
-## Getting Started
+[Dashboard screenshot](docs/demo/dashboard.png) · [Spreadsheet preview screenshot](docs/demo/spreadsheet-preview.png)
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-playwright install chromium
-python server.py
 ```
 
-Then open `http://localhost:5000`.
+Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in PowerShell. Then:
 
-## Configuration
+```bash
+python -m pip install -r requirements.txt
+python -m scripts.demo
+```
 
-1. Copy `.env.example` to `.env` and fill in your sender details.
-2. For Gmail sending, create OAuth credentials in Google Cloud and save them as `credentials.json`.
-3. The `token.json` file is created automatically after the first authorization.
-4. WhatsApp session data is stored in `wa_profile/` and should never be committed.
+Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
 
-## Before Committing
+## What the app does
 
-Credentials, sessions, generated spreadsheets, and local logs are already protected by `.gitignore`. Before publishing the project, review these paths carefully:
+| Flow | What to look at |
+| --- | --- |
+| Catalog and exports | Location and niche selection, spreadsheet listing, preview, and XLSX download |
+| CRM and scoring | Status persistence via the API and rule-based lead scoring, covered by offline tests |
+| External adapters | Discovery, enrichment, outreach, and LLM integrations are in the repo; they are not part of the demo or verified by CI |
 
-- `.env`
-- `credentials.json`
-- `token.json`
-- `wa_session.json`
-- `wa_profile/`
-- `data/leads/`
-- `data/logs/`
+## Develop
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m scripts.check
+```
+
+See [architecture and boundaries](docs/architecture.md), the [parity matrix](docs/parity.md), [local operations](docs/operations.md), and the [architecture decision records](docs/adr/README.md).

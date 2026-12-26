@@ -1,0 +1,35 @@
+# Local operations
+
+## Run the demo
+
+`python -m scripts.demo` binds to `127.0.0.1:5050` and deletes the synthetic workbook when stopped with Ctrl+C. It uses the same spreadsheet preview/download views as the app. Writes and live integrations are out of scope. Do not deploy it or the regular development server as a public service.
+
+Regenerate the screenshots and GIF with Chromium and FFmpeg installed:
+
+```bash
+python -m playwright install chromium
+python -m scripts.capture_demo
+```
+
+Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser.
+
+## Run the original app
+
+The legacy `python server.py` entrypoint may be used in a private development setting; prefer an explicit loopback test run:
+
+```bash
+python -m flask --app server run --host 127.0.0.1 --port 5000
+```
+
+Starting Flask does not configure any external provider. Do not use production accounts or real contact data for reviews or automated tests. The example environment and credential files describe the expected local configuration. Keep `.env`, credentials, session state and workbook data out of version control. The Flask [development server documentation](https://flask.palletsprojects.com/en/stable/server/) describes why it is not a production deployment target.
+
+## Verification
+
+| Target | Dependency install | Checks | Browser demo |
+| --- | --- | --- | --- |
+| Linux / Python 3.10 | Passed | Passed | Passed with installed Chrome |
+| Linux / Python 3.12 | Set up in CI; see the matching GitHub Actions run | Not run locally | Not run locally |
+| Windows / Python 3.10 and 3.12 | Set up in CI; see the matching GitHub Actions run | Not run locally | Not run locally |
+| macOS | Not run | Not run | Not run |
+
+The check command lints and type-checks the new test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. It does not run browsers or call providers in CI.
