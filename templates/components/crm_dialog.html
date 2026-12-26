@@ -1,0 +1,19 @@
+<dialog id="crmModal" class="crm-dialog" aria-labelledby="crmLeadNome">
+  <form id="crmLeadForm">
+    <header>
+      <div>
+        <h3 id="crmLeadNome"></h3>
+        <p id="crmLeadDetails"></p>
+      </div>
+      <button type="button" class="btn-secondary crm-control" data-close-crm>Fechar</button>
+    </header>
+    <label>Status<select id="crmLeadStatus" {% if demo_mode %}disabled{% endif %}></select></label>
+    <label>Nota<textarea id="crmLeadNota" rows="3" {% if demo_mode %}readonly{% endif %}></textarea></label>
+    <p id="crmSaveMessage" class="crm-message" role="status"></p>
+    {% if demo_mode %}
+    <p class="crm-demo-hint">A demonstração não salva alterações</p>
+    {% else %}
+    <button type="submit" class="btn-primary crm-control" id="crmSave">Salvar</button>
+    {% endif %}
+  </form>
+</dialog>

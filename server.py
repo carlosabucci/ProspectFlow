@@ -235,7 +235,7 @@ def _autoconv_log(msg: str, level: str = "info"):
 # Rotas
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", demo_mode=request.environ.get("prospectflow.demo", False))
 
 
 @app.route("/api/data")

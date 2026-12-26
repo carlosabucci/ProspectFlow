@@ -99,6 +99,16 @@ body {
 .sidebar::-webkit-scrollbar-track { background: transparent; }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
 .main { flex: 1; overflow-y: auto; padding: 20px 24px; min-width: 0; }
+.layout:not([data-page="dashboard"]) .sidebar { display: none; }
+@media (max-width: 760px) {
+  .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .topbar-status { order: 1; }
+  .tab-nav { order: 2; flex: 1 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  .tab-btn { min-height: 36px; padding-inline: 4px; white-space: nowrap; }
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; max-height: 36vh; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.1); }
+  .main { min-height: 0; padding: 16px; }
+}
 .main::-webkit-scrollbar { width: 6px; }
 .main::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
 
@@ -756,8 +766,9 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 .retype-pill.active { background:#0071e3; color:#fff; border-color:#0071e3; }
 .retype-pill:hover:not(.active) { background:#e5e5ea; }
 </style>
+{% include "components/crm_style.html" %}
 </head>
-<body>
+<body{% if demo_mode %} data-demo="true"{% endif %}>
 
 <!-- Top Bar -->
 <header class="topbar">
@@ -768,8 +779,8 @@ td.site-baixa { color: #34c759; font-weight: 600; }
     </svg>
     Leads Scraper Pro
   </div>
-  <nav class="tab-nav">
-    <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+  <nav class="tab-nav" aria-label="Áreas do ProspectFlow">
+    <button class="tab-btn active" aria-current="page" onclick="switchTab('dashboard')">Dashboard</button>
     <button class="tab-btn" onclick="switchTab('planilhas')">Planilhas</button>
     <button class="tab-btn" onclick="switchTab('enviar')">Enviar</button>
     <button class="tab-btn" onclick="switchTab('enriquecimento')">Enriquecimento</button>
@@ -778,12 +789,12 @@ td.site-baixa { color: #34c759; font-weight: 600; }
   </nav>
   <div class="topbar-status">
     <span class="status-dot" id="statusDot"></span>
-    <span id="statusText">Pronto</span>
+    <span id="statusText">{% if demo_mode %}Demo{% else %}Pronto{% endif %}</span>
   </div>
 </header>
 
 <!-- Layout -->
-<div class="layout">
+<div class="layout" data-page="dashboard">
 
   <!-- Sidebar -->
   <aside class="sidebar">
@@ -1372,6 +1383,232 @@ Acesse: {url}"></textarea>
       </div>
     </div>
 
+<!-- PAGE: ENRIQUECIMENTO -->
+<div class="page" id="page-enriquecimento">
+<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
+
+  <h2 style="font-size:20px;font-weight:700;margin:0">Enriquecimento de Leads</h2>
+
+  <!-- Analisador de Site -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+      </svg>
+      Analisador de Site
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px">
+        <input id="enrichSiteUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
+        <button class="btn-primary" onclick="enrichSite()">Analisar</button>
+      </div>
+      <div id="enrichSiteResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando URL...
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      Analise SEO
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px">
+        <input id="enrichSEOUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
+        <button class="btn-primary" onclick="enrichSEO()">Analisar SEO</button>
+      </div>
+      <div id="enrichSEOResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando URL...
+      </div>
+    </div>
+  </div>
+
+  <!-- Buscar Telefone -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.2.02h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.3 7.91a16 16 0 006.29 6.29l1.06-1.06a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z"/>
+      </svg>
+      Buscar Telefone
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px">
+        <input id="enrichTelefone" class="inp" placeholder="(11) 99999-9999" style="flex:1">
+        <button class="btn-primary" onclick="enrichTelefone()">Buscar</button>
+      </div>
+      <div id="enrichTelefoneResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando numero...
+      </div>
+    </div>
+  </div>
+
+  <!-- Buscar CNPJ -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+      Buscar CNPJ
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px">
+        <input id="enrichCNPJ" class="inp" placeholder="00.000.000/0001-00" style="flex:1">
+        <button class="btn-primary" onclick="enrichCNPJ()">Consultar</button>
+      </div>
+      <div id="enrichCNPJResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando CNPJ...
+      </div>
+    </div>
+  </div>
+
+  <!-- Redes Sociais -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+      Redes Sociais
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="enrichRedesNome" class="inp" placeholder="Nome da empresa" style="flex:1;min-width:180px">
+        <input id="enrichRedesSite" class="inp" placeholder="Site (opcional)" style="flex:1;min-width:180px">
+        <button class="btn-primary" onclick="enrichRedes()">Buscar</button>
+      </div>
+      <div id="enrichRedesResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando...
+      </div>
+    </div>
+  </div>
+
+  <!-- Extrator de Emails -->
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+      Extrator de Emails
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px">
+        <input id="enrichEmailsDominio" class="inp" placeholder="exemplo.com.br" style="flex:1">
+        <button class="btn-primary" onclick="enrichEmails()">Extrair</button>
+      </div>
+      <div id="enrichEmailsResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+        Aguardando dominio...
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /page-enriquecimento -->
+
+{% include "components/crm.html" %}
+
+<!-- PAGE: PROPOSTA -->
+<div class="page" id="page-proposta">
+<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
+
+  <h2 style="font-size:20px;font-weight:700;margin:0">Gerador de Propostas</h2>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- Formulario -->
+    <div class="card" style="flex:1;min-width:280px">
+      <div class="card-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        Dados do Lead
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+        <input id="propNome" class="inp" placeholder="Nome do contato">
+        <input id="propEmpresa" class="inp" placeholder="Empresa">
+        <input id="propTelefone" class="inp" placeholder="Telefone">
+        <input id="propEmail" class="inp" placeholder="Email">
+        <input id="propCidade" class="inp" placeholder="Cidade">
+        <input id="propNicho" class="inp" placeholder="Nicho / Segmento">
+      </div>
+    </div>
+
+    <!-- Servicos -->
+    <div class="card" style="flex:1;min-width:280px">
+      <div class="card-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+        Servicos e Precos
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+        <style>
+          .prop-row { display:flex; align-items:center; gap:10px; }
+          .prop-row label { flex:1; font-size:14px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+          .prop-row input.prop-preco { width:100px; text-align:right; }
+        </style>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="site"> Site Profissional</label>
+          <input type="number" class="inp prop-preco" data-servico="site" placeholder="R$" value="1500">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="seo"> SEO / Google</label>
+          <input type="number" class="inp prop-preco" data-servico="seo" placeholder="R$" value="800">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="social"> Gestao de Redes Sociais</label>
+          <input type="number" class="inp prop-preco" data-servico="social" placeholder="R$" value="600">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="ads"> Google / Meta Ads</label>
+          <input type="number" class="inp prop-preco" data-servico="ads" placeholder="R$" value="1200">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="email_mkt"> Email Marketing</label>
+          <input type="number" class="inp prop-preco" data-servico="email_mkt" placeholder="R$" value="400">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="chatbot"> Chatbot / IA</label>
+          <input type="number" class="inp prop-preco" data-servico="chatbot" placeholder="R$" value="900">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="logo"> Identidade Visual</label>
+          <input type="number" class="inp prop-preco" data-servico="logo" placeholder="R$" value="700">
+        </div>
+        <div class="prop-row">
+          <label><input type="checkbox" class="prop-servico" value="consultoria"> Consultoria Digital</label>
+          <input type="number" class="inp prop-preco" data-servico="consultoria" placeholder="R$" value="500">
+        </div>
+        <button class="btn-primary" style="margin-top:6px" onclick="gerarProposta()">Gerar Proposta</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Preview -->
+  <div id="propPreviewWrap" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+        Preview da Proposta
+      </div>
+      <div class="card-body" style="padding:0">
+        <iframe id="propPreview" style="width:100%;height:600px;border:none;border-radius:0 0 16px 16px" sandbox="allow-same-origin"></iframe>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /page-proposta -->
+
   </main>
 </div>
 
@@ -1435,7 +1672,7 @@ const ICONS = {
 // Init
 window.addEventListener('DOMContentLoaded', async () => {
   await loadData();
-  connectSSE();
+  if (!document.body.dataset.demo) connectSSE();
 });
 
 async function loadData() {
@@ -1611,13 +1848,16 @@ function getPrecos() {
 // Tabs
 function switchTab(tab) {
   const tabs = ['dashboard','planilhas','enviar','enriquecimento','crm','proposta'];
+  document.querySelector('.layout').dataset.page = tab;
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
     b.classList.toggle('active', tabs[i] === tab);
+    if (tabs[i] === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + tab).classList.add('active');
   if (tab === 'planilhas') loadFiles();
-  if (tab === 'enviar') loadSendFiles();
+  if (tab === 'enviar' && !document.body.dataset.demo) loadSendFiles();
   if (tab === 'crm') loadCRM();
 }
 
@@ -2133,8 +2373,8 @@ function connectSendSSE() {
 
 // init send SSE + files on page load
 window.addEventListener('DOMContentLoaded', () => {
+  if (document.body.dataset.demo) return;
   connectSendSSE();
-  loadSendFiles();
   pollCaptcha();
 });
 
@@ -2224,99 +2464,6 @@ function setEnrichResult(id, data) {
   el.innerHTML = '<pre style="margin:0;white-space:pre-wrap;font-size:12px">' + JSON.stringify(data, null, 2) + '</pre>';
 }
 
-// CRM
-let _crmData = {};
-
-async function loadCRM() {
-  try {
-    const r = await fetch('/api/crm');
-    _crmData = await r.json();
-    renderKanban(_crmData);
-    renderCRMStats(_crmData);
-  } catch(e) { console.error('CRM load error', e); }
-}
-
-function renderCRMStats(data) {
-  const leads = Object.values(data);
-  const total  = leads.length;
-  const ganhos = leads.filter(l => l.status === 'Ganho').length;
-  const perdidos = leads.filter(l => l.status === 'Perdido').length;
-  const em_andamento = leads.filter(l => !['Ganho','Perdido'].includes(l.status)).length;
-  document.getElementById('crmStatTotal').textContent = total;
-  document.getElementById('crmStatGanhos').textContent = ganhos;
-  document.getElementById('crmStatPerdidos').textContent = perdidos;
-  document.getElementById('crmStatAndamento').textContent = em_andamento;
-}
-
-function renderKanban(data) {
-  const cols = {
-    'Prospectado': [], 'Contatado': [], 'Proposta Enviada': [],
-    'Negociando': [], 'Ganho': [], 'Perdido': []
-  };
-  const filterStatus = document.getElementById('crmFilter')?.value || '';
-  const filterSearch = document.getElementById('crmSearch')?.value.toLowerCase() || '';
-  Object.entries(data).forEach(([id, lead]) => {
-    if (filterStatus && lead.status !== filterStatus) return;
-    if (filterSearch && !(lead.nome||'').toLowerCase().includes(filterSearch) && !(lead.empresa||'').toLowerCase().includes(filterSearch)) return;
-    if (cols[lead.status]) cols[lead.status].push({id, ...lead});
-    else cols['Prospectado'].push({id, ...lead});
-  });
-
-  const container = document.getElementById('kanbanBoard');
-  if (!container) return;
-  container.innerHTML = '';
-  Object.entries(cols).forEach(([colName, leads]) => {
-    const col = document.createElement('div');
-    col.className = 'kanban-col';
-    col.innerHTML = `<div class="kanban-col-header">
-      <span class="kanban-col-title">${colName}</span>
-      <span class="kanban-col-count">${leads.length}</span>
-    </div>
-    <div class="kanban-cards" id="kcol-${colName.replace(/ /g,'_')}">
-      ${leads.map(l => `
-        <div class="kanban-card" onclick="openCRMLead('${l.id}')">
-          <div class="kanban-card-name">${l.empresa || l.nome || l.id}</div>
-          <div class="kanban-card-meta">${l.telefone || ''} ${l.email ? '· ' + l.email : ''}</div>
-          ${l.nota ? `<div class="kanban-card-nota">${l.nota}</div>` : ''}
-          <div class="kanban-card-date">${l.atualizado || ''}</div>
-        </div>`).join('')}
-    </div>`;
-    container.appendChild(col);
-  });
-}
-
-function openCRMLead(id) {
-  const lead = _crmData[id];
-  if (!lead) return;
-  document.getElementById('crmLeadId').value = id;
-  document.getElementById('crmLeadNome').value = lead.nome || '';
-  document.getElementById('crmLeadEmpresa').value = lead.empresa || '';
-  document.getElementById('crmLeadTelefone').value = lead.telefone || '';
-  document.getElementById('crmLeadEmail').value = lead.email || '';
-  document.getElementById('crmLeadStatus').value = lead.status || 'Prospectado';
-  document.getElementById('crmLeadNota').value = lead.nota || '';
-  document.getElementById('crmModal').style.display = 'flex';
-}
-
-function closeCRMModal() {
-  document.getElementById('crmModal').style.display = 'none';
-}
-
-async function saveCRMLead() {
-  const payload = {
-    id:       document.getElementById('crmLeadId').value,
-    nome:     document.getElementById('crmLeadNome').value,
-    empresa:  document.getElementById('crmLeadEmpresa').value,
-    telefone: document.getElementById('crmLeadTelefone').value,
-    email:    document.getElementById('crmLeadEmail').value,
-    status:   document.getElementById('crmLeadStatus').value,
-    nota:     document.getElementById('crmLeadNota').value,
-  };
-  await fetch('/api/crm/status', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
-  closeCRMModal();
-  await loadCRM();
-}
-
 // Proposta
 async function gerarProposta() {
   const lead = {
@@ -2368,392 +2515,8 @@ async function loadPrecos() {
   </button>
 </div>
 
-<!-- PAGE: ENRIQUECIMENTO -->
-<div class="page" id="page-enriquecimento">
-<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
-
-  <h2 style="font-size:20px;font-weight:700;margin:0">Enriquecimento de Leads</h2>
-
-  <!-- Analisador de Site -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
-      </svg>
-      Analisador de Site
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichSiteUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSite()">Analisar</button>
-      </div>
-      <div id="enrichSiteResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando URL...
-      </div>
-    </div>
-  </div>
-
-  <!-- SEO -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-      </svg>
-      Analise SEO
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichSEOUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSEO()">Analisar SEO</button>
-      </div>
-      <div id="enrichSEOResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando URL...
-      </div>
-    </div>
-  </div>
-
-  <!-- Buscar Telefone -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.2.02h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.3 7.91a16 16 0 006.29 6.29l1.06-1.06a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z"/>
-      </svg>
-      Buscar Telefone
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichTelefone" class="inp" placeholder="(11) 99999-9999" style="flex:1">
-        <button class="btn-primary" onclick="enrichTelefone()">Buscar</button>
-      </div>
-      <div id="enrichTelefoneResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando numero...
-      </div>
-    </div>
-  </div>
-
-  <!-- Buscar CNPJ -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-      </svg>
-      Buscar CNPJ
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichCNPJ" class="inp" placeholder="00.000.000/0001-00" style="flex:1">
-        <button class="btn-primary" onclick="enrichCNPJ()">Consultar</button>
-      </div>
-      <div id="enrichCNPJResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando CNPJ...
-      </div>
-    </div>
-  </div>
-
-  <!-- Redes Sociais -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-      </svg>
-      Redes Sociais
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id="enrichRedesNome" class="inp" placeholder="Nome da empresa" style="flex:1;min-width:180px">
-        <input id="enrichRedesSite" class="inp" placeholder="Site (opcional)" style="flex:1;min-width:180px">
-        <button class="btn-primary" onclick="enrichRedes()">Buscar</button>
-      </div>
-      <div id="enrichRedesResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando...
-      </div>
-    </div>
-  </div>
-
-  <!-- Extrator de Emails -->
-  <div class="card">
-    <div class="card-header">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-        <polyline points="22,6 12,13 2,6"/>
-      </svg>
-      Extrator de Emails
-    </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichEmailsDominio" class="inp" placeholder="exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichEmails()">Extrair</button>
-      </div>
-      <div id="enrichEmailsResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando dominio...
-      </div>
-    </div>
-  </div>
-
-</div>
-</div><!-- /page-enriquecimento -->
-
-<!-- PAGE: CRM -->
-<div class="page" id="page-crm">
-<div style="padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
-
-  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-    <h2 style="font-size:20px;font-weight:700;margin:0;flex:1">CRM de Leads</h2>
-    <input id="crmSearch" class="inp" placeholder="Buscar lead..." style="width:200px" oninput="renderKanban(_crmData)">
-    <select id="crmFilter" class="inp" style="width:180px" onchange="renderKanban(_crmData)">
-      <option value="">Todos os status</option>
-      <option>Prospectado</option>
-      <option>Contatado</option>
-      <option>Proposta Enviada</option>
-      <option>Negociando</option>
-      <option>Ganho</option>
-      <option>Perdido</option>
-    </select>
-    <button class="btn-primary" onclick="loadCRM()">Atualizar</button>
-  </div>
-
-  <!-- Stats -->
-  <div style="display:flex;gap:12px;flex-wrap:wrap">
-    <div class="card" style="flex:1;min-width:120px;text-align:center">
-      <div style="font-size:28px;font-weight:700" id="crmStatTotal">0</div>
-      <div style="font-size:12px;color:var(--text-2,#8e8e93)">Total</div>
-    </div>
-    <div class="card" style="flex:1;min-width:120px;text-align:center">
-      <div style="font-size:28px;font-weight:700;color:#30d158" id="crmStatGanhos">0</div>
-      <div style="font-size:12px;color:var(--text-2,#8e8e93)">Ganhos</div>
-    </div>
-    <div class="card" style="flex:1;min-width:120px;text-align:center">
-      <div style="font-size:28px;font-weight:700;color:#ff453a" id="crmStatPerdidos">0</div>
-      <div style="font-size:12px;color:var(--text-2,#8e8e93)">Perdidos</div>
-    </div>
-    <div class="card" style="flex:1;min-width:120px;text-align:center">
-      <div style="font-size:28px;font-weight:700;color:#0a84ff" id="crmStatAndamento">0</div>
-      <div style="font-size:12px;color:var(--text-2,#8e8e93)">Em andamento</div>
-    </div>
-  </div>
-
-  <!-- Kanban Board -->
-  <div id="kanbanBoard" style="display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;min-height:300px">
-    <div style="color:var(--text-2,#8e8e93);font-size:14px;margin:auto">Carregando CRM...</div>
-  </div>
-
-</div>
-</div><!-- /page-crm -->
-
-<!-- CRM Modal -->
-<div id="crmModal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);
-  align-items:center;justify-content:center;">
-  <div style="background:var(--bg-1,#2c2c2e);border-radius:18px;padding:28px;width:min(480px,95vw);
-    display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <h3 style="margin:0;font-size:17px;font-weight:700">Editar Lead</h3>
-      <button onclick="closeCRMModal()" style="background:none;border:none;font-size:22px;color:var(--text-2,#8e8e93);cursor:pointer">&times;</button>
-    </div>
-    <input type="hidden" id="crmLeadId">
-    <div style="display:flex;gap:10px">
-      <div style="flex:1">
-        <label style="font-size:12px;color:var(--text-2,#8e8e93)">Nome</label>
-        <input id="crmLeadNome" class="inp" style="width:100%;box-sizing:border-box">
-      </div>
-      <div style="flex:1">
-        <label style="font-size:12px;color:var(--text-2,#8e8e93)">Empresa</label>
-        <input id="crmLeadEmpresa" class="inp" style="width:100%;box-sizing:border-box">
-      </div>
-    </div>
-    <div style="display:flex;gap:10px">
-      <div style="flex:1">
-        <label style="font-size:12px;color:var(--text-2,#8e8e93)">Telefone</label>
-        <input id="crmLeadTelefone" class="inp" style="width:100%;box-sizing:border-box">
-      </div>
-      <div style="flex:1">
-        <label style="font-size:12px;color:var(--text-2,#8e8e93)">Email</label>
-        <input id="crmLeadEmail" class="inp" style="width:100%;box-sizing:border-box">
-      </div>
-    </div>
-    <div>
-      <label style="font-size:12px;color:var(--text-2,#8e8e93)">Status</label>
-      <select id="crmLeadStatus" class="inp" style="width:100%;box-sizing:border-box">
-        <option>Prospectado</option>
-        <option>Contatado</option>
-        <option>Proposta Enviada</option>
-        <option>Negociando</option>
-        <option>Ganho</option>
-        <option>Perdido</option>
-      </select>
-    </div>
-    <div>
-      <label style="font-size:12px;color:var(--text-2,#8e8e93)">Nota</label>
-      <textarea id="crmLeadNota" class="inp" rows="3" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
-    </div>
-    <button class="btn-primary" onclick="saveCRMLead()">Salvar</button>
-  </div>
-</div>
-
-<!-- PAGE: PROPOSTA -->
-<div class="page" id="page-proposta">
-<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
-
-  <h2 style="font-size:20px;font-weight:700;margin:0">Gerador de Propostas</h2>
-
-  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-
-    <!-- Formulario -->
-    <div class="card" style="flex:1;min-width:280px">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
-        </svg>
-        Dados do Lead
-      </div>
-      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
-        <input id="propNome" class="inp" placeholder="Nome do contato">
-        <input id="propEmpresa" class="inp" placeholder="Empresa">
-        <input id="propTelefone" class="inp" placeholder="Telefone">
-        <input id="propEmail" class="inp" placeholder="Email">
-        <input id="propCidade" class="inp" placeholder="Cidade">
-        <input id="propNicho" class="inp" placeholder="Nicho / Segmento">
-      </div>
-    </div>
-
-    <!-- Servicos -->
-    <div class="card" style="flex:1;min-width:280px">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
-        </svg>
-        Servicos e Precos
-      </div>
-      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
-        <style>
-          .prop-row { display:flex; align-items:center; gap:10px; }
-          .prop-row label { flex:1; font-size:14px; display:flex; align-items:center; gap:6px; cursor:pointer; }
-          .prop-row input.prop-preco { width:100px; text-align:right; }
-        </style>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="site"> Site Profissional</label>
-          <input type="number" class="inp prop-preco" data-servico="site" placeholder="R$" value="1500">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="seo"> SEO / Google</label>
-          <input type="number" class="inp prop-preco" data-servico="seo" placeholder="R$" value="800">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="social"> Gestao de Redes Sociais</label>
-          <input type="number" class="inp prop-preco" data-servico="social" placeholder="R$" value="600">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="ads"> Google / Meta Ads</label>
-          <input type="number" class="inp prop-preco" data-servico="ads" placeholder="R$" value="1200">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="email_mkt"> Email Marketing</label>
-          <input type="number" class="inp prop-preco" data-servico="email_mkt" placeholder="R$" value="400">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="chatbot"> Chatbot / IA</label>
-          <input type="number" class="inp prop-preco" data-servico="chatbot" placeholder="R$" value="900">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="logo"> Identidade Visual</label>
-          <input type="number" class="inp prop-preco" data-servico="logo" placeholder="R$" value="700">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="consultoria"> Consultoria Digital</label>
-          <input type="number" class="inp prop-preco" data-servico="consultoria" placeholder="R$" value="500">
-        </div>
-        <button class="btn-primary" style="margin-top:6px" onclick="gerarProposta()">Gerar Proposta</button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Preview -->
-  <div id="propPreviewWrap" style="display:none">
-    <div class="card">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-        </svg>
-        Preview da Proposta
-      </div>
-      <div class="card-body" style="padding:0">
-        <iframe id="propPreview" style="width:100%;height:600px;border:none;border-radius:0 0 16px 16px" sandbox="allow-same-origin"></iframe>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div><!-- /page-proposta -->
-
-<!-- Kanban styles -->
-<style>
-.kanban-col {
-  min-width: 220px;
-  background: var(--bg-1, #2c2c2e);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.kanban-col-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 600;
-  font-size: 13px;
-}
-.kanban-col-count {
-  background: var(--bg-2, #3a3a3c);
-  border-radius: 20px;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.kanban-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 60px;
-}
-.kanban-card {
-  background: var(--bg-2, #3a3a3c);
-  border-radius: 10px;
-  padding: 12px;
-  cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.kanban-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0,0,0,.3);
-}
-.kanban-card-name {
-  font-weight: 600;
-  font-size: 13px;
-}
-.kanban-card-meta {
-  font-size: 11px;
-  color: var(--text-2, #8e8e93);
-}
-.kanban-card-nota {
-  font-size: 11px;
-  color: var(--text-2, #8e8e93);
-  font-style: italic;
-  border-top: 1px solid var(--sep, rgba(255,255,255,.08));
-  padding-top: 4px;
-  margin-top: 4px;
-}
-.kanban-card-date {
-  font-size: 10px;
-  color: var(--text-3, #636366);
-}
-</style>
+{% include "components/crm_dialog.html" %}
+{% include "components/crm_script.html" %}
 
 </body>
 </html>
