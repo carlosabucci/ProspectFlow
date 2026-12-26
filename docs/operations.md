@@ -29,6 +29,12 @@ CRM status and notes are stored in `data/logs/crm_status.json`. Back it up befor
 
 Starting Flask does not configure any external provider. Do not use production accounts or real contact data for reviews or automated tests. The example environment and credential files describe the expected local configuration. Keep `.env`, credentials, session state and workbook data out of version control. The Flask [development server documentation](https://flask.palletsprojects.com/en/stable/server/) describes why it is not a production deployment target.
 
+## Interface language
+
+Brazilian Portuguese is the default. The PT and EN buttons switch the displayed interface and remember the choice in a browser cookie. You can also open `/?lang=en`, `/central?lang=en` or `/relatorio?lang=en`. Language does not change lead data, saved notes, API field names, currency, exported spreadsheets, or the language of provider-generated content and logs.
+
+English UI strings live in `prospectflow/locales/en.json` and ship in the wheel. Add UI labels to the catalog when updating a template. The browser gate checks language switching, the CRM and spreadsheet preview, including that fixture names remain unchanged.
+
 ## Verification
 
 | Target | Dependency install | Checks | Browser demo |
