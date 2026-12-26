@@ -1,11 +1,13 @@
 # Parity baseline
 
-Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, temporary files and network calls blocked. Before the change, test discovery found no tests. This branch adds characterization without changing `server.py`, `core/`, or the existing template.
+Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, temporary files and network calls blocked. Before the change, test discovery found no tests. The first slice added characterization before changing the runtime. The second slice moves workbook/CRM handling into modules. The original routes and template remain in place.
 
 | Contract | Evidence | Status |
 | --- | --- | --- |
 | Dashboard, catalogs and city query | `test_dashboard_and_catalog` | Verified offline |
 | XLSX list, preview, content and not-found status | `test_export_listing_preview_and_download` | Verified offline |
+| Endpoint names and URLs | `test_lead_and_crm_endpoints_keep_their_route_names` | Verified offline |
+| Storage and HTTP dependency directions | `tests/test_boundaries.py` | Verified by source check |
 | CRM API: list, status update, read-back, invalid status | `test_crm_status_persists` | Verified offline |
 | Default score and price catalog | `test_score_and_proposal_catalog` | Verified offline |
 | Demo allows only synthetic reads, not external jobs | `test_demo_cannot_dispatch_writes_or_live_integrations` | Verified offline |

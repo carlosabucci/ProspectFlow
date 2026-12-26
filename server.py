@@ -6,7 +6,7 @@ Rode com:
     python server.py
 """
 
-from flask import Flask, render_template, jsonify, request, Response, send_file
+from flask import Flask, render_template, jsonify, request, Response
 import threading
 import queue
 import json
@@ -22,6 +22,9 @@ import importlib.util
 import webbrowser
 
 import importlib.util as ilu
+
+from prospectflow.web import crm as crm_views
+from prospectflow.web import workbooks as workbook_views
 
 try:
     from core.enricher import (
@@ -340,70 +343,17 @@ def status():
 
 @app.route("/api/leads")
 def list_leads():
-    files = []
-    for f in sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True):
-        try:
-            stat  = f.stat()
-            rows  = "?"
-            nicho = cidade = ""
-            try:
-                import openpyxl
-                wb = openpyxl.load_workbook(str(f), read_only=True, data_only=True)
-                ws = wb["Leads"]
-                rows = max(0, ws.max_row - 1)
-                nicho  = str(ws.cell(2, 2).value or "")
-                cidade = str(ws.cell(2, 3).value or "")
-                wb.close()
-            except Exception:
-                pass
-            files.append({
-                "name":  f.name,
-                "nicho": nicho,
-                "cidade": cidade,
-                "size":  _fmt_size(stat.st_size),
-                "date":  datetime.fromtimestamp(stat.st_mtime).strftime("%d/%m/%Y %H:%M"),
-                "rows":  rows,
-            })
-        except Exception:
-            pass
-    return jsonify({"files": files})
+    return workbook_views.list_leads(LEADS_DIR)
 
 
 @app.route("/api/leads/preview/<path:filename>")
 def preview_lead(filename):
-    safe = Path(filename).name
-    path = LEADS_DIR / safe
-    if not path.exists():
-        return jsonify({"error":"Nao encontrado"}), 404
-    try:
-        import openpyxl
-        wb   = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
-        ws   = wb["Leads"]
-        hdrs = [ws.cell(1, c).value for c in range(1, min(ws.max_column+1, 20))]
-        rows = []
-        for r in range(2, min(ws.max_row+1, 52)):
-            row = [str(ws.cell(r, c).value or "") for c in range(1, min(ws.max_column+1, 20))]
-            if any(v for v in row):
-                rows.append(row)
-        wb.close()
-        return jsonify({"headers":hdrs,"rows":rows,"total":ws.max_row-1})
-    except Exception as e:
-        return jsonify({"error":str(e)}), 500
+    return workbook_views.preview_lead(LEADS_DIR, filename)
 
 
 @app.route("/api/leads/download/<path:filename>")
 def download_lead(filename):
-    safe = Path(filename).name
-    path = LEADS_DIR / safe
-    if not path.exists():
-        return jsonify({"error":"Nao encontrado"}), 404
-    return send_file(str(path), as_attachment=True, download_name=safe)
-
-
-def _fmt_size(b: int) -> str:
-    if b < 1024:    return f"{b} B"
-    if b < 1048576: return f"{b/1024:.1f} KB"
-    return f"{b/1048576:.1f} MB"
+    return workbook_views.download_lead(LEADS_DIR, filename)
 
 
 # Rotas de Envio Automatico
@@ -1963,107 +1913,16 @@ def _worker(params: dict):
         _log(f"Concluido. {feitos}/{total} buscas  |  {_state['stats']['total']} leads totais.", "success")
 
 
+
 # CRM
-def _carregar_crm() -> dict:
-    try:
-        if _CRM_FILE and _CRM_FILE.exists():
-            with open(_CRM_FILE, encoding="utf-8") as f:
-                return json.load(f)
-    except Exception:
-        pass
-    return {}
-
-def _salvar_crm(crm: dict):
-    try:
-        with open(_CRM_FILE, "w", encoding="utf-8") as f:
-            json.dump(crm, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
-
 @app.route("/api/crm", methods=["GET"])
 def crm_get():
-    """Retorna todos os leads com status CRM."""
-    import openpyxl as _opx
-    crm_data = _carregar_crm()
-    log = _carregar_log_envios()
-
-    leads = []
-    arquivos = list(sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True))
-
-    for path in arquivos[:20]:
-        try:
-            wb = _opx.load_workbook(str(path), read_only=True, data_only=True)
-            ws = wb["Leads"]
-            hdrs = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
-            col_nome   = hdrs.get("Nome",   1)
-            col_nicho  = hdrs.get("Nicho",  2)
-            col_cidade = hdrs.get("Cidade", 3)
-            col_wpp    = hdrs.get("WhatsApp", 11)
-            col_email  = hdrs.get("Email",  10)
-            col_site   = hdrs.get("Site",    5)
-            col_prio   = hdrs.get("Prioridade", 7)
-
-            for row in range(2, min(ws.max_row + 1, 100)):
-                nome = ws.cell(row, col_nome).value
-                if not nome:
-                    continue
-                wpp = str(ws.cell(row, col_wpp).value or "")
-                email = str(ws.cell(row, col_email).value or "")
-                chave = re.sub(r"\D", "", wpp) if wpp else email.lower()
-                crm_entry = crm_data.get(chave, {})
-
-                leads.append({
-                    "id": chave,
-                    "nome": str(nome),
-                    "nicho": str(ws.cell(row, col_nicho).value or ""),
-                    "cidade": str(ws.cell(row, col_cidade).value or ""),
-                    "wpp": wpp,
-                    "email": email,
-                    "site": str(ws.cell(row, col_site).value or "") if col_site else "",
-                    "prioridade": str(ws.cell(row, col_prio).value or ""),
-                    "arquivo": path.name,
-                    "status": crm_entry.get("status", "prospectado"),
-                    "notas": crm_entry.get("notas", ""),
-                    "ultima_atualizacao": crm_entry.get("ultima_atualizacao", ""),
-                })
-            wb.close()
-        except Exception:
-            pass
-
-    kanban = {
-        "prospectado": [],
-        "contatado": [],
-        "interessado": [],
-        "proposta_enviada": [],
-        "fechado": [],
-        "perdido": [],
-    }
-    for lead in leads:
-        kanban.setdefault(lead["status"], []).append(lead)
-
-    return jsonify({"leads": leads, "kanban": kanban, "total": len(leads)})
+    return crm_views.get_board(LEADS_DIR, _CRM_FILE, _carregar_log_envios)
 
 
 @app.route("/api/crm/status", methods=["PATCH"])
 def crm_update_status():
-    """Atualiza status de um lead no CRM."""
-    data = request.json or {}
-    lead_id = data.get("id", "")
-    status  = data.get("status", "prospectado")
-    notas   = data.get("notas", "")
-
-    VALID_STATUS = ["prospectado", "contatado", "interessado", "proposta_enviada", "fechado", "perdido"]
-    if status not in VALID_STATUS:
-        return jsonify({"error": "Status invalido"}), 400
-
-    crm = _carregar_crm()
-    crm[lead_id] = {
-        "status": status,
-        "notas": notas,
-        "ultima_atualizacao": datetime.now().strftime("%d/%m/%Y %H:%M"),
-    }
-    _salvar_crm(crm)
-    return jsonify({"ok": True})
+    return crm_views.update_status(_CRM_FILE)
 
 
 # ENRIQUECIMENTO

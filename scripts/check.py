@@ -6,11 +6,11 @@ import sys
 
 def main() -> None:
     checks = (
-        ("ruff", "check", "scripts", "tests"),
-        ("ruff", "format", "--check", "scripts", "tests"),
+        ("ruff", "check", "scripts", "tests", "prospectflow"),
+        ("ruff", "format", "--check", "scripts", "tests", "prospectflow"),
         ("mypy",),
         ("unittest", "discover", "-v"),
-        ("compileall", "-q", "server.py", "core", "scripts", "tests"),
+        ("compileall", "-q", "server.py", "core", "scripts", "tests", "prospectflow"),
         ("pip", "check"),
     )
     for check in checks:

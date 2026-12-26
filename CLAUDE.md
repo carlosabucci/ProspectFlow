@@ -4,8 +4,10 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 
 ## Where things live
 
-- `server.py`: existing composition, HTTP routes, worker state and entrypoint. It is the contract surface, not the place for new domain logic.
-- `core/`: existing discovery, enrichment, scoring, proposal and external-provider code. Do not introduce imports from Flask handlers back into the application core in reverse: core modules must not import `server` or `templates`.
+- `server.py`: composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
+- `prospectflow/web/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
+- `prospectflow/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
+- `core/`: existing discovery, enrichment, scoring, proposal and external-provider code. Do not import `server` or `templates` from core.
 - `templates/`: browser interface; treat route methods, payloads and `data-*` values as contracts.
 - `scripts/`: checks and the isolated demo. `tests/` holds HTTP and storage characterization with temporary fixtures.
 - `docs/`: architecture, parity evidence, operations and decisions.

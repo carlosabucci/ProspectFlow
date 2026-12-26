@@ -75,6 +75,17 @@ class OfflineContractTest(TestCase):
         for action in ("preview", "download"):
             self.assertEqual(self.client.get(f"/api/leads/{action}/missing.xlsx").status_code, 404)
 
+    def test_lead_and_crm_endpoints_keep_their_route_names(self) -> None:
+        expected = {
+            "list_leads": "/api/leads",
+            "preview_lead": "/api/leads/preview/<path:filename>",
+            "download_lead": "/api/leads/download/<path:filename>",
+            "crm_get": "/api/crm",
+            "crm_update_status": "/api/crm/status",
+        }
+        actual = {route.endpoint: route.rule for route in server.app.url_map.iter_rules()}
+        self.assertEqual({name: actual[name] for name in expected}, expected)
+
     def test_crm_status_persists(self) -> None:
         lead_id = DEMO_LEADS[0][5]
         before = self.client.get("/api/crm").json
@@ -82,6 +93,36 @@ class OfflineContractTest(TestCase):
         self.assertEqual(set(before), {"leads", "kanban", "total"})
         self.assertEqual(before["total"], len(DEMO_LEADS))
         self.assertEqual(before["leads"][0]["status"], "prospectado")
+        self.assertEqual(
+            set(before["leads"][0]),
+            {
+                "id",
+                "nome",
+                "nicho",
+                "cidade",
+                "wpp",
+                "email",
+                "site",
+                "prioridade",
+                "arquivo",
+                "status",
+                "notas",
+                "ultima_atualizacao",
+            },
+        )
+        self.assertEqual(
+            list(before["kanban"]),
+            sorted(
+                [
+                    "prospectado",
+                    "contatado",
+                    "interessado",
+                    "proposta_enviada",
+                    "fechado",
+                    "perdido",
+                ]
+            ),
+        )
         changed = self.client.patch(
             "/api/crm/status",
             json={"id": lead_id, "status": "interessado", "notas": "Synthetic note"},
