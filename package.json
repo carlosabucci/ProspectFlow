@@ -2,12 +2,31 @@
   "name": "prospectflow-workspace",
   "private": true,
   "packageManager": "pnpm@12.31.0",
-  "engines": {"node": ">=22.12.0"},
-  "scripts": {
-    "lint:ui": "turbo run lint:legacy",
-    "test:ui": "turbo run test:legacy",
-    "check:ui": "turbo run lint:legacy test:legacy"
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "devDependencies": {"turbo": "2.11.17"},
+  "scripts": {
+    "lint:ui": "eslint packages apps/web --no-error-on-unmatched-pattern && pnpm format:check",
+    "test:ui": "turbo run test test:legacy",
+    "check:ui": "pnpm lint:ui && turbo run typecheck test lint:legacy test:legacy",
+    "format:check": "prettier --check \"packages/**/*.{ts,tsx,mjs,json}\" \"apps/web/**/*.{ts,tsx,mjs,json}\"",
+    "build:ui": "turbo run build",
+    "storybook": "pnpm --filter @prospectflow/ui-kit storybook",
+    "build:storybook": "pnpm --filter @prospectflow/ui-kit build:storybook",
+    "test:storybook": "pnpm --filter @prospectflow/ui-kit test:a11y"
+  },
+  "devDependencies": {
+    "turbo": "2.11.17",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  },
   "type": "module"
 }

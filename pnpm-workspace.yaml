@@ -3,3 +3,5 @@ packages:
   - packages/*
   - packages/features/*
   - tooling/frontend-checks
+allowBuilds:
+  esbuild: true

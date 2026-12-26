@@ -43,3 +43,8 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Storybook and Playwright reports
+storybook-static/
+playwright-report/
+test-results/
