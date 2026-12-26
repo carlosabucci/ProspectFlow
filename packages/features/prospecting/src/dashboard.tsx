@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { api, subscribeEvents } from '@prospectflow/api-client';
 import { numberFormatter, translate, translateExisting } from '@prospectflow/i18n';
 import type { Locale, TranslationKey } from '@prospectflow/i18n';
-import { Button, PageHeader } from '@prospectflow/ui-kit';
+import { Button, DraggableWidgetGrid, PageHeader } from '@prospectflow/ui-kit';
 import { applyActivity, emptySnapshot, readEvent, series } from './activity.ts';
 import type { Activity, Metric, Snapshot } from './activity.ts';
 import { Settings } from './settings.tsx';
 import type { Search } from './settings.tsx';
+import { ResultBreakdown } from './result-breakdown/index.ts';
 import './styles.css';
 
 const cards: ReadonlyArray<[Metric, TranslationKey, TranslationKey, string]> = [
@@ -54,39 +55,72 @@ function Metrics({
 }) {
   const t = (key: TranslationKey) => translate(locale, key);
   const count = numberFormatter(locale);
-  return (
-    <div
-      className="ui-metric-grid prospecting-metrics"
-      aria-label={t(primary ? 'Resultados da busca' : 'Detalhes de cobertura')}
-    >
-      {cards.slice(primary ? 0 : 4, primary ? 4 : 8).map(([key, title, caption, id]) => {
-        const value = snapshot.values?.[key];
-        const delta = (value ?? 0) - (snapshot.baseline?.[key] ?? 0);
-        const progress = primary && key === 'total' ? snapshot.progress : undefined;
-        return (
-          <div className={`ui-metric${key === 'total' ? ' ui-metric-accent' : ''}`} key={id}>
-            <p className="ui-metric-label">{t(title)}</p>
-            <div className="ui-metric-information">
-              <span className="ui-metric-value" id={`s-${id}`}>
-                {value === undefined ? '0' : count.format(value)}
-              </span>
-              <span
-                className="prospecting-delta"
-                id={`s-${id}-delta`}
-                hidden={delta <= 0}
-                title={delta > 0 ? t('Aumento desde a conexão ou o início da busca') : undefined}
-              >
-                {delta > 0 ? `+${count.format(delta)}` : ''}
-              </span>
-            </div>
-            <p className="ui-metric-description">
-              {progress ? fill(t('{current}/{total} buscas'), progress) : t(caption)}
-            </p>
-            {primary && <Trend id={`s-${id}-trend`} values={snapshot.history[key] ?? []} />}
+  const cardRows = cards.slice(primary ? 0 : 4, primary ? 4 : 8);
+  const storageKey = `prospectflow:widget-order:${primary ? 'primary' : 'coverage'}`;
+  const [order, setOrder] = useState<string[]>(() => {
+    const ids: string[] = cardRows.map(([, , , id]) => id);
+    try {
+      const cached: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+      if (
+        Array.isArray(cached) &&
+        cached.length === ids.length &&
+        new Set(cached).size === ids.length &&
+        cached.every((id: unknown) => typeof id === 'string' && ids.includes(id))
+      )
+        return cached as string[];
+    } catch {
+      /* Preference is optional. */
+    }
+    return ids;
+  });
+  const widgets = cardRows.map(([key, title, caption, id]) => {
+    const value = snapshot.values?.[key];
+    const delta = (value ?? 0) - (snapshot.baseline?.[key] ?? 0);
+    const progress = primary && key === 'total' ? snapshot.progress : undefined;
+    return {
+      id,
+      label: t(title),
+      content: (
+        <div className={`ui-metric${key === 'total' ? ' ui-metric-accent' : ''}`}>
+          <p className="ui-metric-label">{t(title)}</p>
+          <div className="ui-metric-information">
+            <span className="ui-metric-value" id={`s-${id}`}>
+              {value === undefined ? '0' : count.format(value)}
+            </span>
+            <span
+              className="prospecting-delta"
+              id={`s-${id}-delta`}
+              hidden={delta <= 0}
+              title={delta > 0 ? t('Aumento desde a conexão ou o início da busca') : undefined}
+            >
+              {delta > 0 ? `+${count.format(delta)}` : ''}
+            </span>
           </div>
-        );
-      })}
-    </div>
+          <p className="ui-metric-description">
+            {progress ? fill(t('{current}/{total} buscas'), progress) : t(caption)}
+          </p>
+          {primary && <Trend id={`s-${id}-trend`} values={snapshot.history[key] ?? []} />}
+        </div>
+      ),
+    };
+  });
+  return (
+    <DraggableWidgetGrid
+      label={t(primary ? 'Resultados da busca' : 'Detalhes de cobertura')}
+      handleLabel={(name) => fill(t('Mover {name}'), { name })}
+      announcement={(name, position, total) =>
+        fill(t('{name} movido para {position} de {total}.'), { name, position, total })
+      }
+      items={order.flatMap((id) => widgets.find((widget) => widget.id === id) ?? [])}
+      onReorder={(ids) => {
+        setOrder(ids);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(ids));
+        } catch {
+          /* Preference is optional. */
+        }
+      }}
+    />
   );
 }
 
@@ -117,6 +151,7 @@ export function Dashboard({ locale, readOnly }: { locale: Locale; readOnly: bool
   const [candidate, setCandidate] = useState<Search>();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const [filesVersion, setFilesVersion] = useState(0);
   const settings = useRef<HTMLDetailsElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
   const focusSettings = useRef(false);
@@ -126,6 +161,13 @@ export function Dashboard({ locale, readOnly }: { locale: Locale; readOnly: bool
     if (readOnly) return;
     return subscribeEvents('/api/stream', (message) => {
       setSnapshot((before) => readEvent(before, message));
+      if (
+        message &&
+        typeof message === 'object' &&
+        'type' in message &&
+        message.type === 'file_added'
+      )
+        setFilesVersion((before) => before + 1);
       if (
         message !== null &&
         typeof message === 'object' &&
@@ -242,38 +284,63 @@ export function Dashboard({ locale, readOnly }: { locale: Locale; readOnly: bool
         titleId="prospecting-heading"
       />
       <Metrics snapshot={snapshot} locale={locale} primary />
-      <section className="ui-panel" aria-labelledby="activity-heading">
-        <header className="ui-panel-header">
-          <h2 id="activity-heading">{t('Acompanhamento')}</h2>
-          <span className="ui-badge">{t(snapshot.running ? 'Rodando...' : 'Pronto')}</span>
-        </header>
-        <div className="ui-panel-body">
-          <div hidden={(snapshot.history.total?.length ?? 0) < 2} id="dashboard-chart">
-            <p>{t('Leads registrados nas últimas atualizações desta sessão.')}</p>
-            <Trend id="dashboard-leads-trend" values={snapshot.history.total ?? []} large />
-          </div>
-          {progress && (
-            <div className="prospecting-progress">
-              <label htmlFor="prospecting-progress">{progress.label}</label>
-              <span>{progress.percent}%</span>
-              <progress
-                id="prospecting-progress"
-                max={100}
-                value={progress.percent}
-                aria-valuenow={progress.percent}
-              />
+      <div className="prospecting-overview">
+        <section className="ui-panel" aria-labelledby="activity-heading">
+          <header className="ui-panel-header">
+            <h2 id="activity-heading">{t('Acompanhamento')}</h2>
+            <span className="ui-badge">{t(snapshot.running ? 'Rodando...' : 'Pronto')}</span>
+          </header>
+          <div className="ui-panel-body">
+            <div hidden={(snapshot.history.total?.length ?? 0) < 2} id="dashboard-chart">
+              <p>{t('Leads registrados nas últimas atualizações desta sessão.')}</p>
+              <Trend id="dashboard-leads-trend" values={snapshot.history.total ?? []} large />
             </div>
-          )}
-          <div role="status" className="prospecting-activity" data-level={snapshot.activity?.level}>
-            <span>
-              {snapshot.activity?.message ??
-                t('Configure cidades e nichos para iniciar uma busca.')}
-            </span>
-            {snapshot.activity?.time && <time>{snapshot.activity.time}</time>}
+            {(snapshot.history.total?.length ?? 0) < 2 && (
+              <p className="prospecting-chart-empty">
+                {t('Gráfico disponível após duas atualizações diferentes.')}
+              </p>
+            )}
+            {progress && (
+              <div className="prospecting-progress">
+                <label htmlFor="prospecting-progress">{progress.label}</label>
+                <span>{progress.percent}%</span>
+                <progress
+                  id="prospecting-progress"
+                  max={100}
+                  value={progress.percent}
+                  aria-valuenow={progress.percent}
+                />
+              </div>
+            )}
+            <div
+              role="status"
+              className="prospecting-activity"
+              data-level={snapshot.activity?.level}
+            >
+              <span>
+                {snapshot.activity?.message ??
+                  t('Configure cidades e nichos para iniciar uma busca.')}
+              </span>
+              {snapshot.activity?.time && <time>{snapshot.activity.time}</time>}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+        <section className="ui-panel" aria-labelledby="prospecting-breakdown-heading">
+          <header className="ui-panel-header">
+            <h2 id="prospecting-breakdown-heading">{t('Resumo da busca')}</h2>
+          </header>
+          <dl className="ui-panel-body prospecting-breakdown">
+            {cards.map(([key, label]) => (
+              <div key={key}>
+                <dt>{t(label)}</dt>
+                <dd>{numberFormatter(locale).format(snapshot.values?.[key] ?? 0)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
       <Metrics snapshot={snapshot} locale={locale} />
+      <ResultBreakdown locale={locale} version={filesVersion} />
       <section className="ui-panel" aria-labelledby="result-links-heading">
         <header className="ui-panel-header">
           <h2 id="result-links-heading">{t('Resultados da busca')}</h2>

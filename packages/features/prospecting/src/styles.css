@@ -100,3 +100,79 @@
     grid-template-columns: 1fr;
   }
 }
+
+.prospecting-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+  gap: var(--ui-gap);
+  align-items: stretch;
+}
+.prospecting-overview .ui-series-line {
+  color: #1d65b4;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2px;
+}
+.prospecting-overview .ui-series-area {
+  fill: #d9ebfa;
+  opacity: 0.55;
+}
+.prospecting-chart-empty {
+  min-height: 128px;
+  display: grid;
+  place-content: center;
+  color: var(--ui-muted);
+  text-align: center;
+}
+.prospecting-breakdown {
+  margin: 0;
+}
+.prospecting-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: var(--ui-control);
+}
+.prospecting-breakdown > div:nth-child(even) {
+  background: var(--ui-panel);
+}
+.prospecting-breakdown dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.results-breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.results-breakdown :is(td, th) {
+  text-align: right;
+  padding: 8px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.results-breakdown :is(td, th):first-child {
+  text-align: left;
+}
+.results-breakdown tbody th {
+  font-weight: 500;
+}
+.results-breakdown p {
+  color: var(--ui-muted);
+  margin-block: 0 12px;
+}
+.results-breakdown .breakdown-compare {
+  margin-top: 12px;
+}
+.breakdown-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 840px) {
+  .prospecting-overview {
+    grid-template-columns: 1fr;
+  }
+}
