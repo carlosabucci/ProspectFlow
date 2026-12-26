@@ -4,7 +4,7 @@ import '@prospectflow/ui-kit/styles.css';
 import './workspace.css';
 import { WorkspaceShell } from './shell.tsx';
 import { AppRoute } from '../routes/app-route.tsx';
-import monogram from './assets/monogram.svg';
+import monogram from './assets/monogram.png';
 
 const params = new URLSearchParams(location.search);
 const uri = location.pathname;
@@ -18,7 +18,7 @@ const locale =
 document.documentElement.lang = locale;
 const link = document.createElement('link');
 link.rel = 'icon';
-link.type = 'image/svg+xml';
+link.type = 'image/png';
 link.href = monogram;
 document.head.append(link);
 const root = document.getElementById('root');

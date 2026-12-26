@@ -4,8 +4,8 @@ import { AppShell } from '@prospectflow/ui-kit';
 import { translateExisting } from '@prospectflow/i18n';
 import type { Locale } from '@prospectflow/i18n';
 import { Icon } from './icons.tsx';
-import monogram from './assets/monogram.svg';
-import wordmark from './assets/wordmark.svg';
+import monogram from './assets/monogram.png';
+import wordmark from './assets/wordmark.png';
 
 const compactPreference = 'prospectflow:compact-rail';
 const primaryTabs = [
