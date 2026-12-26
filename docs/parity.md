@@ -7,11 +7,11 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Dashboard, catalogs and city query | `test_dashboard_and_catalog` | Verified offline |
 | XLSX list, preview, content and not-found status | `test_export_listing_preview_and_download` | Verified offline |
 | Endpoint names and URLs | `test_lead_and_crm_endpoints_keep_their_route_names` | Verified offline |
-| Entire HTTP surface | `tests/fixtures/routes.json` and `tests/test_route_contract.py` freeze 39 application routes and their methods, including 404 fallbacks | Verified offline |
-| Storage and HTTP dependency directions | `tests/test_boundaries.py` | Verified by source check |
+| Entire HTTP surface | `apps/api/tests/contract/fixtures/routes.json` and `apps/api/tests/contract/test_route_contract.py` freeze 39 application routes and their methods, including 404 fallbacks | Verified offline |
+| Storage and HTTP dependency directions | `apps/api/tests/unit/test_boundaries.py` | Verified by source check |
 | CRM API: list, status update, read-back, invalid status | `test_crm_status_persists` | Verified offline |
-| CRM state integrity | `tests/test_crm_storage.py` covers parallel saves, corrupt state and unavailable storage | Verified using synthetic local files |
-| Local startup options | `tests/test_runtime.py` covers loopback, explicit LAN and port validation | Verified offline |
+| CRM state integrity | `apps/api/tests/integration/test_crm_storage.py` covers parallel saves, corrupt state and unavailable storage | Verified using synthetic local files |
+| Local startup options | `apps/api/tests/unit/test_runtime.py` covers loopback, explicit LAN and port validation | Verified offline |
 | Default score | `test_default_lead_score` | Verified offline |
 | Standalone proposal generator | `test_standalone_proposal_generator_is_removed` | Removed by request; routes return 404 |
 | Demo allows only synthetic reads, not external jobs | `test_demo_cannot_dispatch_writes_or_live_integrations` | Verified offline |

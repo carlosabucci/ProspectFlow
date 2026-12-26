@@ -8,11 +8,19 @@ from pathlib import Path
 
 def main() -> None:
     checks = (
-        ("ruff", "check", "scripts", "tests", "apps/api/src/prospectflow"),
-        ("ruff", "format", "--check", "scripts", "tests", "apps/api/src/prospectflow"),
+        ("ruff", "check", "scripts", "apps/api/tests", "apps/api/src/prospectflow"),
+        ("ruff", "format", "--check", "scripts", "apps/api/tests", "apps/api/src/prospectflow"),
         ("mypy",),
-        ("unittest", "discover", "-v"),
-        ("compileall", "-q", "server.py", "prospectflow", "apps/api/src", "scripts", "tests"),
+        ("unittest", "discover", "-s", "apps/api/tests", "-v"),
+        (
+            "compileall",
+            "-q",
+            "server.py",
+            "prospectflow",
+            "apps/api/src",
+            "scripts",
+            "apps/api/tests",
+        ),
     )
     for check in checks:
         command = [sys.executable, "-m", *check]

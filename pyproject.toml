@@ -58,7 +58,7 @@ exclude = [
     "^apps/api/src/prospectflow/infrastructure/providers/(whatsapp_sender|enrichment)[.]py$",
 ]
 python_version = "3.10"
-files = ["scripts", "tests", "apps/api/src/prospectflow"]
+files = ["scripts", "apps/api/tests", "apps/api/src/prospectflow"]
 mypy_path = "apps/api/src"
 strict = true
 follow_imports = "silent"

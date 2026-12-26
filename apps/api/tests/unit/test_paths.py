@@ -15,7 +15,7 @@ class WorkspacePathsTest(TestCase):
 
     def test_source_checkout_keeps_its_existing_workspace(self) -> None:
         with patch.dict("os.environ", PROSPECTFLOW_HOME=""):
-            self.assertEqual(paths.workspace_root(), Path(__file__).resolve().parents[1])
+            self.assertEqual(paths.workspace_root(), Path(__file__).resolve().parents[4])
 
     def test_install_uses_the_home_workspace_by_default(self) -> None:
         with TemporaryDirectory() as folder, patch.dict("os.environ", PROSPECTFLOW_HOME=""):

@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from unittest import TestCase
 
-PACKAGE = Path(__file__).resolve().parents[1] / "apps" / "api" / "src" / "prospectflow"
+PACKAGE = Path(__file__).resolve().parents[2] / "src" / "prospectflow"
 
 
 def imported_modules(source: Path) -> Iterator[str]:
