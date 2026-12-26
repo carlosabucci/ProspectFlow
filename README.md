@@ -4,9 +4,9 @@ ProspectFlow is a Flask workspace for finding local businesses, reviewing lead d
 
 ## Try it with fictional data
 
-![ProspectFlow demo: opening Planilhas and previewing four fictional leads](docs/demo/demo.gif)
+![ProspectFlow demo: opening Planilhas, previewing four fictional leads and viewing the CRM board](docs/demo/demo.gif)
 
-[Dashboard screenshot](docs/demo/dashboard.png) · [Spreadsheet preview screenshot](docs/demo/spreadsheet-preview.png)
+[Dashboard screenshot](docs/demo/dashboard.png) · [Spreadsheet preview screenshot](docs/demo/spreadsheet-preview.png) · [CRM screenshot](docs/demo/crm.png)
 
 ```bash
 python -m venv .venv
@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 python -m scripts.demo
 ```
 
-Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
+Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
 
 ## What the app does
 
