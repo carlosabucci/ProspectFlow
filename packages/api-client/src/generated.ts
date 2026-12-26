@@ -56,6 +56,29 @@ export interface components {
       ultima_atualizacao: string;
     };
     CrmUpdate: { id: string; status?: string; notas?: string };
+    ProspectingStats: {
+      total: number;
+      wpp: number;
+      cnpj: number;
+      email: number;
+      insta: number;
+      sem_site: number;
+      social: number;
+      site: number;
+    };
+    ProspectingProgress: { current?: number; total?: number; percent?: number; label?: string };
+    ProspectingSearch: {
+      cidades: Array<string>;
+      nichos: Array<string>;
+      max_leads?: number;
+      auto_save?: number;
+      cnpj?: boolean;
+      gerar_email?: boolean;
+      moeda?: string;
+      precos?: { [key: string]: number };
+      retype?: boolean;
+      retype_prioridades?: Array<string>;
+    };
   };
 }
 export interface operations {
@@ -134,7 +157,7 @@ export interface operations {
   get_cities: {
     parameters: { query?: { modo?: string; estado?: string } };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { cities: Array<string> } } };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
@@ -164,7 +187,17 @@ export interface operations {
   get_data: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: {
+          'application/json': {
+            states_br: Array<string>;
+            states_us: Array<string>;
+            nichos_br: { [key: string]: Array<string> };
+            nichos_us: { [key: string]: Array<string> };
+            precos: { [key: string]: number };
+          };
+        };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
@@ -337,23 +370,31 @@ export interface operations {
   };
   start: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': components['schemas']['ProspectingSearch'] } };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean; total: number } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   status: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: {
+          'application/json': {
+            running: boolean;
+            stats: components['schemas']['ProspectingStats'];
+            progress: components['schemas']['ProspectingProgress'];
+          };
+        };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
   stop: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean } } };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };

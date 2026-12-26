@@ -1,6 +1,7 @@
 import type { Locale } from '@prospectflow/i18n';
 import { EnrichmentPage } from '@prospectflow/enrichment';
 import { LeadBoard } from '@prospectflow/crm';
+import { Dashboard } from '@prospectflow/prospecting';
 import { Workbooks } from '@prospectflow/workbooks';
 
 export function HomePage({
@@ -12,7 +13,8 @@ export function HomePage({
   locale: Locale;
   readOnly: boolean;
 }) {
-  if (tab === 'planilhas') return <Workbooks locale={locale} />;
+  if (tab === 'dashboard') return <Dashboard locale={locale} readOnly={readOnly} />;
+  if (tab === 'planilhas') return <Workbooks locale={locale} readOnly={readOnly} />;
   if (tab === 'crm') return <LeadBoard locale={locale} readOnly={readOnly} />;
   if (tab === 'enriquecimento') return <EnrichmentPage locale={locale} readOnly={readOnly} />;
   return null;

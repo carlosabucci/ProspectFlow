@@ -43,6 +43,11 @@ export function WorkspaceShell({
   }, [compact]);
   const homeTab =
     path === '/' ? (new URLSearchParams(location.search).get('tab') ?? 'dashboard') : '';
+  const localeHref = (value: Locale) => {
+    const params = new URLSearchParams(location.search);
+    params.set('lang', value);
+    return `${path}?${params}`;
+  };
   const compactLabel = t(compact ? 'Expandir barra lateral' : 'Recolher barra lateral');
   const brand = (
     <a className="pf-brand" href="/" aria-label="ProspectFlow">
@@ -109,7 +114,7 @@ export function WorkspaceShell({
     <div className="ui-footer-row">
       <nav className="locale-switcher" aria-label={t('Idioma')}>
         <a
-          href={`${path}?lang=pt-BR`}
+          href={localeHref('pt-BR')}
           hrefLang="pt-BR"
           lang="pt-BR"
           aria-label="Português do Brasil"
@@ -118,7 +123,7 @@ export function WorkspaceShell({
           PT
         </a>
         <a
-          href={`${path}?lang=en`}
+          href={localeHref('en')}
           hrefLang="en"
           lang="en"
           aria-label="English"
@@ -134,7 +139,7 @@ export function WorkspaceShell({
       <Icon name="dashboard" size={15} />
       <a href="/">{t('Área de trabalho')}</a>
       <Icon name="chevron" size={12} />
-      {t('Consultas')}
+      {t(primaryTabs.find(([id]) => id === homeTab)?.[1] ?? 'Consultas')}
     </>
   );
   return (

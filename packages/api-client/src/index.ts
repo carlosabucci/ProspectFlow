@@ -3,3 +3,4 @@ import type { paths } from './generated.ts';
 
 export const api = createClient<paths>({ baseUrl: '' });
 export type { components, operations, paths } from './generated.ts';
+export { subscribeEvents } from './events.ts';

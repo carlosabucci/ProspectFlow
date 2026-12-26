@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '@prospectflow/api-client';
+import { api, subscribeEvents } from '@prospectflow/api-client';
 import type { components } from '@prospectflow/api-client';
 import { translateExisting } from '@prospectflow/i18n';
 import type { Locale } from '@prospectflow/i18n';
@@ -9,7 +9,7 @@ import './workbooks.css';
 type File = components['schemas']['WorkbookSummary'];
 type Preview = components['schemas']['WorkbookPreview'];
 
-export function Workbooks({ locale }: { locale: Locale }) {
+export function Workbooks({ locale, readOnly }: { locale: Locale; readOnly: boolean }) {
   const t = (source: string) => translateExisting(locale, source);
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState(false);
@@ -19,6 +19,18 @@ export function Workbooks({ locale }: { locale: Locale }) {
   const [previewError, setPreviewError] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (readOnly) return;
+    return subscribeEvents('/api/stream', (message) => {
+      if (
+        message !== null &&
+        typeof message === 'object' &&
+        'type' in message &&
+        message.type === 'file_added'
+      )
+        setVersion((current) => current + 1);
+    });
+  }, [readOnly]);
   useEffect(() => {
     const controller = new AbortController();
     void api

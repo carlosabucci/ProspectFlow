@@ -338,7 +338,17 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "cities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "cities"
+                  ]
                 }
               }
             }
@@ -481,7 +491,51 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "states_br": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "states_us": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "nichos_br": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "nichos_us": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "precos": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "required": [
+                    "states_br",
+                    "states_us",
+                    "nichos_br",
+                    "nichos_us",
+                    "precos"
+                  ]
                 }
               }
             }
@@ -1354,7 +1408,18 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "total"
+                  ]
                 }
               }
             }
@@ -1364,8 +1429,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1375,8 +1439,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/ProspectingSearch"
               }
             }
           }
@@ -1393,7 +1456,22 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "stats": {
+                      "$ref": "#/components/schemas/ProspectingStats"
+                    },
+                    "progress": {
+                      "$ref": "#/components/schemas/ProspectingProgress"
+                    }
+                  },
+                  "required": [
+                    "running",
+                    "stats",
+                    "progress"
+                  ]
                 }
               }
             }
@@ -1422,7 +1500,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }
@@ -1876,6 +1961,114 @@
             "type": "string"
           }
         }
+      },
+      "ProspectingStats": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "wpp": {
+            "type": "integer"
+          },
+          "cnpj": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "integer"
+          },
+          "insta": {
+            "type": "integer"
+          },
+          "sem_site": {
+            "type": "integer"
+          },
+          "social": {
+            "type": "integer"
+          },
+          "site": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "wpp",
+          "cnpj",
+          "email",
+          "insta",
+          "sem_site",
+          "social",
+          "site"
+        ]
+      },
+      "ProspectingProgress": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "ProspectingSearch": {
+        "type": "object",
+        "properties": {
+          "cidades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nichos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_leads": {
+            "type": "integer"
+          },
+          "auto_save": {
+            "type": "integer"
+          },
+          "cnpj": {
+            "type": "boolean"
+          },
+          "gerar_email": {
+            "type": "boolean"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "precos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "retype": {
+            "type": "boolean"
+          },
+          "retype_prioridades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "cidades",
+          "nichos"
+        ]
       }
     }
   }

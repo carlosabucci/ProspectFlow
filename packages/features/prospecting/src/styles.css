@@ -1,0 +1,102 @@
+.prospecting {
+  display: grid;
+  gap: var(--ui-gap);
+}
+.prospecting .workspace-heading {
+  margin-bottom: 0;
+}
+.prospecting-metrics {
+  min-width: 0;
+}
+.prospecting-delta {
+  font-size: 0.75rem;
+  color: var(--ui-accent);
+  font-weight: 700;
+}
+.prospecting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.prospecting-actions [aria-pressed='true'],
+.prospecting .prospecting-primary {
+  background-color: var(--ui-accent);
+  color: var(--ui-surface);
+  border-color: var(--ui-accent);
+}
+.prospecting-activity {
+  margin-top: 12px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: var(--ui-panel);
+  border-radius: var(--ui-control);
+}
+.prospecting-activity time {
+  font-size: 0.8rem;
+  color: var(--ui-secondary);
+}
+.prospecting-activity[data-level='warn'],
+.prospecting-activity[data-level='error'] {
+  border-inline-start: 3px solid currentColor;
+}
+.prospecting-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-top: 12px;
+}
+.prospecting-progress progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--ui-accent);
+}
+.prospecting-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-gap);
+}
+.prospecting-setting > summary,
+.prospecting-settings > summary {
+  cursor: pointer;
+}
+.prospecting-setting {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-control);
+  padding: 12px;
+}
+.prospecting-setting > div {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.prospecting-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(30px, 95px);
+  align-items: center;
+  gap: 8px;
+}
+.prospecting-field small {
+  display: block;
+  color: var(--ui-secondary);
+}
+.prospecting-choices {
+  max-height: 210px;
+  overflow: auto;
+}
+.prospecting-choices label {
+  display: flex;
+  gap: 6px;
+  padding: 3px;
+}
+.prospecting-confirm p {
+  white-space: pre-line;
+}
+@media (max-width: 650px) {
+  .prospecting-controls {
+    grid-template-columns: 1fr;
+  }
+}
