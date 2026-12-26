@@ -146,14 +146,14 @@ def gerar_proposta_html(
   .header h1 {{ margin: 0 0 8px; font-size: 28px; font-weight: 600; overflow-wrap: anywhere; }}
   .header p {{ margin: 0; color: #57575d; }}
   .card {{ background: white; border-radius: 12px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }}
-  .price-box {{ background: linear-gradient(135deg, #2d6a4f, #40916c); color: white; border-radius: 12px; padding: 24px; text-align: center; }}
+  .price-box {{ background: #edf4ff; color: #1d1d1f; border: 1px solid #d8e5f9; border-radius: 12px; padding: 24px; text-align: center; }}
   .price-box .de {{ font-size: 18px; opacity: 0.7; text-decoration: line-through; }}
   .price-box .por {{ font-size: 36px; font-weight: 600; color: #005ea8; font-variant-numeric: tabular-nums; }}
   .footer {{ text-align: center; color: #999; font-size: 13px; margin-top: 30px; }}
   table {{ width: 100%; border-collapse: collapse; }}
   td {{ padding: 12px; border-bottom: 1px solid #eee; }}
   .reference-price {{ text-align: right; color: #666; text-decoration: line-through; }}
-  .offered-price {{ text-align: right; font-weight: 600; color: #2d6a4f; }}
+  .offered-price {{ text-align: right; font-weight: 600; color: #1d1d1f; }}
   .problem-list li {{ margin-bottom: 8px; color: #c0392b; }}
   .opp-list li {{ margin-bottom: 8px; color: #27ae60; }}
   .cta {{ background: #1a1a2e; color: white; padding: 20px 30px; border-radius: 12px; text-align: center; }}
