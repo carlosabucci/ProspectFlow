@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatorio de Envios</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f0f0f;color:#e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:16px;min-height:100vh}
+  h1{font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px;color:#fff}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:14px;text-align:center}
+  .card-val{font-size:2rem;font-weight:700;line-height:1}
+  .card-lbl{font-size:.72rem;color:#9ca3af;margin-top:4px;text-transform:uppercase}
+  .card-wa .card-val{color:#25D366}
+  .card-email .card-val{color:#60a5fa}
+  .card-err .card-val{color:#f87171}
+  .card-total .card-val{color:#f59e0b}
+  .logs-wrap{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;max-height:340px;overflow-y:auto;margin-bottom:12px}
+  .logs-title{font-size:.78rem;color:#6b7280;text-transform:uppercase;margin-bottom:8px}
+  .log-line{font-size:.78rem;line-height:1.5;padding:2px 0;border-bottom:1px solid #1f1f1f;display:flex;gap:6px}
+  .log-ts{color:#4b5563;flex-shrink:0;font-size:.7rem;padding-top:1px}
+  .log-msg{word-break:break-word}
+  .lvl-success{color:#4ade80}.lvl-error{color:#f87171}.lvl-warn{color:#fbbf24}.lvl-info{color:#e5e5e5}
+  .refresh-ts{text-align:center;font-size:.72rem;color:#4b5563;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>Relatorio de Envios</h1>
+<div class="cards">
+  <div class="card card-total"><div class="card-val" id="c-total">-</div><div class="card-lbl">Total</div></div>
+  <div class="card card-wa"><div class="card-val" id="c-wa">-</div><div class="card-lbl">WhatsApp</div></div>
+  <div class="card card-email"><div class="card-val" id="c-email">-</div><div class="card-lbl">Email</div></div>
+  <div class="card card-err"><div class="card-val" id="c-err">-</div><div class="card-lbl">Erros</div></div>
+</div>
+<div class="logs-wrap">
+  <div class="logs-title">Ultimos logs</div>
+  <div id="logs-container"></div>
+</div>
+<div class="refresh-ts">Atualiza a cada 5s — <span id="last-ts">-</span></div>
+<script>
+const lvlClass={success:'lvl-success',error:'lvl-error',warn:'lvl-warn',info:'lvl-info'};
+async function refresh(){
+  try{
+    const r=await fetch('/api/send/relatorio');
+    const d=await r.json();
+    const st=d.stats||{};
+    document.getElementById('c-total').textContent=(st.whatsapp||0)+(st.emails||0);
+    document.getElementById('c-wa').textContent=st.whatsapp||0;
+    document.getElementById('c-email').textContent=st.emails||0;
+    document.getElementById('c-err').textContent=st.errors||0;
+    const logs=d.logs||[];
+    const cont=document.getElementById('logs-container');
+    cont.innerHTML='';
+    for(let i=logs.length-1;i>=0;i--){
+      const l=logs[i];
+      const div=document.createElement('div');
+      div.className='log-line';
+      const timestamp=document.createElement('span');
+      timestamp.className='log-ts';
+      timestamp.textContent=l.ts;
+      const message=document.createElement('span');
+      message.className='log-msg '+(Object.hasOwn(lvlClass,l.level)?lvlClass[l.level]:'lvl-info');
+      message.textContent=l.msg;
+      div.append(timestamp,message);
+      cont.appendChild(div);
+    }
+    document.getElementById('last-ts').textContent=d.ts;
+  }catch(e){document.getElementById('last-ts').textContent='erro: '+e.message;}
+}
+refresh();
+setInterval(refresh,5000);
+</script>
+</body>
+</html>
