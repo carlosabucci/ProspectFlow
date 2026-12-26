@@ -25,6 +25,7 @@ import importlib.util as ilu
 
 from prospectflow.bootstrap.catalog import build_catalog
 from prospectflow.bootstrap.crm import build_crm
+from prospectflow.bootstrap.enrichment import build_enrichment
 from prospectflow.bootstrap.records import build_conversation_records, build_outreach_log
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.infrastructure.events.queues import QueueEventSource
@@ -40,19 +41,11 @@ from prospectflow.interfaces.http import catalog as catalog_views
 from prospectflow.interfaces.http import crm as crm_views
 from prospectflow.interfaces.http import conversations as conversation_views
 from prospectflow.interfaces.http import outreach as outreach_views
+from prospectflow.interfaces.http import enrichment as enrichment_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
 
-try:
-    from core.enricher import (
-        enriquecer_cnpj, buscar_dono_telefone, extrair_emails_do_site,
-        buscar_redes_sociais, analisar_website, analisar_seo,
-        calcular_score_oportunidade, classificar_telefone
-    )
-    ENRICHER_OK = True
-except Exception as _e:
-    ENRICHER_OK = False
-    print(f"[warn] core/enricher nao carregado: {_e}")
+_enrichment = build_enrichment()
 
 
 def _get_local_ip() -> str:
@@ -610,158 +603,42 @@ def crm_update_status():
 # ENRIQUECIMENTO
 @app.route("/api/enrich/site", methods=["POST"])
 def enrich_site():
-    """Analisa website: SSL, mobile, velocidade, CMS, problemas."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data = request.json or {}
-    url = data.get("url", "")
-    if not url:
-        return jsonify({"erro": "URL nao informada"}), 400
-    try:
-        resultado = analisar_website(url)
-        return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_site(_enrichment)
 
 
 @app.route("/api/enrich/seo", methods=["POST"])
 def enrich_seo():
-    """Analise SEO basica do site."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data = request.json or {}
-    url   = data.get("url", "")
-    nome  = data.get("nome", "")
-    nicho = data.get("nicho", "")
-    if not url:
-        return jsonify({"erro": "URL nao informada"}), 400
-    try:
-        resultado = analisar_seo(url, nome, nicho)
-        return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_seo(_enrichment)
 
 
 @app.route("/api/enrich/redes", methods=["POST"])
 def enrich_redes():
-    """Busca redes sociais da empresa."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data  = request.json or {}
-    nome  = data.get("nome", "")
-    site  = data.get("site", "")
-    cidade= data.get("cidade", "")
-    try:
-        resultado = buscar_redes_sociais(nome, site, cidade)
-        return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_redes(_enrichment)
 
 
 @app.route("/api/enrich/emails", methods=["POST"])
 def enrich_emails():
-    """Extrai emails do site da empresa."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data = request.json or {}
-    url  = data.get("url", "")
-    if not url:
-        return jsonify({"erro": "URL nao informada"}), 400
-    try:
-        emails = extrair_emails_do_site(url)
-        return jsonify({"emails": emails, "total": len(emails)})
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_emails(_enrichment)
 
 
 @app.route("/api/enrich/telefone", methods=["POST"])
 def enrich_telefone():
-    """Busca informacoes de um numero de telefone."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data   = request.json or {}
-    numero = data.get("numero", "")
-    if not numero:
-        return jsonify({"erro": "Numero nao informado"}), 400
-    try:
-        resultado = buscar_dono_telefone(numero)
-        return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_telefone(_enrichment)
 
 
 @app.route("/api/enrich/cnpj", methods=["POST"])
 def enrich_cnpj_route():
-    """Busca dados completos de um CNPJ (tenta 3 APIs)."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data = request.json or {}
-    cnpj = re.sub(r"\D", "", data.get("cnpj", ""))
-    if len(cnpj) != 14:
-        return jsonify({"erro": "CNPJ invalido (precisa ter 14 digitos)"}), 400
-    try:
-        resultado = enriquecer_cnpj(cnpj)
-        if not resultado:
-            return jsonify({"erro": "CNPJ nao encontrado em nenhuma das APIs"}), 404
-        return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return enrichment_views.enrich_cnpj_route(_enrichment)
 
 
 @app.route("/api/enrich/score", methods=["POST"])
 def enrich_score():
-    """Calcula score de oportunidade de um lead."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data = request.json or {}
-    lead = data.get("lead", {})
-    site = lead.get("website", lead.get("site", ""))
-    if site:
-        lead["_analise_site"] = analisar_website(site)
-        lead["_seo"] = analisar_seo(site, lead.get("nome", ""), lead.get("nicho", ""))
-    resultado = calcular_score_oportunidade(lead)
-    return jsonify(resultado)
+    return enrichment_views.enrich_score(_enrichment)
 
 
 @app.route("/api/enrich/completo", methods=["POST"])
 def enrich_completo():
-    """Enriquecimento completo de um lead."""
-    if not ENRICHER_OK:
-        return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
-    data  = request.json or {}
-    lead  = data.get("lead", {})
-    opcoes = data.get("opcoes", {
-        "site": True, "seo": True, "redes": True, "emails": True, "score": True
-    })
-
-    site  = lead.get("website", lead.get("site", ""))
-    nome  = lead.get("nome", "")
-    nicho = lead.get("nicho", "")
-    resultado = dict(lead)
-
-    if opcoes.get("site") and site:
-        resultado["analise_site"] = analisar_website(site)
-
-    if opcoes.get("seo") and site:
-        resultado["seo"] = analisar_seo(site, nome, nicho)
-
-    if opcoes.get("redes"):
-        resultado["redes_sociais"] = buscar_redes_sociais(nome, site)
-
-    if opcoes.get("emails") and site:
-        resultado["emails_encontrados"] = extrair_emails_do_site(site)
-
-    if opcoes.get("score"):
-        lead_para_score = {**lead}
-        if "analise_site" in resultado:
-            lead_para_score["_analise_site"] = resultado["analise_site"]
-        if "seo" in resultado:
-            lead_para_score["_seo"] = resultado["seo"]
-        if "redes_sociais" in resultado:
-            lead_para_score["_redes"] = resultado["redes_sociais"]
-        resultado["score"] = calcular_score_oportunidade(lead_para_score)
-
-    return jsonify(resultado)
+    return enrichment_views.enrich_completo(_enrichment)
 
 
 # CAPTCHA HANDLING

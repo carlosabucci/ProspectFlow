@@ -45,6 +45,7 @@ extend-exclude = [
     "apps/api/src/prospectflow/app.py",
     "apps/api/src/prospectflow/infrastructure/jobs/*.py",
     "apps/api/src/prospectflow/infrastructure/providers/whatsapp_sender.py",
+    "apps/api/src/prospectflow/infrastructure/providers/enrichment.py",
 ]
 target-version = "py310"
 line-length = 100
@@ -56,7 +57,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 exclude = [
     "^apps/api/src/prospectflow/app[.]py$",
     "^apps/api/src/prospectflow/infrastructure/jobs/[^/]+[.]py$",
-    "^apps/api/src/prospectflow/infrastructure/providers/whatsapp_sender[.]py$",
+    "^apps/api/src/prospectflow/infrastructure/providers/(whatsapp_sender|enrichment)[.]py$",
 ]
 python_version = "3.10"
 files = ["scripts", "tests", "apps/api/src/prospectflow"]
