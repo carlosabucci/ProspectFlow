@@ -1,0 +1,86 @@
+.outreach-page,
+.outreach-controls {
+  display: grid;
+  gap: var(--ui-gap);
+}
+.outreach-page .workspace-heading {
+  margin: 0;
+}
+.outreach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-gap);
+  align-items: start;
+}
+.outreach-wide {
+  grid-column: 1 / -1;
+}
+.outreach-actions,
+.outreach-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.outreach-row {
+  justify-content: space-between;
+}
+.outreach-controls textarea,
+.outreach-controls label > .ui-input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.outreach-row input[type='number'] {
+  max-width: 90px;
+}
+.outreach-actions [aria-pressed='true'] {
+  background: var(--ui-accent);
+  color: var(--ui-surface);
+}
+.outreach-controls small {
+  display: block;
+  color: var(--ui-secondary);
+}
+.outreach-controls fieldset {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-control);
+  margin: 0;
+  min-width: 0;
+}
+.outreach-controls textarea {
+  font: inherit;
+  resize: vertical;
+  border: 1px solid var(--ui-control-line);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  border-radius: var(--ui-control);
+  padding: 8px;
+}
+.outreach-files,
+.outreach-log {
+  max-height: 230px;
+  overflow: auto;
+}
+.outreach-file {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+.outreach-file span,
+.outreach-log {
+  overflow-wrap: anywhere;
+}
+.outreach-file small {
+  margin-inline-start: auto;
+}
+.outreach-log time {
+  color: var(--ui-secondary);
+  font-family: monospace;
+}
+@media (max-width: 680px) {
+  .outreach-grid {
+    grid-template-columns: 1fr;
+  }
+}

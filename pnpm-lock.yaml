@@ -315,6 +315,22 @@ importers:
         specifier: 19.3.1
         version: 19.3.1
 
+  packages/features/outreach:
+    dependencies:
+      '@prospectflow/api-client':
+        specifier: workspace:*
+        version: link:../../api-client
+      '@prospectflow/i18n':
+        specifier: workspace:*
+        version: link:../../i18n
+      '@prospectflow/ui-kit':
+        specifier: workspace:*
+        version: link:../../ui-kit
+    devDependencies:
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+
   packages/features/prospecting:
     dependencies:
       '@prospectflow/api-client':
