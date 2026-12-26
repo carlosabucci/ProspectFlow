@@ -32,4 +32,4 @@ Starting Flask does not configure any external provider. Do not use production a
 | Windows / Python 3.10 and 3.12 | Set up in CI; see the matching GitHub Actions run | Not run locally | Not run locally |
 | macOS | Not run | Not run | Not run |
 
-The check command lints and type-checks the new test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. It does not run browsers or call providers in CI.
+The check command lints and type-checks the new feature modules, test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. It does not run browsers or call providers in CI.
