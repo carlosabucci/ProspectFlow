@@ -8,6 +8,9 @@ import monogram from './assets/monogram.svg';
 
 const params = new URLSearchParams(location.search);
 const uri = location.pathname;
+const readOnly =
+  document.body.dataset.demo === 'true' ||
+  (import.meta.env.DEV && import.meta.env.VITE_PROSPECTFLOW_DEMO !== 'false');
 const locale =
   parseLocale(params.get('lang')) ??
   parseLocale(document.documentElement.dataset.locale) ??
@@ -22,6 +25,6 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing workspace root');
 createRoot(root).render(
   <WorkspaceShell locale={locale} path={uri}>
-    <AppRoute path={uri} locale={locale} />
+    <AppRoute path={uri} locale={locale} readOnly={readOnly} />
   </WorkspaceShell>,
 );

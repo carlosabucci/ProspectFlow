@@ -12,12 +12,13 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'uv run --locked --no-dev prospectflow-demo',
+      command: 'uv run --locked --no-dev python -m scripts.serve_react_fixture',
       url: 'http://127.0.0.1:5050/api/leads/central',
       reuseExistingServer: false,
     },
     {
       command: 'pnpm --filter @prospectflow/web dev --port 5175 --strictPort',
+      env: { VITE_PROSPECTFLOW_DEMO: 'false' },
       url: 'http://127.0.0.1:5175/central',
       reuseExistingServer: false,
     },
