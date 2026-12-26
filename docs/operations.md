@@ -11,7 +11,7 @@ python -m playwright install chromium
 python -m scripts.capture_demo
 ```
 
-Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser.
+Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser. For desktop and mobile CRM checks (including a real write to disposable fixture data), run `python -m scripts.check_browser`.
 
 ## Run the original app
 
@@ -32,4 +32,4 @@ Starting Flask does not configure any external provider. Do not use production a
 | Windows / Python 3.10 and 3.12 | Set up in CI; see the matching GitHub Actions run | Not run locally | Not run locally |
 | macOS | Not run | Not run | Not run |
 
-The check command lints and type-checks the new feature modules, test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. It does not run browsers or call providers in CI.
+The check command lints and type-checks the new feature modules, test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. A separate Linux CI job runs the browser check against fictional data without calling providers.

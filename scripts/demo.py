@@ -76,6 +76,7 @@ def read_only_demo(request: Request) -> Response:
         return Response('{"pendente":false}', content_type="application/json")
     if request.path not in DEMO_READS:
         return Response("Not available in the demo", status=404)
+    request.environ["prospectflow.demo"] = True
     return Response.from_app(server.app, request.environ)
 
 
