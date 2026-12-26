@@ -248,3 +248,49 @@ body dd {
 }
 
 #root { display: contents; }
+
+.crm-hub {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-inline-size: 0;
+	gap: 20px;
+}
+.crm-hub-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	padding: 5px;
+	background: var(--ui-panel);
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-card);
+	width: fit-content;
+	max-width: 100%;
+}
+.crm-hub-nav a {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	min-block-size: 42px;
+	border: 1px solid transparent;
+	border-radius: var(--ui-control);
+	color: var(--ui-secondary);
+	text-decoration: none;
+	font-size: 13px;
+	font-weight: var(--ui-weight-strong);
+}
+.crm-hub-nav a[aria-current] {
+	background: var(--ui-accent);
+	color: var(--ui-bg);
+}
+.crm-hub-nav a:not([aria-current]):hover { background: var(--ui-accent-tint); }
+.crm-hub-nav a:focus-visible { outline: 2px solid var(--ui-control-line); }
+.crm-hub-nav svg { flex: none; }
+@media (width <= 560px) {
+	.crm-hub-nav {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 100%;
+	}
+	.crm-hub-nav a { padding-inline: 8px; }
+}

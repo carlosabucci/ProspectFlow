@@ -26,6 +26,7 @@ def capture(browser: Browser, origin: str, output: Path) -> None:
         page.goto(origin, wait_until="domcontentloaded")
         page.get_by_role("heading", name="Painel de prospecção", exact=True).wait_for()
         page.screenshot(path=output / "dashboard.png", animations="disabled")
+        page.get_by_role("link", name="CRM", exact=True).click()
         page.get_by_role("link", name="Planilhas", exact=True).click()
         page.get_by_text("demo-leads.xlsx", exact=True).wait_for()
         page.screenshot(path=output / "spreadsheets.png", animations="disabled")

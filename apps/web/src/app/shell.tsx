@@ -11,19 +11,19 @@ import wordmark from './assets/wordmark.png';
 const compactPreference = 'prospectflow:compact-rail';
 const primaryTabs = [
   ['dashboard', 'Dashboard', 'dashboard'],
-  ['planilhas', 'Planilhas', 'table'],
   ['enviar', 'Enviar', 'send'],
-  ['enriquecimento', 'Enriquecimento', 'enrich'],
   ['crm', 'CRM', 'pipeline'],
 ] as const;
 
 export function WorkspaceShell({
   locale,
   path,
+  area,
   children,
 }: {
   locale: Locale;
   path: string;
+  area: string | undefined;
   children: ReactNode;
 }) {
   const t = (source: string) => translateExisting(locale, source);
@@ -42,8 +42,6 @@ export function WorkspaceShell({
       /* optional preference */
     }
   }, [compact]);
-  const homeTab =
-    path === '/' ? (new URLSearchParams(location.search).get('tab') ?? 'dashboard') : '';
   const localeHref = (value: Locale) => {
     const params = new URLSearchParams(location.search);
     params.set('lang', value);
@@ -71,45 +69,22 @@ export function WorkspaceShell({
     </button>
   );
   const navigation = (
-    <>
-      <nav className="ui-nav tab-nav" aria-label={t('Áreas do ProspectFlow')}>
-        <p className="ui-nav-label">{t('Área de trabalho')}</p>
-        {primaryTabs.map(([id, text, glyph]) => (
-          <a
-            key={id}
-            className="ui-nav-item"
-            title={t(text)}
-            data-nav={id}
-            aria-current={homeTab === id ? 'page' : undefined}
-            href={`/?tab=${id}${locale === 'en' ? '&lang=en' : ''}`}
-          >
-            <Icon name={glyph} />
-            <span>{t(text)}</span>
-          </a>
-        ))}
-      </nav>
-      <nav className="ui-nav" aria-label={t('Consultas')}>
-        <p className="ui-nav-label">{t('Consultas')}</p>
+    <nav className="ui-nav tab-nav" aria-label={t('Áreas do ProspectFlow')}>
+      <p className="ui-nav-label">{t('Área de trabalho')}</p>
+      {primaryTabs.map(([id, text, glyph]) => (
         <a
+          key={id}
           className="ui-nav-item"
-          title={t('Central de Leads')}
-          href="/central"
-          aria-current={path === '/central' ? 'page' : undefined}
+          title={t(text)}
+          data-nav={id}
+          aria-current={area === id ? 'page' : undefined}
+          href={`/?tab=${id}${locale === 'en' ? '&lang=en' : ''}`}
         >
-          <Icon name="catalog" />
-          <span>{t('Central de Leads')}</span>
+          <Icon name={glyph} />
+          <span>{t(text)}</span>
         </a>
-        <a
-          className="ui-nav-item"
-          title={t('Relatório de envios')}
-          href="/relatorio"
-          aria-current={path === '/relatorio' ? 'page' : undefined}
-        >
-          <Icon name="report" />
-          <span>{t('Relatório de envios')}</span>
-        </a>
-      </nav>
-    </>
+      ))}
+    </nav>
   );
   const footer = (
     <div className="ui-footer-row">
@@ -127,7 +102,7 @@ export function WorkspaceShell({
       <Icon name="dashboard" size={15} />
       <a href="/">{t('Área de trabalho')}</a>
       <Icon name="chevron" size={12} />
-      {t(primaryTabs.find(([id]) => id === homeTab)?.[1] ?? 'Consultas')}
+      {t(primaryTabs.find(([id]) => id === area)?.[1] ?? 'Dashboard')}
     </>
   );
   return (

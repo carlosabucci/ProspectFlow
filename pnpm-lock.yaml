@@ -230,9 +230,6 @@ importers:
       '@prospectflow/crm':
         specifier: workspace:*
         version: link:../../packages/features/crm
-      '@prospectflow/enrichment':
-        specifier: workspace:*
-        version: link:../../packages/features/enrichment
       '@prospectflow/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -306,22 +303,6 @@ importers:
         version: 19.3.1
 
   packages/features/crm:
-    dependencies:
-      '@prospectflow/api-client':
-        specifier: workspace:*
-        version: link:../../api-client
-      '@prospectflow/i18n':
-        specifier: workspace:*
-        version: link:../../i18n
-      '@prospectflow/ui-kit':
-        specifier: workspace:*
-        version: link:../../ui-kit
-    devDependencies:
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-
-  packages/features/enrichment:
     dependencies:
       '@prospectflow/api-client':
         specifier: workspace:*

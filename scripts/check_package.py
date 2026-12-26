@@ -131,7 +131,7 @@ def verify_react_browser(
             "/?tab=planilhas": "Saved spreadsheets",
             "/?tab=crm": "Lead CRM",
             "/?tab=enviar": "Outreach",
-            "/?tab=enriquecimento": "Lead enrichment",
+            "/?tab=enriquecimento": "Prospecting dashboard",
             "/central": "Lead catalog",
             "/relatorio": "Outreach report",
         }

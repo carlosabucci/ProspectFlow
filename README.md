@@ -19,7 +19,7 @@ python -m pip install .
 prospectflow-demo
 ```
 
-Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
+Open <http://127.0.0.1:5050>, choose **CRM → Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM → Funil** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
 
 ## What the app does
 

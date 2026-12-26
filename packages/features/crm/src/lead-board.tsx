@@ -168,6 +168,18 @@ export function LeadBoard({ locale, readOnly = false }: { locale: Locale; readOn
             ))}
           </select>
         </label>
+        {(search || filter) && (
+          <button
+            className="btn-secondary crm-control"
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setFilter('');
+            }}
+          >
+            {t('Limpar seleção')}
+          </button>
+        )}
       </div>
       <p className="crm-message" id="crmMessage" aria-live="polite">
         {t(status)}

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('the official wordmark and monogram load in the rail and favicon', async ({ page }) => {
-  await page.goto('/?tab=enriquecimento');
+  await page.goto('/?tab=crm');
   const wordmark = page.locator('.pf-brand-wordmark');
   const monogram = page.locator('.pf-brand-icon');
   const folder = process.env.PROSPECTFLOW_STORY_SCREENSHOTS;
@@ -29,16 +29,16 @@ test('the official wordmark and monogram load in the rail and favicon', async ({
 });
 
 test('the language pill keeps the current view and marks the active language', async ({ page }) => {
-  await page.goto('/?tab=enriquecimento');
+  await page.goto('/?tab=crm');
   const pt = page.getByRole('link', { name: 'Português do Brasil' });
   const en = page.getByRole('link', { name: 'English' });
   await expect(pt).toHaveAttribute('aria-current', 'true');
   await expect(pt.locator('svg')).toBeVisible();
   await en.click();
-  await expect(page).toHaveURL(/tab=enriquecimento&lang=en/);
+  await expect(page).toHaveURL(/tab=crm&lang=en/);
   await expect(en).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('heading', { name: 'Lead enrichment' })).toBeVisible();
-  await page.goto('/?tab=enriquecimento');
+  await expect(page.getByRole('heading', { name: 'Lead CRM' })).toBeVisible();
+  await page.goto('/?tab=crm');
   await expect(en).toHaveAttribute('aria-current', 'true');
   const folder = process.env.PROSPECTFLOW_STORY_SCREENSHOTS;
   const switcher = page.locator('.locale-switcher');

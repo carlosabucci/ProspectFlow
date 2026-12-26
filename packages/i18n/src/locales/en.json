@@ -306,5 +306,8 @@
   "Não foi possível consultar os dados.": "Could not get the data.",
   "Leads registrados nas últimas atualizações desta sessão.": "Leads recorded across the latest updates in this session.",
   "Detalhes de cobertura": "Coverage details",
-  "Não foi possível abrir a planilha.": "Could not open the spreadsheet."
+  "Não foi possível abrir a planilha.": "Could not open the spreadsheet.",
+  "Funil": "Pipeline",
+  "Áreas do CRM": "CRM areas",
+  "Limpar seleção": "Clear filters"
 }
