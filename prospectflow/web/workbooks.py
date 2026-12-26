@@ -12,7 +12,7 @@ def list_leads(leads_dir: Path) -> Response:
     for f in sorted(leads_dir.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True):
         try:
             stat = f.stat()
-            rows = "?"
+            rows: str | int = "?"
             nicho = cidade = ""
             try:
                 import openpyxl
