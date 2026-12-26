@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppShell } from '@prospectflow/ui-kit';
-import { translateExisting } from '@prospectflow/i18n';
+import { LocaleSwitcher, translateExisting } from '@prospectflow/i18n';
 import type { Locale } from '@prospectflow/i18n';
 import { Icon } from './icons.tsx';
 import monogram from './assets/monogram.png';
@@ -112,26 +112,13 @@ export function WorkspaceShell({
   );
   const footer = (
     <div className="ui-footer-row">
-      <nav className="locale-switcher" aria-label={t('Idioma')}>
-        <a
-          href={localeHref('pt-BR')}
-          hrefLang="pt-BR"
-          lang="pt-BR"
-          aria-label="Português do Brasil"
-          aria-current={locale === 'pt-BR' ? 'true' : undefined}
-        >
-          PT
-        </a>
-        <a
-          href={localeHref('en')}
-          hrefLang="en"
-          lang="en"
-          aria-label="English"
-          aria-current={locale === 'en' ? 'true' : undefined}
-        >
-          EN
-        </a>
-      </nav>
+      <LocaleSwitcher
+        locale={locale}
+        label={t('Idioma')}
+        href={localeHref}
+        icon={<Icon name="language" size={14} />}
+        className="locale-switcher"
+      />
     </div>
   );
   const context = (

@@ -27,3 +27,25 @@ test('the official wordmark and monogram load in the rail and favicon', async ({
       clip: { x: 0, y: 0, width: 225, height: 290 },
     });
 });
+
+test('the language pill keeps the current view and marks the active language', async ({ page }) => {
+  await page.goto('/?tab=enriquecimento');
+  const pt = page.getByRole('link', { name: 'Português do Brasil' });
+  const en = page.getByRole('link', { name: 'English' });
+  await expect(pt).toHaveAttribute('aria-current', 'true');
+  await expect(pt.locator('svg')).toBeVisible();
+  await en.click();
+  await expect(page).toHaveURL(/tab=enriquecimento&lang=en/);
+  await expect(en).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('heading', { name: 'Lead enrichment' })).toBeVisible();
+  const folder = process.env.PROSPECTFLOW_STORY_SCREENSHOTS;
+  if (folder) {
+    await page
+      .locator('.ui-rail-footer')
+      .screenshot({ path: `${folder}/react-language-pill-expanded.png` });
+    await page.locator('#workspace-rail-toggle').click();
+    await page
+      .locator('.ui-rail-footer')
+      .screenshot({ path: `${folder}/react-language-pill-compact.png` });
+  }
+});
