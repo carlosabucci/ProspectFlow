@@ -139,3 +139,22 @@ test('React Auto Conversa reads synthetic settings and history, saves the same s
   await historyDialog.getByRole('button', { name: 'Close' }).click();
   await expect(history).toBeFocused();
 });
+
+test('outreach and Auto Conversa show interruption without starting providers', async ({
+  page,
+}) => {
+  await page.route('**/api/send/stream', (route) =>
+    route.fulfill(emptyStream([{ type: 'init', running: false, interrupted: true }])),
+  );
+  await page.route('**/api/autoconversa/status', (route) =>
+    route.fulfill({ json: { running: false, interrupted: true } }),
+  );
+  const starts: string[] = [];
+  await page.route('**/api/**/start', (route) => {
+    starts.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/?tab=enviar&lang=en');
+  await expect(page.getByText('Interrupted', { exact: true })).toHaveCount(2);
+  expect(starts).toEqual([]);
+});

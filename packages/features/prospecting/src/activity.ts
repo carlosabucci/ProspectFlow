@@ -11,6 +11,7 @@ export type Activity = {
 };
 export type Snapshot = {
   running: boolean;
+  interrupted?: boolean;
   values?: Stats;
   baseline?: Stats;
   history: Partial<Record<Metric, number[]>>;
@@ -91,6 +92,7 @@ export function readEvent(snapshot: Snapshot, input: unknown): Snapshot {
         {
           ...snapshot,
           running: typeof event.running === 'boolean' ? event.running : snapshot.running,
+          interrupted: event.interrupted === true,
           progress: parseProgress(event.progress),
           activity: undefined,
         },
@@ -101,7 +103,12 @@ export function readEvent(snapshot: Snapshot, input: unknown): Snapshot {
       return applyStats(snapshot, event.data);
     case 'running':
       return typeof event.data === 'boolean'
-        ? { ...snapshot, running: event.data, progress: event.data ? snapshot.progress : undefined }
+        ? {
+            ...snapshot,
+            running: event.data,
+            interrupted: event.data ? false : event.interrupted === true || snapshot.interrupted,
+            progress: event.data ? snapshot.progress : undefined,
+          }
         : snapshot;
     case 'progress':
       return { ...snapshot, progress: parseProgress(event.data) };

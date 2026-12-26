@@ -127,7 +127,7 @@ export interface components {
 }
 export interface operations {
   index: {
-    parameters: { query?: { lang?: string; tab?: string } };
+    parameters: { query?: { lang?: string; tab?: string; section?: string } };
     responses: {
       200: { content: { 'text/html': string } };
       default: { content: { 'application/json': { [key: string]: unknown } } };
@@ -191,6 +191,7 @@ export interface operations {
             modelo: string;
             intervalo: number;
             stats: components['schemas']['ConversationStats'];
+            interrupted?: boolean;
           };
         };
       };
@@ -429,6 +430,7 @@ export interface operations {
             running: boolean;
             stats: components['schemas']['OutreachStats'];
             progress: components['schemas']['ProspectingProgress'];
+            interrupted?: boolean;
           };
         };
       };
@@ -466,6 +468,7 @@ export interface operations {
             running: boolean;
             stats: components['schemas']['ProspectingStats'];
             progress: components['schemas']['ProspectingProgress'];
+            interrupted?: boolean;
           };
         };
       };

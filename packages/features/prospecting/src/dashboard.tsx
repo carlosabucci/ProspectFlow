@@ -288,7 +288,11 @@ export function Dashboard({ locale, readOnly }: { locale: Locale; readOnly: bool
         <section className="ui-panel" aria-labelledby="activity-heading">
           <header className="ui-panel-header">
             <h2 id="activity-heading">{t('Acompanhamento')}</h2>
-            <span className="ui-badge">{t(snapshot.running ? 'Rodando...' : 'Pronto')}</span>
+            <span className="ui-badge">
+              {t(
+                snapshot.running ? 'Rodando...' : snapshot.interrupted ? 'Interrompido' : 'Pronto',
+              )}
+            </span>
           </header>
           <div className="ui-panel-body">
             <div hidden={(snapshot.history.total?.length ?? 0) < 2} id="dashboard-chart">

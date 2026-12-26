@@ -45,6 +45,19 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "funil",
+                "planilhas",
+                "central",
+                "relatorio"
+              ]
+            }
           }
         ]
       }
@@ -252,6 +265,10 @@
                     },
                     "stats": {
                       "$ref": "#/components/schemas/ConversationStats"
+                    },
+                    "interrupted": {
+                      "type": "boolean",
+                      "description": "True when the previous job did not finish and was not restarted automatically."
                     }
                   },
                   "required": [
@@ -1417,6 +1434,10 @@
                     },
                     "progress": {
                       "$ref": "#/components/schemas/ProspectingProgress"
+                    },
+                    "interrupted": {
+                      "type": "boolean",
+                      "description": "True when the previous job did not finish and was not restarted automatically."
                     }
                   },
                   "required": [
@@ -1572,6 +1593,10 @@
                     },
                     "progress": {
                       "$ref": "#/components/schemas/ProspectingProgress"
+                    },
+                    "interrupted": {
+                      "type": "boolean",
+                      "description": "True when the previous job did not finish and was not restarted automatically."
                     }
                   },
                   "required": [

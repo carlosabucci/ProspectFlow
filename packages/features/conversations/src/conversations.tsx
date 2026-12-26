@@ -82,7 +82,11 @@ export function Conversations({
         setNotice(result.error?.error || t('Não foi possível consultar os dados.'));
         return;
       }
-      setJob((before) => ({ ...before, running }));
+      setJob((before) => ({
+        ...before,
+        running,
+        interrupted: running ? false : before.interrupted,
+      }));
       if (running) setMonitor(true);
     } catch {
       setNotice(t('Não foi possível consultar os dados.'));
@@ -95,7 +99,9 @@ export function Conversations({
     <section className="ui-panel conversations" aria-labelledby="conversations-heading">
       <header className="ui-panel-header">
         <h2 id="conversations-heading">{t('🤖 Auto Conversa (Ollama)')}</h2>
-        <span>{t(job.running ? '🟢 Rodando' : '⚫ Parado')}</span>
+        <span>
+          {t(job.running ? '🟢 Rodando' : job.interrupted ? 'Interrompido' : '⚫ Parado')}
+        </span>
       </header>
       <div className="ui-panel-body conversations-fields">
         <label className="conversations-row">

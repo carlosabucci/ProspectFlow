@@ -3,6 +3,7 @@ import type { components } from './generated.ts';
 export type JobActivity = components['schemas']['LogEntry'];
 export type JobState<Key extends string> = {
   running: boolean;
+  interrupted?: boolean;
   counts: Partial<Record<Key, number>>;
   activity: JobActivity[];
 };
@@ -27,7 +28,7 @@ export function readJobEvent<Key extends string>(
   if (!event) return state;
   if (event.type === 'init' || event.type === 'stats') {
     const stats = asObject(event.type === 'init' ? event.stats : event.data);
-    const counts = { ...state.counts };
+    const counts: Partial<Record<Key, number>> = event.type === 'init' ? {} : { ...state.counts };
     if (stats)
       for (const key of keys) {
         const value = stats[key];
@@ -37,12 +38,18 @@ export function readJobEvent<Key extends string>(
     return {
       ...state,
       counts,
+      activity: event.type === 'init' ? [] : state.activity,
+      interrupted: event.type === 'init' ? event.interrupted === true : state.interrupted,
       running:
         event.type === 'init' && typeof event.running === 'boolean' ? event.running : state.running,
     };
   }
   if (event.type === 'running' && typeof event.data === 'boolean')
-    return { ...state, running: event.data };
+    return {
+      ...state,
+      running: event.data,
+      interrupted: event.data ? false : event.interrupted === true || state.interrupted,
+    };
   if (event.type === 'log' && typeof event.msg === 'string' && typeof event.ts === 'string') {
     const { ts, msg } = event;
     const level =

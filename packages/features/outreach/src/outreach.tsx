@@ -125,7 +125,7 @@ export function Outreach({
     setPending(true);
     try {
       const { data, error } = await api.POST('/api/send/start', { body });
-      if (data?.ok) setJob((before) => ({ ...before, running: true }));
+      if (data?.ok) setJob((before) => ({ ...before, running: true, interrupted: false }));
       else setNotice(error?.error || t('Não foi possível iniciar o envio.'));
     } catch {
       setNotice(t('Não foi possível confirmar se o envio iniciou.'));
@@ -173,6 +173,7 @@ export function Outreach({
         ))}
       </div>
       {notice && <p role="alert">{notice}</p>}
+      {job.interrupted && !job.running && <p role="status">{t('Interrompido')}</p>}
       <div className="outreach-actions">
         <Button disabled={readOnly || pending || job.running} onClick={() => void start()}>
           {t('Iniciar Envio')}
