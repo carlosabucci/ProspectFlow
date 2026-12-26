@@ -4,6 +4,7 @@ import { AppShell } from '@prospectflow/ui-kit';
 import { LocaleSwitcher, translateExisting } from '@prospectflow/i18n';
 import type { Locale } from '@prospectflow/i18n';
 import { Icon } from './icons.tsx';
+import { LocaleFlag } from './locale-flag.tsx';
 import monogram from './assets/monogram.png';
 import wordmark from './assets/wordmark.png';
 
@@ -116,7 +117,7 @@ export function WorkspaceShell({
         locale={locale}
         label={t('Idioma')}
         href={localeHref}
-        icon={<Icon name="language" size={14} />}
+        icon={(target) => <LocaleFlag locale={target} />}
         className="locale-switcher"
       />
     </div>

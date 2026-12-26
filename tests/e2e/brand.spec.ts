@@ -38,14 +38,21 @@ test('the language pill keeps the current view and marks the active language', a
   await expect(page).toHaveURL(/tab=enriquecimento&lang=en/);
   await expect(en).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('heading', { name: 'Lead enrichment' })).toBeVisible();
+  await page.goto('/?tab=enriquecimento');
+  await expect(en).toHaveAttribute('aria-current', 'true');
   const folder = process.env.PROSPECTFLOW_STORY_SCREENSHOTS;
-  if (folder) {
-    await page
-      .locator('.ui-rail-footer')
-      .screenshot({ path: `${folder}/react-language-pill-expanded.png` });
-    await page.locator('#workspace-rail-toggle').click();
-    await page
-      .locator('.ui-rail-footer')
-      .screenshot({ path: `${folder}/react-language-pill-compact.png` });
-  }
+  const switcher = page.locator('.locale-switcher');
+  if (folder) await switcher.screenshot({ path: `${folder}/react-flag-pill-expanded.png` });
+  await page.locator('#workspace-rail-toggle').click();
+  await expect(en.locator('.locale-label')).toBeHidden();
+  await expect(pt.locator('.locale-flag')).toBeVisible();
+  await expect(en.locator('.locale-flag')).toBeVisible();
+  if (folder) await switcher.screenshot({ path: `${folder}/react-flag-pill-compact.png` });
+  await pt.click();
+  await expect(pt).toHaveAttribute('aria-current', 'true');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(pt.locator('.locale-label')).toBeVisible();
+  await expect(en.locator('.locale-label')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  if (folder) await page.screenshot({ path: `${folder}/react-flag-pill-320.png`, fullPage: true });
 });

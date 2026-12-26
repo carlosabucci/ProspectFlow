@@ -33,12 +33,6 @@ const glyphs: Record<string, ReactNode> = {
     </>
   ),
   report: <path d="M3 20h18M7 16V9m5 7V5m5 11v-4" />,
-  language: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
-    </>
-  ),
   chevron: <path d="m9 6 6 6-6 6" />,
   sidebar: (
     <>

@@ -12,7 +12,7 @@ export function LocaleSwitcher({
   locale: Locale;
   label: string;
   href: (target: Locale) => string;
-  icon?: ReactNode;
+  icon?: (target: Locale) => ReactNode;
   className?: string;
 }) {
   return (
@@ -26,8 +26,8 @@ export function LocaleSwitcher({
           lang={target}
           aria-label={target === 'pt-BR' ? 'Português do Brasil' : 'English'}
         >
-          {icon}
-          <span>{target === 'pt-BR' ? 'PT' : 'EN'}</span>
+          {icon?.(target)}
+          <span className="locale-label">{target === 'pt-BR' ? 'PT' : 'EN'}</span>
         </a>
       ))}
     </nav>
