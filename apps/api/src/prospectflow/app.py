@@ -24,6 +24,7 @@ import webbrowser
 import importlib.util as ilu
 
 from prospectflow.bootstrap.crm import build_crm
+from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
 from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
@@ -330,17 +331,17 @@ def status():
 
 @app.route("/api/leads")
 def list_leads():
-    return workbook_views.list_leads(LEADS_DIR)
+    return workbook_views.list_leads(build_workbooks(LEADS_DIR))
 
 
 @app.route("/api/leads/preview/<path:filename>")
 def preview_lead(filename):
-    return workbook_views.preview_lead(LEADS_DIR, filename)
+    return workbook_views.preview_lead(build_workbooks(LEADS_DIR), filename)
 
 
 @app.route("/api/leads/download/<path:filename>")
 def download_lead(filename):
-    return workbook_views.download_lead(LEADS_DIR, filename)
+    return workbook_views.download_lead(build_workbooks(LEADS_DIR), filename)
 
 
 # Rotas de Envio Automatico
