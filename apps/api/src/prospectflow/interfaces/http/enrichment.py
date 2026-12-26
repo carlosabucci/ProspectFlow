@@ -19,8 +19,8 @@ def enrich_site(service: EnrichmentService | None) -> ResponseReturnValue:
     try:
         resultado = service.provider.analisar_website(url)
         return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_seo(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -36,8 +36,8 @@ def enrich_seo(service: EnrichmentService | None) -> ResponseReturnValue:
     try:
         resultado = service.provider.analisar_seo(url, nome, nicho)
         return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_redes(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -51,8 +51,8 @@ def enrich_redes(service: EnrichmentService | None) -> ResponseReturnValue:
     try:
         resultado = service.provider.buscar_redes_sociais(nome, site, cidade)
         return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_emails(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -66,8 +66,8 @@ def enrich_emails(service: EnrichmentService | None) -> ResponseReturnValue:
     try:
         emails = service.provider.extrair_emails_do_site(url)
         return jsonify({"emails": emails, "total": len(emails)})
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_telefone(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -81,8 +81,8 @@ def enrich_telefone(service: EnrichmentService | None) -> ResponseReturnValue:
     try:
         resultado = service.provider.buscar_dono_telefone(numero)
         return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_cnpj_route(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -98,8 +98,8 @@ def enrich_cnpj_route(service: EnrichmentService | None) -> ResponseReturnValue:
         if not resultado:
             return jsonify({"erro": "CNPJ nao encontrado em nenhuma das APIs"}), 404
         return jsonify(resultado)
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_score(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -108,7 +108,10 @@ def enrich_score(service: EnrichmentService | None) -> ResponseReturnValue:
         return jsonify({"erro": "Modulo enricher nao disponivel"}), 500
     data = request.json or {}
     lead = data.get("lead", {})
-    return jsonify(service.score(lead))
+    try:
+        return jsonify(service.score(lead))
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500
 
 
 def enrich_completo(service: EnrichmentService | None) -> ResponseReturnValue:
@@ -121,4 +124,7 @@ def enrich_completo(service: EnrichmentService | None) -> ResponseReturnValue:
         "opcoes", {"site": True, "seo": True, "redes": True, "emails": True, "score": True}
     )
 
-    return jsonify(service.complete(lead, opcoes))
+    try:
+        return jsonify(service.complete(lead, opcoes))
+    except Exception:
+        return jsonify({"erro": "Falha no provedor de enriquecimento"}), 500

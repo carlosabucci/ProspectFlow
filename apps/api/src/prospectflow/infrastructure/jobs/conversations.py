@@ -30,7 +30,7 @@ def run_conversation(
 
     if not mod.verificar_ollama(ol_url, modelo):
         log(
-            f"Ollama nao disponivel em {ol_url}. "
+            "Ollama nao disponivel. "
             f"Instale em https://ollama.ai/ e execute: ollama pull {modelo}", "error")
         state["running"] = False
         notify({"type": "running", "data": False})
@@ -84,8 +84,8 @@ def run_conversation(
             f"modelo: {modelo} | intervalo: {intervalo}s", "success")
         agente._iniciar_whatsapp()
         agente.rodar()
-    except Exception as e:
-        log(f"Erro fatal: {e}", "error")
+    except Exception:
+        log("Falha no provedor de conversas", "error")
     finally:
         sys.stdout = orig
         try:

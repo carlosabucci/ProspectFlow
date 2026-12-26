@@ -13,8 +13,8 @@ def list_leads(service: WorkbookService) -> Response:
 def preview_lead(service: WorkbookService, filename: str) -> ResponseReturnValue:
     try:
         preview = service.preview(filename)
-    except Exception as error:
-        return jsonify({"error": str(error)}), 500
+    except Exception:
+        return jsonify({"error": "Nao foi possivel abrir a planilha"}), 500
     if preview is None:
         return jsonify({"error": "Nao encontrado"}), 404
     return jsonify(preview)

@@ -75,8 +75,8 @@ class PlaywrightWASender:
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=25000)
             time.sleep(2)
-        except Exception as e:
-            return {"ok": False, "motivo": f"nav: {str(e)[:50]}"}
+        except Exception:
+            return {"ok": False, "motivo": "falha de navegacao"}
 
         for sel in [
             'div[data-testid="popup-controls"]',
@@ -153,8 +153,8 @@ class PlaywrightWASender:
             try:
                 page.keyboard.press("Enter")
                 clicou_enviar = True
-            except Exception as e:
-                return {"ok": False, "motivo": f"erro_envio: {str(e)[:40]}"}
+            except Exception:
+                return {"ok": False, "motivo": "falha no envio"}
 
         time.sleep(2)
         self._log("Mensagem enviada.", "warn")

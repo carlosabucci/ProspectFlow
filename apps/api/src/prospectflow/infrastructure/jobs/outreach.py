@@ -1,7 +1,6 @@
 """Run the legacy outreach loop using the same providers and workspace files."""
 
 import importlib.util
-import os
 import random
 import re
 import threading
@@ -11,6 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from prospectflow.domain.prospecting.contact import classificar_telefone
+from prospectflow.infrastructure.excel.workbooks import outreach_workbook
 from prospectflow.infrastructure.providers.whatsapp_sender import PlaywrightWASender
 
 
@@ -170,8 +170,8 @@ def run_outreach(
             spec.loader.exec_module(mod)
             gmail_service, gmail_remetente = mod.autenticar_gmail()
             log(f"Gmail: {gmail_remetente}", "success")
-        except Exception as e:
-            log(f"Erro Gmail: {e}", "error")
+        except Exception:
+            log(f"Erro Gmail", "error")
             do_email = False
 
     if not do_email and not do_whatsapp:
@@ -193,10 +193,9 @@ def run_outreach(
     for filepath_str in files:
         if state["should_stop"]: break
 
-        path = Path(filepath_str) if os.path.isabs(filepath_str) else leads_dir / filepath_str
-        if not path.exists(): path = workspace / filepath_str
-        if not path.exists():
-            log(f"Nao encontrado: {filepath_str}", "warn"); continue
+        path = outreach_workbook(filepath_str, leads_dir, workspace)
+        if path is None:
+            log("Planilha indisponivel no workspace", "warn"); continue
 
         log(f"{path.name}", "info")
         try:
@@ -204,8 +203,8 @@ def run_outreach(
             from openpyxl.styles import Font, PatternFill
             wb = openpyxl.load_workbook(str(path))
             ws = wb["Leads"]
-        except Exception as e:
-            log(f"Erro abrindo {path.name}: {e}", "error"); continue
+        except Exception:
+            log(f"Erro abrindo {path.name}", "error"); continue
 
         hdrs = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
         col_nome      = hdrs.get("Nome",       1)
@@ -286,8 +285,8 @@ def run_outreach(
                         log(f"Email {nome_str} -> {email_dest}", "success")
                         _registrar_envio("email", email_key, nome=nome_str, nicho=nicho, cidade=cidade)
                         time.sleep(3 + random.uniform(0, 2))
-                    except Exception as e:
-                        log(f"Erro Email ({nome_str}): {e}", "error")
+                    except Exception:
+                        log(f"Erro Email ({nome_str})", "error")
                         state["stats"]["errors"] += 1
 
             if do_whatsapp and num_intl:
@@ -332,8 +331,8 @@ def run_outreach(
                             else:
                                 log(f"WA falhou ({nome_str}): {res['motivo']}", "error")
                                 state["stats"]["errors"] += 1
-                        except Exception as e:
-                            log(f"WhatsApp Playwright ({nome_str}): {e}", "error")
+                        except Exception:
+                            log(f"WhatsApp Playwright ({nome_str})", "error")
                             state["stats"]["errors"] += 1
 
                     elif pywhatkit:
@@ -348,8 +347,8 @@ def run_outreach(
                             _aplicar_rate_limit_pos_wa()
                             if state["should_stop"]:
                                 break
-                        except Exception as e:
-                            log(f"WhatsApp pywhatkit ({nome_str}): {e}", "error")
+                        except Exception:
+                            log(f"WhatsApp pywhatkit ({nome_str})", "error")
                             state["stats"]["errors"] += 1
 
             if sent_ch:
@@ -360,8 +359,8 @@ def run_outreach(
 
                 try:
                     wb.save(str(path))
-                except Exception as e:
-                    log(f"Erro ao salvar {path.name}: {e}", "warn")
+                except Exception:
+                    log(f"Erro ao salvar {path.name}", "warn")
 
                 pct = int(total_enviados / max(max_sends, 1) * 100)
                 state["progress"] = {

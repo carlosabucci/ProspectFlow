@@ -147,8 +147,8 @@ def run_prospecting(
                                 salvar_a_cada=auto_save,
                                 on_lead=_on_lead,
                             )
-                        except Exception as e:
-                            log(f"Erro na expansao '{cidade_busca}': {e}", "error")
+                        except Exception:
+                            log(f"Erro na expansao '{cidade_busca}'", "error")
                             continue
 
                         if state["should_stop"]:
@@ -191,8 +191,8 @@ def run_prospecting(
                             buscar_cnpj_flag=buscar_cnpj, salvar_a_cada=auto_save,
                             on_lead=_on_lead,
                         )
-                    except Exception as e:
-                        log(f"Erro: {e}", "error")
+                    except Exception:
+                        log("Erro", "error")
                         feitos += 1
                         continue
 
@@ -222,8 +222,8 @@ def run_prospecting(
                                 for line in r.stdout.split("\n"):
                                     if line.strip():
                                         log(line.strip(), "info")
-                        except Exception as e:
-                            log(f"Erro gerador email: {e}", "error")
+                        except Exception:
+                            log("Erro gerador email", "error")
                 else:
                     try:
                         Path(out).unlink(missing_ok=True)

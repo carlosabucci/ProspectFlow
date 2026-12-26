@@ -40,12 +40,20 @@ class JobContractTest(TestCase):
         send_state = {"running": False, "stats": {"total": 2}, "rate": {}}
         conversation_state = {"running": False, "stats": {"respondidos": 1}}
         with (
-            patch.multiple(server, _send_state=send_state, _autoconv_state=conversation_state),
+            TemporaryDirectory() as directory,
+            patch.multiple(
+                server,
+                LEADS_DIR=Path(directory),
+                BASE_DIR=Path(directory),
+                _send_state=send_state,
+                _autoconv_state=conversation_state,
+            ),
             patch("prospectflow.app.threading.Thread") as thread,
         ):
             client = server.app.test_client()
             self.assertEqual(client.post("/api/send/start", json={}).status_code, 400)
             thread.assert_not_called()
+            (Path(directory) / "demo.xlsx").touch()
             response = client.post(
                 "/api/send/start", json={"files": ["demo.xlsx"], "channels": ["email"]}
             )

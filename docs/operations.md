@@ -23,7 +23,7 @@ For a wheel install, the default workspace is `~/.prospectflow`. Checkouts and e
 
 ## Run the original app
 
-`python server.py` listens on `127.0.0.1:5000` by default, and opens a browser. `python server.py --no-browser --port 5051` runs on a different loopback port without opening a browser. `--lan` opts in to access from another device on a trusted private network. Do not use LAN mode on a public or shared network.
+`python server.py` listens on `127.0.0.1:5000` by default, and opens a browser. `python server.py --no-browser --port 5051` runs on a different loopback port without opening a browser. `--lan` opts in to access from another device on a trusted private network. Sign in as `prospectflow` using the token in the temporary file named at startup. The token changes every run and the app prints only the file path. LAN is plain HTTP, so do not use it on a public or shared network.
 
 CRM status and notes are stored in `data/logs/crm_status.json`. Back it up before edits outside the app. If a save fails or the state is unreadable, do not delete the file to make the error disappear. Stop the local app and restore a verified backup. The app keeps the existing file intact on a failed save and is designed for one process writing to the data directory.
 

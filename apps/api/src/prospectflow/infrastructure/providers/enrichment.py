@@ -503,7 +503,7 @@ def analisar_website(url: str) -> dict:
         resultado['problemas'].append('Site fora do ar ou domínio não encontrado')
     except Exception as e:
         resultado['funciona'] = False
-        resultado['problemas'].append(f'Erro ao acessar site: {str(e)[:50]}')
+        resultado['problemas'].append('Erro ao acessar site')
 
     return resultado
 

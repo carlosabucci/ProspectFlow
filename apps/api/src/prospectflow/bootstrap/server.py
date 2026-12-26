@@ -9,12 +9,15 @@ Rode com:
 import importlib.util
 import json
 import queue
+import secrets
 import socket
 import threading
 import time
 import webbrowser
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import Any, cast
 
@@ -29,6 +32,7 @@ from prospectflow.bootstrap.records import build_conversation_records, build_out
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.events import Event
 from prospectflow.infrastructure.events.queues import QueueEventSource
+from prospectflow.infrastructure.excel.workbooks import existing_workbook, outreach_workbook
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
 from prospectflow.infrastructure.jobs.prospecting import run_prospecting
@@ -40,6 +44,7 @@ from prospectflow.interfaces.http import enrichment as enrichment_views
 from prospectflow.interfaces.http import outreach as outreach_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
+from prospectflow.interfaces.http.local_access import LOOPBACK_HOSTS, register_local_access
 from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.interfaces.http.workspace import render_workspace
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
@@ -73,6 +78,7 @@ app = Flask(
     template_folder=None,
 )
 register_locales(app)
+register_local_access(app)
 app.config["JSON_AS_ASCII"] = False
 
 # Estado global
@@ -144,8 +150,8 @@ def _load_mod(name: str, path: Path) -> ModuleType | None:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
-    except Exception as e:
-        print(f"[warn] Nao carregou {path.name}: {e}")
+    except Exception:
+        print(f"[warn] Nao carregou {path.name}")
         return None
 
 
@@ -154,8 +160,8 @@ try:
     from core.discovery import CIDADES_USA as CIDADES_US
     from core.discovery import NICHOS_BRASIL as NICHOS_BR
     from core.discovery import NICHOS_GRINGA as NICHOS_US
-except Exception as _e:
-    print(f"[warn] core/discovery nao carregado: {_e}")
+except Exception:
+    print("[warn] core/discovery nao carregado")
     NICHOS_BR = {}
     CIDADES_BR = {}
     NICHOS_US = {}
@@ -420,10 +426,17 @@ def download_lead(filename: str) -> ResponseReturnValue:
 @app.route("/api/send/files")
 def send_files() -> ResponseReturnValue:
     files = []
-    for f in sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True):
-        files.append({"name": f.name, "path": str(f), "dir": "leads"})
-    for f in sorted(BASE_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True):
-        files.append({"name": f.name, "path": str(f), "dir": "raiz"})
+    for directory, label in ((LEADS_DIR, "leads"), (BASE_DIR, "raiz")):
+        entries = []
+        for item in directory.glob("*.xlsx"):
+            workbook = existing_workbook(directory, item.name)
+            if workbook is not None:
+                try:
+                    entries.append((workbook.stat().st_mtime, workbook))
+                except OSError:
+                    continue
+        for _, workbook in sorted(entries, reverse=True):
+            files.append({"name": workbook.name, "path": str(workbook), "dir": label})
     return jsonify({"files": files})
 
 
@@ -449,6 +462,11 @@ def send_start() -> ResponseReturnValue:
         return jsonify({"error": "Selecione pelo menos uma planilha"}), 400
     if not channels:
         return jsonify({"error": "Selecione pelo menos um canal"}), 400
+    if not isinstance(files, list) or not all(isinstance(file, str) for file in files):
+        return jsonify({"error": "Selecione planilhas validas"}), 400
+    selected = [outreach_workbook(file, LEADS_DIR, BASE_DIR) for file in files]
+    if any(file is None for file in selected):
+        return jsonify({"error": "Planilha nao encontrada no workspace"}), 400
     _send_state["running"] = True
     _send_state["should_stop"] = False
     _send_state["logs"] = []
@@ -472,7 +490,7 @@ def send_start() -> ResponseReturnValue:
     ac_pausa = int(data.get("ac_pausa", 5))
 
     params = {
-        "files": files,
+        "files": [str(file) for file in selected],
         "channels": channels,
         "project": project,
         "priorities": priorities,
@@ -799,20 +817,34 @@ def captcha_resolvido() -> ResponseReturnValue:
 def run(options: RuntimeOptions) -> None:
     local_url = f"http://127.0.0.1:{options.port}"
     print(f"ProspectFlow: {local_url}", flush=True)
-    if options.host == "0.0.0.0":
-        print(
-            "LAN mode: use only on a trusted network. This app has no built-in login.", flush=True
-        )
-        print(f"LAN: http://{_get_local_ip()}:{options.port}", flush=True)
+    lan = options.host == "0.0.0.0"
+    token_directory = TemporaryDirectory(prefix="prospectflow-lan-") if lan else nullcontext()
+    with token_directory as folder:
+        app.config["LOCAL_BIND_PORT"] = options.port
+        app.config["LOCAL_ALLOWED_HOSTS"] = LOOPBACK_HOSTS
+        app.config["LOCAL_LAN_TOKEN"] = None
+        if folder is not None:
+            lan_ip = _get_local_ip()
+            token = secrets.token_urlsafe(32)
+            token_path = Path(folder) / "access-token.txt"
+            token_path.touch(mode=0o600, exist_ok=False)
+            token_path.write_text(token, encoding="utf-8")
+            app.config["LOCAL_ALLOWED_HOSTS"] = LOOPBACK_HOSTS | {lan_ip}
+            app.config["LOCAL_LAN_TOKEN"] = token
+            print(
+                f"LAN: http://{lan_ip}:{options.port}. Use only on a trusted private network.",
+                flush=True,
+            )
+            print(f"Sign in as prospectflow. Startup token file: {token_path}", flush=True)
 
-    if options.open_browser:
+        if options.open_browser:
 
-        def open_browser() -> None:
-            time.sleep(1.5)
-            webbrowser.open(local_url)
+            def open_browser() -> None:
+                time.sleep(1.5)
+                webbrowser.open(local_url)
 
-        threading.Thread(target=open_browser, daemon=True).start()
-    app.run(debug=False, host=options.host, port=options.port, threaded=True)
+            threading.Thread(target=open_browser, daemon=True).start()
+        app.run(debug=False, host=options.host, port=options.port, threaded=True)
 
 
 def main() -> None:

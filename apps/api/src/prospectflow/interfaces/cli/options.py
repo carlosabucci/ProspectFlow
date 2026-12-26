@@ -29,7 +29,7 @@ def parse_runtime_options(args: Sequence[str] | None = None) -> RuntimeOptions:
     parser.add_argument(
         "--lan",
         action="store_true",
-        help="Allow access from a trusted local network (no built-in login)",
+        help="Allow access on a trusted local network with a generated startup token",
     )
     options = parser.parse_args(args)
     return RuntimeOptions(

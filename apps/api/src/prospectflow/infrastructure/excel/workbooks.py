@@ -1,9 +1,40 @@
 """Read the existing export directory and preview its Lead sheets."""
 
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from prospectflow.domain.workbooks import WorkbookPreview, WorkbookSummary, format_size
+
+
+def existing_workbook(directory: Path, name: str) -> Path | None:
+    if (
+        not name
+        or Path(name).name != name
+        or PureWindowsPath(name).name != name
+        or PureWindowsPath(name).drive
+        or Path(name).suffix.lower() != ".xlsx"
+        or any(ord(char) < 32 for char in name)
+    ):
+        return None
+    candidate = directory / name
+    try:
+        if candidate.is_symlink() or not candidate.is_file():
+            return None
+        resolved = candidate.resolve(strict=True)
+        return resolved if resolved.parent == directory.resolve(strict=True) else None
+    except OSError:
+        return None
+
+
+def outreach_workbook(value: str, *directories: Path) -> Path | None:
+    candidate = Path(value)
+    for directory in directories:
+        if candidate.is_absolute() and candidate.parent not in {directory, directory.resolve()}:
+            continue
+        result = existing_workbook(directory, candidate.name if candidate.is_absolute() else value)
+        if result is not None:
+            return result
+    return None
 
 
 class LocalWorkbookStore:
@@ -11,10 +42,11 @@ class LocalWorkbookStore:
         self._directory = directory
 
     def summaries(self) -> list[WorkbookSummary]:
-        files: list[WorkbookSummary] = []
-        for path in sorted(
-            self._directory.glob("*.xlsx"), key=lambda item: item.stat().st_mtime, reverse=True
-        ):
+        files: list[tuple[float, WorkbookSummary]] = []
+        for entry in self._directory.glob("*.xlsx"):
+            path = existing_workbook(self._directory, entry.name)
+            if path is None:
+                continue
             try:
                 stat = path.stat()
                 rows: str | int = "?"
@@ -33,18 +65,23 @@ class LocalWorkbookStore:
                 except Exception:
                     pass
                 files.append(
-                    {
-                        "name": path.name,
-                        "nicho": niche,
-                        "cidade": city,
-                        "size": format_size(stat.st_size),
-                        "date": datetime.fromtimestamp(stat.st_mtime).strftime("%d/%m/%Y %H:%M"),
-                        "rows": rows,
-                    }
+                    (
+                        stat.st_mtime,
+                        {
+                            "name": path.name,
+                            "nicho": niche,
+                            "cidade": city,
+                            "size": format_size(stat.st_size),
+                            "date": datetime.fromtimestamp(stat.st_mtime).strftime(
+                                "%d/%m/%Y %H:%M"
+                            ),
+                            "rows": rows,
+                        },
+                    )
                 )
             except Exception:
                 continue
-        return files
+        return [item for _, item in sorted(files, key=lambda pair: pair[0], reverse=True)]
 
     def preview(self, name: str) -> WorkbookPreview | None:
         path = self.download(name)
@@ -67,5 +104,4 @@ class LocalWorkbookStore:
             workbook.close()
 
     def download(self, name: str) -> Path | None:
-        path = self._directory / name
-        return path if path.exists() else None
+        return existing_workbook(self._directory, name)
