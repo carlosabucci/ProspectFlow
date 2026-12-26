@@ -1,56 +1,12 @@
-<!DOCTYPE html>
-<html lang="{{ ui_locale }}">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ t('Central de Leads') }}</title>
-{% include "components/theme.html" %}
-<style>
-* { box-sizing:border-box; margin:0; padding:0; }
-body { background:var(--ui-bg); color:var(--ui-ink); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-.catalog-panel { padding:16px; background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:var(--ui-card); }
-.filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:flex-end; }
-.filtro-grp { display:flex; flex-direction:column; gap:4px; }
-.filtro-lbl { font-size:12px; color:var(--ui-muted); }
-.filtros select { background:var(--ui-surface); color:var(--ui-ink); border:1px solid var(--ui-line); border-radius:var(--ui-control); padding:8px 12px; min-width:140px; min-height:36px; font-size:13px; }
-.btn, .pg-btn { background:var(--ui-surface); color:var(--ui-ink); border:1px solid var(--ui-line); border-radius:var(--ui-control); padding:8px 12px; min-height:36px; font-size:13px; font-weight:500; cursor:pointer; }
-.btn-primary { background:var(--ui-accent); color:#fff; border-color:var(--ui-accent); }
-.btn-primary:hover { background:var(--ui-accent-hover); }
-.btn-sec:hover, .pg-btn:hover:not(:disabled) { background:var(--ui-panel); }
-.stats-bar { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
-.stat-chip { background:var(--ui-panel); border-radius:var(--ui-control); padding:8px 12px; font-size:13px; color:var(--ui-muted); }
-.stat-chip strong { color:var(--ui-ink); font-variant-numeric:tabular-nums; }
-.table-hint { display:none; color:var(--ui-muted); font-size:12px; margin-bottom:8px; }
-#tabela-wrap { max-width:100%; overflow-x:auto; border:1px solid var(--ui-line); border-radius:var(--ui-control); }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-thead th { background:var(--ui-panel); color:var(--ui-secondary); padding:8px 12px; text-align:start; white-space:nowrap; font-weight:600; }
-tbody tr { border-top:1px solid var(--ui-line); }
-tbody tr:hover { background:var(--ui-bg); }
-td { padding:8px 12px; vertical-align:middle; }
-.badge { display:inline-block; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:500; white-space:nowrap; }
-.b-alta { background:var(--ui-accent-tint); color:var(--ui-accent); }
-.b-media { background:#fff1d6; color:var(--ui-warn); }
-.b-baixa, .b-nao { background:var(--ui-panel); color:var(--ui-secondary); }
-.b-enviado { background:#e3f4eb; color:var(--ui-good); }
-.nome-cell { display:block; font-weight:600; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.arquivo-cell { display:block; color:var(--ui-muted); font-size:12px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.paginacao { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; justify-content:center; }
-.pg-btn:disabled { opacity:.55; cursor:default; }
-.pg-info, .loading { color:var(--ui-muted); font-size:13px; }
-.loading { text-align:center; padding:24px; }
-@media (max-width: 680px) { .table-hint { display:block; } }
-@media (max-width: 480px) {
-  .catalog-panel { padding:12px; }
-  .filtros { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .filtro-grp:first-child { grid-column:1/-1; }
-  .filtros select { min-width:0; width:100%; }
-}
-</style>
-{% include "components/locale_assets.html" %}
-</head>
-<body>
-<main class="workspace-page">
-<header class="workspace-heading"><div><h1>{{ t('Central de Leads') }}</h1><p>{{ t('Consulte os dados das planilhas e filtre os leads.') }}</p></div>{% include "components/locale_switcher.html" %}</header>
+{% extends 'components/workspace.html' %}
+{% from 'pf_ui/components.html' import heading, scroll_region %}
+{% block title %}{{ t('Central de Leads') }} · ProspectFlow{% endblock %}
+{% block assets %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/central.css') }}">
+{% endblock %}
+{% block content %}
+{{ heading(t('Central de Leads'), t('Consulte os dados das planilhas e filtre os leads.')) }}
 <div class="catalog-panel">
 <div class="filtros">
   <div class="filtro-grp">
@@ -74,76 +30,21 @@ td { padding:8px 12px; vertical-align:middle; }
       <option value="enviado">{{ t('Ja enviados') }}</option>
     </select>
   </div>
-  <button class="btn btn-primary" onclick="buscar(1)">{{ t('Filtrar') }}</button>
-  <button class="btn btn-sec" onclick="limpar()">{{ t('Limpar') }}</button>
+  <button class="btn btn-primary" data-on-click="buscar" data-action-value="1">{{ t('Filtrar') }}</button>
+  <button class="btn btn-sec" data-on-click="limpar">{{ t('Limpar') }}</button>
 </div>
+<p id="catalog-filters-status" role="status"></p>
 <div class="stats-bar" id="stats-bar"><div class="stat-chip">{{ t('Carregando...') }}</div></div>
-<p class="table-hint">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
-<div id="tabela-wrap" role="region" aria-label="{{ t('Tabela de leads') }}" tabindex="0"><div class="loading">{{ t('Carregando leads...') }}</div></div>
-<div class="paginacao" id="paginacao" style="display:none">
-  <button class="pg-btn" id="pg-prev" onclick="trocarPg(-1)">{{ t('Anterior') }}</button>
+{% call scroll_region(t('Tabela de leads'), 'tabela-wrap', t('Deslize a tabela para ver mais colunas.')) %}
+  <div class="loading">{{ t('Carregando leads...') }}</div>
+{% endcall %}
+<div class="paginacao" id="paginacao" hidden>
+  <button class="pg-btn" id="pg-prev" data-on-click="trocarPg" data-action-value="-1">{{ t('Anterior') }}</button>
   <span class="pg-info" id="pg-info"></span>
-  <button class="pg-btn" id="pg-next" onclick="trocarPg(1)">{{ t('Proxima') }}</button>
+  <button class="pg-btn" id="pg-next" data-on-click="trocarPg" data-action-value="1">{{ t('Proxima') }}</button>
 </div>
 </div>
-</main>
-<script>
-function leadText(value){
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
-}
-let currentPage=1,totalPages=1;
-async function carregarFiltros(){
-  try{
-    const r=await fetch('/api/leads/filtros');
-    const d=await r.json();
-    const sc=document.getElementById('f-cidade');
-    sc.replaceChildren(new Option(ui('Todas'), ''));
-    d.cidades.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sc.appendChild(o);});
-  }catch(e){}
-}
-async function buscar(pg){
-  currentPage=pg;
-  const cidade=document.getElementById('f-cidade').value;
-  const prio=document.getElementById('f-prio').value;
-  const status=document.getElementById('f-status').value;
-  const params=new URLSearchParams({page:pg,per:50});
-  if(cidade)params.set('cidade',cidade);
-  if(prio)params.set('prio',prio);
-  if(status)params.set('status',status);
-  document.getElementById('tabela-wrap').innerHTML='<div class="loading">'+leadText(ui('Carregando...'))+'</div>';
-  try{
-    const r=await fetch('/api/leads/central?'+params.toString());
-    const d=await r.json();
-    if(!r.ok) throw new Error(ui(d.error || 'Não foi possível carregar os leads'));
-    totalPages=d.pages;
-    document.getElementById('paginacao').style.display='flex';
-    document.getElementById('pg-info').textContent=ui('Página {page} de {pages} ({total} leads)', {page: d.page, pages: d.pages, total: d.total});
-    document.getElementById('pg-prev').disabled=d.page<=1;
-    document.getElementById('pg-next').disabled=d.page>=d.pages;
-    const env=d.leads.filter(l=>l.enviado).length;
-    document.getElementById('stats-bar').innerHTML=
-      '<div class="stat-chip"><strong>'+d.total+'</strong> '+leadText(ui('total'))+'</div>'+
-      '<div class="stat-chip"><strong>'+env+'</strong> '+leadText(ui('enviados'))+'</div>';
-    if(!d.leads.length){document.getElementById('tabela-wrap').innerHTML='<div class="loading">'+leadText(ui('Nenhum lead encontrado.'))+'</div>';return;}
-    let html='<table><thead><tr>'+['Nome','Nicho','Cidade','Prioridade','Status','Arquivo'].map(label=>'<th>'+leadText(ui(label))+'</th>').join('')+'</tr></thead><tbody>';
-    d.leads.forEach(l=>{
-      const bPrio=l.prio.includes('Alta')?'b-alta':l.prio.includes('edia')?'b-media':'b-baixa';
-      const bEnv=l.enviado?'b-enviado':'b-nao';
-      html+='<tr><td><span class="nome-cell" title="'+leadText(l.nome)+'">'+leadText(l.nome)+'</span></td>'+
-        '<td>'+leadText(l.nicho)+'</td><td>'+leadText(l.cidade)+'</td>'+
-        '<td><span class="badge '+bPrio+'">'+leadText(ui(l.prio))+'</span></td>'+
-        '<td><span class="badge '+bEnv+'">'+leadText(ui(l.enviado?'enviado':'pendente'))+'</span></td>'+
-        '<td><span class="arquivo-cell">'+leadText(l.arquivo)+'</span></td></tr>';
-    });
-    html+='</tbody></table>';
-    document.getElementById('tabela-wrap').innerHTML=html;
-  }catch(e){document.getElementById('tabela-wrap').innerHTML='<div class="loading">'+leadText(ui('Erro'))+': '+leadText(e.message)+'</div>';}
-}
-function trocarPg(d){buscar(Math.max(1,Math.min(totalPages,currentPage+d)));}
-function limpar(){document.getElementById('f-cidade').value='';document.getElementById('f-prio').value='';document.getElementById('f-status').value='';buscar(1);}
-carregarFiltros();buscar(1);
-</script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/central.js') }}"></script>
+{% endblock %}

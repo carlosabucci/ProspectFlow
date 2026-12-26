@@ -8,14 +8,17 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 - `prospectflow/web/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
 - `prospectflow/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
 - `core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
-- `prospectflow/templates/`: browser interface; treat route methods, payloads and `data-*` values as contracts.
+- `prospectflow/templates/` and `prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
+- `prospectflow/ui_kit/`: installable Jinja shell and visual primitives. Do not import product code here.
 - `scripts/`: checks and the isolated demo. `tests/` holds HTTP and storage characterization with temporary fixtures.
 - `docs/`: architecture, parity evidence, operations and decisions.
 
 ## Checks
 
 - Install: `python -m pip install -r requirements-dev.txt`
-- Check: `python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
+- Python: `python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
+- Frontend: `npm ci` and `npm run check:ui` (warnings fail the build). Run `python -m scripts.check_browser` with Chromium and `python -m scripts.check_package` for both wheel targets.
+- See `docs/ui.md` for the fixture, visual plan and capture commands.
 - Local development: `python server.py --no-browser`. Loopback by default; use `--lan` only on a trusted network.
 - Demo: `python -m scripts.demo`, localhost only; do not invoke external integrations in tests or capture media from real contacts.
 

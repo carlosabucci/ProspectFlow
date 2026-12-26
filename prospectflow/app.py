@@ -25,6 +25,7 @@ import importlib.util as ilu
 
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
 from prospectflow.web.locales import register_locales
+from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 from prospectflow.runtime import RuntimeOptions, parse_runtime_options
 from prospectflow.web import crm as crm_views
 from prospectflow.web import workbooks as workbook_views
@@ -65,6 +66,7 @@ _CRM_FILE = LOGS_DIR / "crm_status.json"
 
 app = Flask(__name__, template_folder=str(TMPL_DIR))
 register_locales(app)
+register_ui_kit(app)
 app.config["JSON_AS_ASCII"] = False
 
 # Estado global

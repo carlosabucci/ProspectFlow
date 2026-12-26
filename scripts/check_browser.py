@@ -11,6 +11,7 @@ from werkzeug.wrappers import Request, Response
 
 from prospectflow import app as server
 from prospectflow.demo import demo_storage, read_only_demo
+from scripts.check_ui_state import verify_workspace_flows
 
 
 @Request.application
@@ -22,6 +23,7 @@ def crm_test_app(request: Request) -> Response:
         ("GET", "/api/leads/filtros"),
         ("GET", "/api/leads/central"),
         ("GET", "/api/send/relatorio"),
+        ("GET", "/api/send/files"),
         ("PATCH", "/api/crm/status"),
     }:
         return Response.from_app(server.app, request.environ)
@@ -175,6 +177,7 @@ def main() -> None:
                         origin = f"http://127.0.0.1:{service.server_port}"
                         verify(browser, origin, args.output)
                         verify_locales(browser, origin, args.output)
+                        verify_workspace_flows(browser, origin, args.output)
                     finally:
                         browser.close()
             finally:

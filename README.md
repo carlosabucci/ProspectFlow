@@ -1,12 +1,12 @@
 # ProspectFlow
 
-ProspectFlow is a Flask workspace for finding local businesses, reviewing lead data, exporting spreadsheets, and tracking follow-ups. The interface opens in Brazilian Portuguese. Use PT or EN in the header to switch to English or back.
+ProspectFlow is a Flask workspace for finding local businesses, reviewing lead data, exporting spreadsheets, and tracking follow-ups. The interface opens in Brazilian Portuguese. Use PT or EN in the workspace navigation to switch to English or back.
 
 ## Try it with fictional data
 
-![ProspectFlow demo: opening Planilhas, previewing four fictional leads and viewing the CRM board](docs/demo/demo.gif)
+![ProspectFlow demo: opening Planilhas, previewing four fictional leads and viewing the CRM board and opening the lead catalog](docs/demo/demo.gif)
 
-[Dashboard screenshot](docs/demo/dashboard.png) · [Spreadsheet preview screenshot](docs/demo/spreadsheet-preview.png) · [CRM screenshot](docs/demo/crm.png)
+[Dashboard screenshot](docs/demo/dashboard.png) · [Spreadsheet preview screenshot](docs/demo/spreadsheet-preview.png) · [CRM screenshot](docs/demo/crm.png) · [Lead catalog screenshot](docs/demo/catalog.png)
 
 ```bash
 python -m venv .venv
@@ -37,13 +37,28 @@ From a source checkout, `python -m pip install .` installs the `prospectflow` an
 python -m pip wheel --no-deps --wheel-dir dist .
 ```
 
-The wheel bundles code and templates only. It does not include credentials, state, lead files or browser profiles. An installed app writes to `~/.prospectflow` by default; set `PROSPECTFLOW_HOME` to point it at a different local workspace. No package has been published to a registry.
+The wheel bundles code, templates, translations and local UI assets. It does not include credentials, state, lead files or browser profiles. An installed app writes to `~/.prospectflow` by default; set `PROSPECTFLOW_HOME` to point it at a different local workspace. No package has been published to a registry.
+
+## Reuse the UI kit
+
+The separate `prospectflow-ui-kit` wheel provides the shared workspace shell, page headings, navigation, cards, status badges, scroll regions and chart markup. It requires Flask, but not the ProspectFlow app or its credentials. See the [kit API and installation guide](prospectflow/ui_kit/README.md).
+
+```bash
+python -m pip wheel --no-deps --wheel-dir dist ./prospectflow/ui_kit
+```
 
 ## Develop
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m scripts.check
+python -m playwright install chromium
+python -m scripts.check_browser
+python -m scripts.check_package
+npm ci
+npm run check:ui
 ```
 
 See [architecture and boundaries](docs/architecture.md), the [parity matrix](docs/parity.md), [local operations](docs/operations.md), and the [architecture decision records](docs/adr/README.md).
+
+See [UI development and visual checks](docs/ui.md) for the component boundary, local fixtures and the visual review loop.

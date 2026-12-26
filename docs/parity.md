@@ -1,6 +1,6 @@
 # Parity baseline
 
-Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, temporary files and network calls blocked. Before the change, test discovery found no tests. The first slice added characterization before changing the runtime. The second slice moves workbook/CRM handling into modules. The original routes and template remain in place.
+Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, temporary files and network calls blocked. Before the change, test discovery found no tests. The first slice added characterization before changing the runtime. The second slice moves workbook/CRM handling into modules. The redesign keeps the original application routes and data contracts while replacing the browser presentation.
 
 | Contract | Evidence | Status |
 | --- | --- | --- |
@@ -17,6 +17,11 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Browser: dashboard → Planilhas → preview | `python -m scripts.capture_demo` | Verified in Chromium with demo data |
 | Browser CRM | `python -m scripts.check_browser` verifies lookup, filters, update and reload against the real Flask API and a synthetic workbook | Verified in Chromium |
 | Live discovery, enrichment providers, Gmail, WhatsApp and LLMs | No provider calls made; changes there need dedicated fixtures and separate review | Not run |
-| Original SSE workers, mobile and Windows/macOS execution | Not covered by the initial slice | Not run locally |
+| Browser workspace and locales | `scripts/check_browser.py` exercises seven views, PT and EN, at desktop and narrow widths | Verified in Chrome at 1280, 390 and 320 CSS px |
+| Dashboard search settings, progress and trend | `scripts/check_ui_state.py` intercepts the start request and supplies a fictional SSE stream | Verified UI contract, not live workers |
+| Conversation settings and history; site analysis | `scripts/check_ui_state.py` intercepts local requests and checks the payloads, dialog focus, and rendered results | Verified UI contract, no provider calls |
+| Full and compact brand variants | `scripts/check_ui_state.py` verifies image loading, favicon, keyboard toggle, navigation, persistence and 320 px fallback | Verified in Chrome |
+| Package boundary | `scripts/check_package.py` installs both wheels and exercises the UI kit in a separate Flask app outside the source tree | Verified locally |
+| Original SSE workers and Windows/macOS execution | Not run in the local review | Not run locally |
 
 To reproduce: `python -m scripts.check`. Every extraction should preserve covered behavior and add characterization for the specific boundary it moves. Passing this suite does not certify untested parts of the product.

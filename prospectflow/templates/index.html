@@ -1,1136 +1,86 @@
-<!DOCTYPE html>
-<html lang="{{ ui_locale }}">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leads Scraper Pro</title>
-{% include "components/theme.html" %}
-<style>
-/* Reset & Base */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { height: 100%; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-               "Helvetica Neue", Arial, sans-serif;
-  background: var(--ui-bg);
-  color: var(--ui-ink);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Top Bar */
-.topbar {
-  height: 52px;
-  background: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-line);
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
-  gap: 24px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  flex-shrink: 0;
-}
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 15px;
-  color: #1d1d1f;
-}
-.topbar-brand svg { color: var(--ui-accent); }
-.tab-nav { display: flex; gap: 4px; margin-left: 8px; }
-.tab-btn {
-  min-height: 32px;
-  padding: 4px 12px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  color: #6e6e73;
-  cursor: pointer;
-  transition: background-color .15s, color .15s;
-}
-.tab-btn.active { background: var(--ui-accent-tint); color: var(--ui-accent); }
-.tab-btn:hover:not(.active) { background: var(--ui-panel); color: var(--ui-ink); }
-.tab-btn:focus-visible, .action-bar button:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.topbar-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  color: #6e6e73;
-  font-weight: 500;
-}
-.status-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: #34c759;
-  transition: background .3s;
-}
-.status-dot.running { background: #ff9500; animation: pulse 1.2s infinite; }
-.status-dot.stopped { background: #ff3b30; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-
-/* Layout */
-.layout {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.sidebar {
-  width: 340px;
-  flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid var(--ui-line);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 12px 0 24px;
-}
-.sidebar::-webkit-scrollbar { width: 6px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
-.main { flex: 1; overflow-y: auto; padding: 20px 24px; min-width: 0; }
-.layout:not([data-page="dashboard"]) .sidebar { display: none; }
-@media (max-width: 760px) {
-  .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  .topbar-right { order: 1; }
-  .tab-nav { order: 2; flex: 1 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-  .tab-btn { min-height: 36px; padding-inline: 4px; white-space: nowrap; }
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; max-height: min(31vh, 264px); border-right: 0; border-bottom: 1px solid var(--ui-line); }
-  .main { min-height: 0; padding: 16px; }
-}
-.main::-webkit-scrollbar { width: 6px; }
-.main::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
-
-/* Sidebar Sections */
-.section { border-bottom: 0.5px solid rgba(0,0,0,0.07); }
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  cursor: pointer;
-  user-select: none;
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.3px;
-  color: #6e6e73;
-  text-transform: uppercase;
-  transition: color .15s;
-}
-.section-header:hover { color: #1d1d1f; }
-.section-header svg { transition: transform .2s; }
-.section-header.open svg.chevron { transform: rotate(90deg); }
-.section-body { padding: 4px 12px 16px; }
-.section-body.hidden { display: none; }
-
-/* Segment Control */
-.segment {
-  display: flex;
-  background: rgba(0,0,0,0.06);
-  border-radius: 9px;
-  padding: 2px;
-  gap: 2px;
-}
-.seg-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 7px;
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: #6e6e73;
-  background: transparent;
-  transition: all .15s;
-}
-.seg-btn.active {
-  background: white;
-  color: #1d1d1f;
-  box-shadow: 0 1px 4px rgba(0,0,0,.12), 0 0 0 0.5px rgba(0,0,0,.06);
-}
-
-/* Select & Input */
-select, .input {
-  width: 100%;
-  padding: 8px 12px;
-  background: rgba(0,0,0,0.04);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 13px;
-  font-family: inherit;
-  color: #1d1d1f;
-  transition: all .15s;
-  appearance: none;
-  outline: none;
-}
-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='%236e6e73'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; }
-select:focus, .input:focus {
-  background: white;
-  border-color: #0071e3;
-  box-shadow: 0 0 0 3px rgba(0,113,227,.15);
-}
-.field { margin-top: 10px; }
-.field label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: #6e6e73;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-bottom: 5px;
-}
-
-/* Search box */
-.search-wrap { position: relative; margin-bottom: 8px; }
-.search-wrap svg {
-  position: absolute;
-  left: 9px; top: 50%;
-  transform: translateY(-50%);
-  color: #8e8e93;
-  pointer-events: none;
-}
-.search-wrap input {
-  width: 100%;
-  padding: 7px 10px 7px 32px;
-  background: rgba(0,0,0,0.04);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  transition: all .15s;
-}
-.search-wrap input:focus {
-  background: white;
-  border-color: #0071e3;
-  box-shadow: 0 0 0 3px rgba(0,113,227,.15);
-}
-
-/* Checklist */
-.check-list {
-  max-height: 180px;
-  overflow-y: auto;
-  border-radius: 8px;
-  background: rgba(0,0,0,.03);
-  border: 0.5px solid rgba(0,0,0,.08);
-  padding: 4px 0;
-}
-.check-list::-webkit-scrollbar { width: 4px; }
-.check-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 2px; }
-.check-group-label {
-  padding: 8px 10px 3px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #8e8e93;
-  text-transform: uppercase;
-}
-.check-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  border-radius: 0;
-  cursor: pointer;
-  transition: background .1s;
-  font-size: 13px;
-  color: #1d1d1f;
-  user-select: none;
-}
-.check-item:hover { background: rgba(0,113,227,.06); }
-.check-item input[type="checkbox"] {
-  appearance: none;
-  width: 15px; height: 15px;
-  border-radius: 4px;
-  border: 1.5px solid rgba(0,0,0,.25);
-  cursor: pointer;
-  transition: all .15s;
-  flex-shrink: 0;
-  background: white;
-  position: relative;
-}
-.check-item input[type="checkbox"]:checked {
-  background: #0071e3;
-  border-color: #0071e3;
-}
-.check-item input[type="checkbox"]:checked::after {
-  content: '';
-  position: absolute;
-  left: 3px; top: 1px;
-  width: 5px; height: 8px;
-  border: 2px solid white;
-  border-left: none; border-top: none;
-  transform: rotate(45deg);
-}
-.check-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.check-actions button {
-  flex: 1;
-  padding: 5px;
-  border-radius: 6px;
-  border: 0.5px solid rgba(0,0,0,.1);
-  background: white;
-  font-size: 11px;
-  font-weight: 500;
-  color: #0071e3;
-  cursor: pointer;
-  transition: all .15s;
-}
-.check-actions button:hover { background: rgba(0,113,227,.06); }
-.check-count { font-size: 11px; color: #8e8e93; margin-top: 4px; text-align: right; }
-
-/* Toggle Switch */
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 0.5px solid rgba(0,0,0,.06);
-}
-.toggle-row:last-child { border-bottom: none; }
-.toggle-label { font-size: 13px; color: #1d1d1f; }
-.toggle-sub { font-size: 11px; color: #8e8e93; margin-top: 1px; }
-.toggle {
-  width: 36px; height: 21px;
-  border-radius: 21px;
-  background: #e5e5ea;
-  position: relative;
-  cursor: pointer;
-  transition: background .2s;
-  flex-shrink: 0;
-}
-.toggle.on { background: #30d158; }
-.toggle::after {
-  content: '';
-  position: absolute;
-  width: 17px; height: 17px;
-  border-radius: 50%;
-  background: white;
-  top: 2px; left: 2px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.2);
-  transition: left .2s;
-}
-.toggle.on::after { left: 17px; }
-
-/* Number Input */
-.num-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 0.5px solid rgba(0,0,0,.06);
-}
-.num-row:last-child { border-bottom: none; }
-.num-input {
-  width: 72px;
-  padding: 5px 8px;
-  background: rgba(0,0,0,.04);
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 13px;
-  text-align: right;
-  font-family: inherit;
-  outline: none;
-  transition: all .15s;
-}
-.num-input:focus { background: white; border-color: #0071e3; box-shadow: 0 0 0 3px rgba(0,113,227,.15); }
-
-/* Preço dinâmico */
-.preco-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 0;
-  border-bottom: 0.5px solid rgba(0,0,0,.05);
-}
-.preco-row:last-child { border-bottom: none; }
-.preco-nicho { flex: 1; font-size: 13px; color: #1d1d1f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.preco-rec { font-size: 11px; color: #8e8e93; flex-shrink: 0; }
-.preco-input {
-  width: 80px;
-  padding: 5px 8px;
-  background: rgba(0,0,0,.04);
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 13px;
-  text-align: right;
-  font-family: inherit;
-  outline: none;
-  transition: all .15s;
-  flex-shrink: 0;
-}
-.preco-input:focus { background: white; border-color: #0071e3; box-shadow: 0 0 0 3px rgba(0,113,227,.15); }
-.preco-empty { font-size: 12px; color: #8e8e93; padding: 8px 0; }
-
-/* Main content */
-.page { display: none; }
-.page.active { display: block; }
-
-/* Progress bar */
-.progress-wrap {
-  background: white;
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin-bottom: 16px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 0 0 0.5px rgba(0,0,0,.06);
-  display: none;
-}
-.progress-wrap.visible { display: block; }
-.progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.progress-label { font-size: 13px; color: #1d1d1f; font-weight: 500; }
-.progress-pct { font-size: 13px; color: #6e6e73; font-weight: 500; }
-.progress-track {
-  height: 4px;
-  background: rgba(0,0,0,.08);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: #0071e3;
-  border-radius: 4px;
-  transition: width .4s ease;
-  width: 0%;
-}
-
-/* Stats Cards */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.stat-card {
-  background: var(--ui-surface);
-  border-radius: var(--ui-card);
-  border: 1px solid var(--ui-line);
-  padding: 12px 16px;
-
-}
-.stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ui-muted);
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.stat-label svg { flex-shrink: 0; }
-.stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
-.stat-sub { font-size: 12px; color: var(--ui-muted); margin-top: 4px; }
-.c-blue  { color: #0071e3; }
-.c-green { color: #34c759; }
-.c-red   { color: #ff3b30; }
-.c-orange{ color: #ff9500; }
-.c-purple{ color: #af52de; }
-.c-teal  { color: #5ac8fa; }
-.c-pink  { color: #ff2d55; }
-.c-indig { color: #5856d6; }
-
-#page-dashboard .stat-value { color: var(--ui-ink); }
-#page-dashboard .stat-card:first-child { background: var(--ui-accent-tint); border-color: #bfd6ed; }
-#page-dashboard .stat-card:first-child .stat-value { color: var(--ui-accent); }
-
-/* Action Bar */
-.action-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-  align-items: center;
-}
-.btn-primary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 20px;
-  background: var(--ui-accent);
-  color: white;
-  border: none;
-  border-radius: 980px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
-  white-space: nowrap;
-}
-.btn-primary:hover { background: var(--ui-accent-hover); }
-.btn-primary:active { transform: scale(.99); }
-.btn-primary:disabled { background: #aeaeb2; cursor: not-allowed; transform: none; }
-.btn-secondary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  background: white;
-  color: #1d1d1f;
-  border: 0.5px solid rgba(0,0,0,.15);
-  border-radius: 980px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
-  white-space: nowrap;
-}
-.btn-secondary:hover { background: #f5f5f7; }
-.btn-danger {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  background: rgba(255,59,48,.08);
-  color: #ff3b30;
-  border: 0.5px solid rgba(255,59,48,.2);
-  border-radius: 980px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .15s;
-}
-.btn-danger:hover { background: rgba(255,59,48,.14); }
-.btn-danger:disabled { opacity: .4; cursor: not-allowed; }
-
-#page-dashboard .action-bar button { min-height: 36px; justify-content: center; padding: 8px 16px; gap: 8px; border-radius: 8px; }
-#page-dashboard .action-bar button:hover { transform: none; }
-@media (max-width: 560px) {
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #page-dashboard .action-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #page-dashboard #btnStart { grid-column: 1 / -1; }
-}
-
-/* Log Terminal */
-.log-card {
-  background: #182330;
-  border-radius: var(--ui-card);
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,.15);
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 340px;
-  max-height: 480px;
-}
-.log-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  background: #223144;
-  border-bottom: 0.5px solid rgba(255,255,255,.06);
-}
-.log-dots { display: flex; gap: 6px; }
-.log-dot { width: 11px; height: 11px; border-radius: 50%; }
-.log-title { font-size: 12px; color: #d4deeb; font-weight: 500; }
-.btn-clear {
-  font-size: 11px;
-  color: #a9b9cb;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 4px;
-  transition: color .15s;
-}
-.btn-clear:hover { color: #aeaeb2; }
-.log-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px;
-  font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.log-body::-webkit-scrollbar { width: 4px; }
-.log-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
-.log-entry { display: flex; gap: 10px; }
-.log-ts { color: #48484a; flex-shrink: 0; width: 50px; }
-.log-msg { flex: 1; word-break: break-all; }
-.log-msg.info    { color: #e5e5ea; }
-.log-msg.success { color: #30d158; }
-.log-msg.error   { color: #ff453a; }
-.log-msg.warn    { color: #ff9f0a; }
-.log-msg.dim     { color: #636366; }
-
-/* Planilhas */
-.files-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-.files-title { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
-.files-grid {
-  display: grid;
-  gap: 8px;
-}
-.file-card {
-  background: white;
-  border-radius: 12px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 0 0 0.5px rgba(0,0,0,.06);
-  transition: box-shadow .2s;
-  cursor: default;
-}
-.file-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.1), 0 0 0 0.5px rgba(0,0,0,.08); }
-.file-icon { color: #34c759; flex-shrink: 0; }
-.file-info { flex: 1; min-width: 0; }
-.file-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-meta { font-size: 11px; color: #8e8e93; margin-top: 2px; display: flex; gap: 12px; }
-.file-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-.badge-leads { background: rgba(0,113,227,.1); color: #0071e3; }
-.file-actions { display: flex; gap: 6px; flex-shrink: 0; }
-.btn-icon {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  border: 0.5px solid rgba(0,0,0,.1);
-  background: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #1d1d1f;
-  transition: all .15s;
-}
-.btn-icon:hover { background: #f5f5f7; }
-.btn-icon.download { color: #0071e3; border-color: rgba(0,113,227,.2); background: rgba(0,113,227,.05); }
-.btn-icon.download:hover { background: rgba(0,113,227,.12); }
-
-/* Preview Modal */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.4);
-  backdrop-filter: blur(8px);
-  z-index: 1000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.modal-backdrop.open { display: flex; }
-.modal {
-  background: #f5f5f7;
-  border-radius: 18px;
-  width: 100%;
-  max-width: 960px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 24px 80px rgba(0,0,0,.4);
-  overflow: hidden;
-}
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 24px;
-  background: white;
-  border-bottom: 0.5px solid rgba(0,0,0,.1);
-}
-.modal-title { font-weight: 700; font-size: 16px; }
-.modal-sub { font-size: 12px; color: #8e8e93; margin-top: 2px; }
-.btn-close {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(0,0,0,.07);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6e6e73;
-  transition: background .15s;
-}
-.btn-close:hover { background: rgba(0,0,0,.12); }
-.modal-body { flex: 1; overflow: auto; padding: 0; }
-.table-wrap { overflow: auto; }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-thead { background: white; position: sticky; top: 0; z-index: 2; }
-thead th {
-  padding: 10px 12px;
-  text-align: left;
-  font-size: 10px;
-  font-weight: 700;
-  color: #6e6e73;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  border-bottom: 0.5px solid rgba(0,0,0,.1);
-  white-space: nowrap;
-}
-tbody tr { border-bottom: 0.5px solid rgba(0,0,0,.05); transition: background .1s; }
-tbody tr:hover { background: rgba(0,0,0,.02); }
-tbody td {
-  padding: 8px 12px;
-  color: #1d1d1f;
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-td.site-alta { color: #ff3b30; font-weight: 600; }
-td.site-media { color: #ff9500; font-weight: 600; }
-td.site-baixa { color: #34c759; font-weight: 600; }
-
-/* Empty state */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: #8e8e93;
-}
-.empty-state svg { margin-bottom: 12px; opacity: .4; }
-.empty-state h3 { font-size: 16px; color: #3c3c43; margin-bottom: 6px; }
-.empty-state p { font-size: 13px; }
-
-/* Misc */
-.moeda-seg { margin-bottom: 0; }
-
-/* Enviar page */
-.send-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; padding:0 0 16px; }
-
-.send-card { background:var(--ui-surface); border-radius:var(--ui-card); border:1px solid var(--ui-line); padding:16px 20px; }
-.send-card-title { font-size:12px; font-weight:700; color:#6e6e73; text-transform:uppercase; letter-spacing:.4px; margin-bottom:12px; }
-.channel-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:0.5px solid rgba(0,0,0,.06); }
-.channel-row:last-child { border-bottom:none; }
-.channel-icon { width:34px;height:34px; border-radius:9px; display:flex;align-items:center;justify-content:center; flex-shrink:0; }
-.channel-icon.email { background:rgba(0,113,227,.1); color:#0071e3; }
-.channel-icon.wpp   { background:rgba(52,199,89,.1);  color:#34c759; }
-.channel-label { flex:1; font-size:13px; font-weight:500; }
-.channel-sub   { font-size:11px; color:#8e8e93; }
-.prio-checks { display:flex; gap:10px; flex-wrap:wrap; }
-.prio-check { display:flex;align-items:center;gap:6px; font-size:13px; cursor:pointer; user-select:none; }
-.prio-check input { width:15px;height:15px; accent-color:#0071e3; cursor:pointer; }
-.proj-seg { display:flex; gap:6px; flex-wrap:wrap; }
-.proj-btn { padding:7px 14px; border-radius:10px; border:1px solid rgba(0,0,0,.12); background:#f5f5f7; font-size:12px; font-weight:600; color:#3c3c43; cursor:pointer; transition:all .15s; }
-.proj-btn.active { background:#0071e3; color:#fff; border-color:#0071e3; }
-.proj-btn:hover:not(.active) { background:#e5e5ea; }
-.send-files-list { display:flex;flex-direction:column;gap:6px; max-height:200px; overflow-y:auto; margin-top:4px; }
-.send-files-list::-webkit-scrollbar { width:4px; }
-.send-files-list::-webkit-scrollbar-thumb { background:rgba(0,0,0,.15); border-radius:2px; }
-.send-file-item { display:flex;align-items:center;gap:8px; padding:7px 10px; border-radius:9px; border:0.5px solid rgba(0,0,0,.08); background:#f9f9fb; font-size:12px; cursor:pointer; transition:background .12s; }
-.send-file-item:hover { background:#f0f0f5; }
-.send-file-item input { accent-color:#0071e3; cursor:pointer; }
-.send-file-name { flex:1; color:#1d1d1f; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.send-file-dir  { font-size:10px; color:#8e8e93; background:rgba(0,0,0,.06); padding:2px 6px; border-radius:5px; flex-shrink:0; }
-.tmpl-label { font-size:11px; font-weight:600; color:#6e6e73; margin-bottom:4px; }
-.tmpl-vars  { font-size:10px; color:#8e8e93; margin-bottom:6px; }
-.tmpl-input, .tmpl-textarea { width:100%; border:0.5px solid rgba(0,0,0,.15); border-radius:9px; padding:8px 10px; font-size:12px; font-family:inherit; color:#1d1d1f; background:#f9f9fb; outline:none; resize:vertical; transition:border .15s; }
-.tmpl-input:focus, .tmpl-textarea:focus { border-color:#0071e3; }
-.tmpl-textarea { min-height:70px; }
-.send-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 0 16px; }
-.send-stat { background:var(--ui-surface); border-radius:var(--ui-card); border:1px solid var(--ui-line); padding:12px 16px; text-align:start; }
-.send-stat-val { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ui-ink); }
-.send-stat-lbl { font-size:10px; color:#8e8e93; font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
-.send-action-bar { display:flex; gap:8px; align-items:center; padding:0 0 16px; flex-wrap:wrap; }
-.send-log-wrap { margin:0 0 20px; border-radius:var(--ui-card); overflow:hidden; }
-@media (max-width: 700px) {
-  .send-grid { grid-template-columns: minmax(0, 1fr); padding: 0 0 16px; }
-  .send-card { min-width: 0; padding: 16px; }
-  .send-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-inline: 0; }
-  .send-action-bar { gap: 8px; padding-inline: 0; }
-  .send-log-wrap { margin-inline: 0; }
-}
-/* Auto Conversa card */
-.ac-badge { display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600; }
-.ac-badge.on  { background:rgba(52,199,89,.12); color:#28a745; }
-.ac-badge.off { background:rgba(142,142,147,.1); color:#8e8e93; }
-.ac-icon { width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;background:rgba(255,149,0,.1); }
-.ac-cfg { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px; }
-@media(max-width:560px){ .ac-cfg { grid-template-columns:1fr 1fr; } }
-.ac-stat-row { display:flex;gap:10px;margin-top:10px;flex-wrap:wrap; }
-.ac-stat { background:#f9f9fb;border:0.5px solid rgba(0,0,0,.08);border-radius:10px;padding:8px 14px;text-align:center;flex:1;min-width:70px; }
-.ac-stat-val { font-size:20px;font-weight:700; }
-.ac-stat-lbl { font-size:10px;color:#8e8e93;font-weight:600;text-transform:uppercase;letter-spacing:.3px; }
-/* drag scroll on table */
-.table-wrap { cursor:grab; overflow:auto; }
-.table-wrap.dragging { cursor:grabbing; user-select:none; }
-/* Retype */
-.retype-opts { display:none; margin-top:8px; padding:10px 12px; background:rgba(0,113,227,.05); border-radius:10px; border:0.5px solid rgba(0,113,227,.15); }
-.retype-opts-label { font-size:10px; font-weight:700; color:#6e6e73; text-transform:uppercase; letter-spacing:.4px; margin-bottom:8px; }
-.retype-pills { display:flex; gap:6px; }
-.retype-pill { padding:5px 13px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid rgba(0,0,0,.12); background:#f5f5f7; color:#3c3c43; transition:all .15s; user-select:none; }
-.retype-pill.active { background:#0071e3; color:#fff; border-color:#0071e3; }
-.retype-pill:hover:not(.active) { background:#e5e5ea; }
-</style>
-{% include "components/crm_style.html" %}
-{% include "components/locale_assets.html" %}
-</head>
-<body{% if demo_mode %} data-demo="true"{% endif %}>
-
-<!-- Top Bar -->
-<header class="topbar">
-  <div class="topbar-brand">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
-    </svg>
-    Leads Scraper Pro
-  </div>
-  <nav class="tab-nav" aria-label="{{ t('Áreas do ProspectFlow') }}">
-    <button class="tab-btn active" aria-current="page" onclick="switchTab('dashboard')">Dashboard</button>
-    <button class="tab-btn" onclick="switchTab('planilhas')">{{ t('Planilhas') }}</button>
-    <button class="tab-btn" onclick="switchTab('enviar')">{{ t('Enviar') }}</button>
-    <button class="tab-btn" onclick="switchTab('enriquecimento')">{{ t('Enriquecimento') }}</button>
-    <button class="tab-btn" onclick="switchTab('crm')">CRM</button>
-  </nav>
-  <div class="topbar-right">
-  {% include "components/locale_switcher.html" %}
-  <div class="topbar-status">
-    <span class="status-dot" id="statusDot"></span>
-    <span id="statusText">{% if demo_mode %}Demo{% else %}{{ t('Pronto') }}{% endif %}</span>
-  </div>
-  </div>
-</header>
-
-<!-- Layout -->
+{% extends 'components/workspace.html' %}
+{% from 'pf_ui/components.html' import heading, icon, metric, panel, sparkline %}
+{% block body_attributes %}{% if demo_mode %} data-demo="true"{% endif %}{% endblock %}
+{% block assets %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/crm.css') }}">
+{% endblock %}
+{% block content %}
 <div class="layout" data-page="dashboard">
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-
-    <!-- Modo -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-          <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
-        </svg>
-        {{ t('Modo') }}
-      </div>
-      <div class="section-body" id="s-modo">
-        <div class="segment" id="modoSeg">
-          <button class="seg-btn active" onclick="setModo('brasil',this)">
-            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm1 4a1 1 0 000 2h4a1 1 0 000-2H4zm0 4a1 1 0 000 2h12a1 1 0 000-2H4z"/></svg>
-            {{ t('Brasil') }}
-          </button>
-          <button class="seg-btn" onclick="setModo('gringa',this)">
-            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm1 4a1 1 0 000 2h4a1 1 0 000-2H4zm0 4a1 1 0 000 2h12a1 1 0 000-2H4z"/></svg>
-            {{ t('EUA') }}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Estado -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/>
-        </svg>
-        {{ t('Estado') }}
-      </div>
-      <div class="section-body">
-        <select id="estadoSel" onchange="loadCities()"></select>
-      </div>
-    </div>
-
-    <!-- Cidades -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
-          <line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
-        </svg>
-        {{ t('Cidades') }}
-      </div>
-      <div class="section-body">
-        <div class="search-wrap">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input type="text" placeholder="{{ t('Buscar cidade...') }}" oninput="filterList('cidade',this.value)">
-        </div>
-        <div class="check-list" id="cidadeList"></div>
-        <div class="check-actions">
-          <button onclick="selectAll('cidade')">{{ t('Selecionar todas') }}</button>
-          <button onclick="clearAll('cidade')">{{ t('Limpar') }}</button>
-        </div>
-        <div class="check-count" id="cidadeCount">{{ t('0 selecionadas') }}</div>
-      </div>
-    </div>
-
-    <!-- Nichos -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="1 3"/>
-          <circle cx="12" cy="12" r="10"/>
-        </svg>
-        {{ t('Nichos') }}
-      </div>
-      <div class="section-body">
-        <div class="search-wrap">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input type="text" placeholder="{{ t('Buscar nicho...') }}" oninput="filterList('nicho',this.value)">
-        </div>
-        <div class="check-list" id="nichoList" style="max-height:220px"></div>
-        <div class="check-actions">
-          <button onclick="selectAll('nicho')">{{ t('Selecionar todos') }}</button>
-          <button onclick="clearAll('nicho')">{{ t('Limpar') }}</button>
-        </div>
-        <div class="check-count" id="nichoCount">{{ t('0 selecionados') }}</div>
-      </div>
-    </div>
-
-    <!-- Parametros -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-        </svg>
-        {{ t('Parametros') }}
-      </div>
-      <div class="section-body">
-        <div class="num-row">
-          <div><div style="font-size:13px;color:#1d1d1f">{{ t('Max leads por cidade') }}</div><div style="font-size:11px;color:#8e8e93">{{ t('Resultados do Maps') }}</div></div>
-          <input class="num-input" id="maxLeads" type="number" value="30" min="5" max="200">
-        </div>
-        <div class="num-row">
-          <div><div style="font-size:13px;color:#1d1d1f">{{ t('Auto-save a cada N') }}</div><div style="font-size:11px;color:#8e8e93">{{ t('Salva planilha parcial') }}</div></div>
-          <input class="num-input" id="autoSave" type="number" value="5" min="1" max="50">
-        </div>
-        <div class="toggle-row">
-          <div><div class="toggle-label">{{ t('Buscar CNPJ') }}</div><div class="toggle-sub">{{ t('Mais lento, apenas Brasil') }}</div></div>
-          <div class="toggle on" id="tCnpj" onclick="toggleSwitch(this)"></div>
-        </div>
-        <div class="toggle-row">
-          <div><div class="toggle-label">{{ t('Gerar emails automaticamente') }}</div><div class="toggle-sub">{{ t('Executa passo 2 apos scraping') }}</div></div>
-          <div class="toggle" id="tEmail" onclick="toggleSwitch(this)"></div>
-        </div>
-
-        <!-- Retype -->
-        <div class="toggle-row" style="border-top:1px solid rgba(0,0,0,.06);margin-top:8px;padding-top:8px">
-          <div>
-            <div class="toggle-label">{{ t('🎯 Retype') }}</div>
-            <div class="toggle-sub">{{ t('Salvar somente leads de uma prioridade') }}</div>
-          </div>
-          <div class="toggle" id="tRetype" onclick="toggleRetype(this)"></div>
-        </div>
-        <div class="retype-opts" id="retypeOpts">
-          <div class="retype-opts-label">{{ t('Manter apenas') }}</div>
-          <div class="retype-pills">
-            <span class="retype-pill active" id="rp-Alta"  onclick="setRetypePrio('Alta')">{{ t('🔴 Alta') }}</span>
-            <span class="retype-pill"        id="rp-Média" onclick="setRetypePrio('Média')">{{ t('🟡 Média') }}</span>
-            <span class="retype-pill"        id="rp-Baixa" onclick="setRetypePrio('Baixa')">{{ t('🟢 Baixa') }}</span>
-          </div>
-        </div>
-        <!-- /Retype -->
-
-        <div style="margin-top:12px">
-          <div style="font-size:11px;font-weight:700;color:#6e6e73;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">{{ t('Moeda dos precos') }}</div>
-          <div class="segment moeda-seg" id="moedaSeg">
-            <button class="seg-btn active" onclick="setMoeda('BRL',this)">R$ Real</button>
-            <button class="seg-btn" onclick="setMoeda('USD',this)">{{ t('$ Dolar') }}</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Preços -->
-    <div class="section">
-      <div class="section-header open" onclick="toggleSection(this)">
-        <svg class="chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/>
-        </svg>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-        </svg>
-        {{ t('Precos por Nicho') }}
-      </div>
-      <div class="section-body">
-        <div id="precosContainer">
-          <div class="preco-empty">{{ t('Selecione nichos para configurar precos.') }}</div>
-        </div>
-      </div>
-    </div>
-
-  </aside>
-
-  <!-- Main content -->
-  <main class="main">
-
-    <!-- Dashboard -->
-    <div class="page active" id="page-dashboard">
-      <header class="workspace-heading">
-        <div><h1>{{ t('Painel de prospecção') }}</h1><p>{{ t('Use os filtros para ajustar a busca e acompanhe os resultados abaixo.') }}</p></div>
-      </header>
-
-      <!-- Progress -->
-      <div class="progress-wrap" id="progressWrap">
-        <div class="progress-top">
-          <span class="progress-label" id="progressLabel">{{ t('Iniciando...') }}</span>
-          <span class="progress-pct" id="progressPct">0%</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      </div>
-
-      <!-- Stats -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            {{ t('Total de Leads') }}
-          </div>
-          <div class="stat-value c-blue" id="s-total">0</div>
-          <div class="stat-sub" id="s-prog">-</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
-            WhatsApp
-          </div>
-          <div class="stat-value c-green" id="s-wpp">0</div>
-          <div class="stat-sub">{{ t('Links wa.me') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            CNPJ
-          </div>
-          <div class="stat-value c-purple" id="s-cnpj">0</div>
-          <div class="stat-sub">{{ t('Receita Federal') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            Email
-          </div>
-          <div class="stat-value c-orange" id="s-email">0</div>
-          <div class="stat-sub">{{ t('Extraidos do site') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            Instagram
-          </div>
-          <div class="stat-value c-pink" id="s-insta">0</div>
-          <div class="stat-sub">{{ t('Handles extraidos') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-            {{ t('Sem Site') }}
-          </div>
-          <div class="stat-value c-red" id="s-sem">0</div>
-          <div class="stat-sub">{{ t('Alta prioridade') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
-            {{ t('So Social') }}
-          </div>
-          <div class="stat-value c-orange" id="s-social">0</div>
-          <div class="stat-sub">{{ t('Media prioridade') }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20"/></svg>
-            {{ t('Tem Site') }}
-          </div>
-          <div class="stat-value c-teal" id="s-site">0</div>
-          <div class="stat-sub">{{ t('Baixa prioridade') }}</div>
-        </div>
-      </div>
-
-      <!-- Actions -->
+  <section class="page active" id="page-dashboard">
+    {% call heading(t('Painel de prospecção'), t('Use os filtros para ajustar a busca e acompanhe os resultados abaixo.'), title_id='prospecting-heading') %}
       <div class="action-bar">
-        <button class="btn-primary" id="btnStart" onclick="startScraping()">
+        <button class="btn-secondary" type="button" id="prospecting-settings-button" aria-controls="prospecting-settings" aria-expanded="false">{{ icon('sliders', 15) }}{{ t('Configurar busca') }}</button>
+        <button class="btn-primary" id="btnStart" data-on-click="startScraping">
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
           {{ t('Iniciar Scraping') }}
         </button>
-        <button class="btn-danger" id="btnStop" onclick="stopScraping()" disabled>
+        <button class="btn-danger" id="btnStop" data-on-click="stopScraping" disabled>
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
           {{ t('Parar') }}
         </button>
-        <button class="btn-secondary" onclick="clearLog()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-          {{ t('Limpar log') }}
-        </button>
       </div>
-
-      <!-- Log -->
-      <div class="log-card">
-        <div class="log-header">
-          <div class="log-dots">
-            <div class="log-dot" style="background:#ff5f57"></div>
-            <div class="log-dot" style="background:#ffbd2e"></div>
-            <div class="log-dot" style="background:#28c940"></div>
-          </div>
-          <span class="log-title">{{ t('Terminal de saida') }}</span>
-          <button class="btn-clear" onclick="clearLog()">{{ t('Limpar') }}</button>
-        </div>
-        <div class="log-body" id="logBody">
-          <div class="log-entry">
-            <span class="log-ts">--:--:--</span>
-            <span class="log-msg dim">{{ t('Pronto. Configure e clique em Iniciar Scraping.') }}</span>
-          </div>
-        </div>
-      </div>
-
+    {% endcall %}
+    <div class="stats-grid ui-metric-grid dashboard-primary" aria-label="{{ t('Resultados da busca') }}">
+      {{ metric('s-total', t('Total de Leads'), t('Na busca atual'), 'dashboard', accent=True, delta=True, subtitle_id='s-prog', trend=True) }}
+      {{ metric('s-wpp', 'WhatsApp', t('Links wa.me'), 'phone', delta=True, trend=True) }}
+      {{ metric('s-email', 'Email', t('Extraidos do site'), 'mail', delta=True, trend=True) }}
+      {{ metric('s-cnpj', 'CNPJ', t('Receita Federal'), 'table', delta=True, trend=True) }}
     </div>
-
+        <section class="ui-panel dashboard-activity" aria-labelledby="activity-heading">
+          <header class="ui-panel-header">
+            <h2 id="activity-heading">{{ icon('activity') }}{{ t('Acompanhamento') }}</h2>
+            <span class="ui-badge ui-badge-neutral" id="prospecting-state">{{ t('Pronto') }}</span>
+          </header>
+          <div class="ui-panel-body">
+            <div class="dashboard-chart" id="dashboard-chart" hidden>
+              <p>{{ t('Leads registrados nas últimas atualizações desta sessão.') }}</p>
+              {{ sparkline('dashboard-leads-trend', 'ui-series-large') }}
+            </div>
+            <div class="progress-wrap" id="progressWrap">
+              <div class="progress-top">
+                <span class="progress-label" id="progressLabel">{{ t('Iniciando...') }}</span>
+                <span class="progress-pct" id="progressPct">0%</span>
+              </div>
+              <div class="progress-track" id="progressBar" role="progressbar" aria-labelledby="progressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+            <div class="prospecting-update" id="prospecting-update" role="status" data-empty-message="{{ t('Configure cidades e nichos para iniciar uma busca.') }}">
+              <span class="prospecting-message" id="prospecting-message">{{ t('Configure cidades e nichos para iniciar uma busca.') }}</span>
+              <span class="prospecting-time" id="prospecting-time" hidden></span>
+            </div>
+          </div>
+        </section>
+    <div class="stats-grid ui-metric-grid dashboard-secondary" aria-label="{{ t('Detalhes de cobertura') }}">
+      {{ metric('s-insta', 'Instagram', t('Handles extraidos'), 'social', delta=True) }}
+      {{ metric('s-sem', t('Sem Site'), t('Alta prioridade'), 'minus', delta=True) }}
+      {{ metric('s-social', t('So Social'), t('Media prioridade'), 'social', delta=True) }}
+      {{ metric('s-site', t('Tem Site'), t('Baixa prioridade'), 'globe', delta=True) }}
+    </div>
+    <div class="prospecting-panels">
+      <div class="prospecting-stack">
+        {% call panel(t('Resultados da busca'), 'result-links-heading', 'table') %}
+          <div class="result-shortcuts">
+            <p>{{ t('Abra a Central para filtrar leads ou consulte as planilhas da busca.') }}</p>
+            <div class="action-bar"><a class="btn-secondary" href="{{ url_for('central_leads') }}">{{ t('Central de Leads') }}{{ icon('chevron', 14) }}</a><button class="btn-secondary" type="button" id="prospecting-spreadsheets">{{ t('Ver planilhas') }}{{ icon('chevron', 14) }}</button></div>
+          </div>
+        {% endcall %}
+      </div>
+      <details class="ui-panel prospecting-settings" id="prospecting-settings">
+        <summary class="ui-panel-header"><span>{{ icon('sliders') }}{{ t('Configurar busca') }}</span>{{ icon('chevron', 14) }}</summary>
+        <div class="sidebar">{% include 'components/prospecting_settings.html' %}</div>
+      </details>
+    </div>
+  </section>
     <!-- Planilhas -->
     <div class="page" id="page-planilhas">
-      <div class="workspace-heading">
-        <div><h2>{{ t('Planilhas Geradas') }}</h2><p>{{ t('As planilhas geradas ficam disponíveis para prévia ou download.') }}</p></div>
-        <button class="btn-secondary" onclick="loadFiles()">
+      {% call heading(t('Planilhas Geradas'), t('As planilhas geradas ficam disponíveis para prévia ou download.'), title_id='files-heading') %}
+        <button class="btn-secondary" data-on-click="loadFiles">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
           </svg>
-          {{ t('Atualizar') }}
-        </button>
-      </div>
+          {{ t('Atualizar') }}</button>
+      {% endcall %}
       <div id="filesContainer">
         <div class="empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -1145,27 +95,28 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
     <!-- Enviar -->
     <div class="page" id="page-enviar">
-      <header class="workspace-heading"><div><h2>{{ t('Envios') }}</h2><p>{{ t('Configure seus canais e selecione as planilhas que deseja usar.') }}</p></div></header>
-      <div class="send-stats-grid">
-        <div class="send-stat"><div class="send-stat-val" id="ss-total">0</div><div class="send-stat-lbl">{{ t('Processados') }}</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-emails">0</div><div class="send-stat-lbl">Emails</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-wpp">0</div><div class="send-stat-lbl">WhatsApp</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-err" style="color:var(--ui-bad)">0</div><div class="send-stat-lbl">{{ t('Erros') }}</div></div>
+      {{ heading(t('Envios'), t('Configure seus canais e selecione as planilhas que deseja usar.'), title_id='outreach-heading') }}
+      <div class="send-stats-grid ui-metric-grid">
+        {{ metric('ss-total', t('Processados'), glyph='activity', accent=True) }}
+        {{ metric('ss-emails', 'Email', glyph='mail') }}
+        {{ metric('ss-wpp', 'WhatsApp', glyph='phone') }}
+        {{ metric('ss-err', t('Erros'), glyph='minus') }}
       </div>
+      <p id="send-notice" class="inline-notice" role="alert" hidden></p>
       <div class="send-action-bar">
-        <button class="btn-primary" id="sendBtnStart" onclick="startSend()">
+        <button class="btn-primary" id="sendBtnStart" data-on-click="startSend">
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
           {{ t('Iniciar Envio') }}
         </button>
-        <button class="btn-danger" id="sendBtnStop" onclick="stopSend()" disabled>
+        <button class="btn-danger" id="sendBtnStop" data-on-click="stopSend" disabled>
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
           {{ t('Parar') }}
         </button>
-        <button class="btn-secondary" onclick="loadSendFiles()">
+        <button class="btn-secondary" data-on-click="loadSendFiles">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
           {{ t('Atualizar planilhas') }}
         </button>
-        <button class="btn-secondary" onclick="clearSendLog()">
+        <button class="btn-secondary" data-on-click="clearSendLog">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
           {{ t('Limpar log') }}
         </button>
@@ -1176,20 +127,20 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <div class="channel-row">
             <div class="channel-icon email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 6 10-6"/></svg></div>
             <div class="channel-label">Email (Gmail)<br><span class="channel-sub">{{ t('Requer credentials.json OAuth') }}</span></div>
-            <div class="toggle" id="tSendEmail" onclick="toggleSwitch(this)"></div>
+            <button class="toggle" type="button" id="tSendEmail" data-on-click="toggleSwitch" role="switch" aria-checked="false" aria-label="{{ t('Email') }}"></button>
           </div>
           <div class="channel-row">
             <div class="channel-icon wpp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
             <div class="channel-label">WhatsApp (Web)<br><span class="channel-sub">{{ t('Requer pip install pywhatkit + WA Web aberto') }}</span></div>
-            <div class="toggle" id="tSendWpp" onclick="toggleSwitch(this)"></div>
+            <button class="toggle" type="button" id="tSendWpp" data-on-click="toggleSwitch" role="switch" aria-checked="false" aria-label="{{ t('WhatsApp') }}"></button>
           </div>
         </div>
         <div class="send-card">
           <div class="send-card-title">{{ t('Projeto a Apresentar') }}</div>
           <div class="proj-seg" style="margin-bottom:16px">
-            <button class="proj-btn active" onclick="setProj('xiiter',this)">Xiiter</button>
-            <button class="proj-btn" onclick="setProj('inserth',this)">Inserth</button>
-            <button class="proj-btn" onclick="setProj('both',this)">{{ t('Ambos') }}</button>
+            <button class="proj-btn active" data-on-click="setProj" data-action-value="xiiter">Xiiter</button>
+            <button class="proj-btn" data-on-click="setProj" data-action-value="inserth">Inserth</button>
+            <button class="proj-btn" data-on-click="setProj" data-action-value="both">{{ t('Ambos') }}</button>
           </div>
           <div class="send-card-title">{{ t('Prioridade dos Leads') }}</div>
           <div class="prio-checks">
@@ -1208,8 +159,8 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             <div style="color:#8e8e93;font-size:12px;padding:8px 0">{{ t('Carregando...') }}</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px">
-            <button class="btn-secondary" onclick="selectAllSendFiles()">{{ t('Selecionar todas') }}</button>
-            <button class="btn-secondary" onclick="clearAllSendFiles()">{{ t('Limpar selecao') }}</button>
+            <button class="btn-secondary" data-on-click="selectAllSendFiles">{{ t('Selecionar todas') }}</button>
+            <button class="btn-secondary" data-on-click="clearAllSendFiles">{{ t('Limpar selecao') }}</button>
           </div>
         </div>
         <!-- Auto Conversa -->
@@ -1226,7 +177,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
               {{ t('Ativar automaticamente após o envio') }}
               <br><span class="channel-sub">{{ t('Quando o envio terminar, o agente sobe sozinho e fica monitorando respostas') }}</span>
             </div>
-            <div class="toggle" id="tAutoConv" onclick="toggleSwitch(this)"></div>
+            <button class="toggle" type="button" id="tAutoConv" data-on-click="toggleSwitch" role="switch" aria-checked="false" aria-label="{{ t('Auto Conversa') }}"></button>
           </div>
 
           <!-- Configurações -->
@@ -1253,18 +204,18 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
           <!-- Ações manuais -->
           <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap">
-            <button class="btn-primary" id="acBtnStart" onclick="startAutoConv()" style="background:#ff9500;border-color:#ff9500">
+            <button class="btn-primary" id="acBtnStart" data-on-click="startAutoConv" style="background:#ff9500;border-color:#ff9500">
               <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
               {{ t('Iniciar agora') }}
             </button>
-            <button class="btn-danger" id="acBtnStop" onclick="stopAutoConv()" disabled>
+            <button class="btn-danger" id="acBtnStop" data-on-click="stopAutoConv" disabled>
               <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
               {{ t('Parar') }}
             </button>
-            <button class="btn-secondary" onclick="loadAcConversas()" style="font-size:11px">
+            <button class="btn-secondary" data-on-click="loadAcConversas" style="font-size:11px">
               {{ t('📋 Ver conversas') }}
             </button>
-            <button class="btn-secondary" onclick="openAcConfig()" style="font-size:11px;margin-left:auto">
+            <button class="btn-secondary" data-on-click="openAcConfig" style="font-size:11px;margin-left:auto">
               {{ t('⚙️ Configurar Agente') }}
             </button>
             <span style="font-size:11px;color:#8e8e93;margin-left:4px" id="acConvCount"></span>
@@ -1279,15 +230,10 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
           <!-- Log inline -->
           <div style="margin-top:12px">
-            <div class="log-card" style="margin:0;border-radius:10px">
+            <div class="log-card ui-panel">
               <div class="log-header">
-                <div class="log-dots">
-                  <div class="log-dot" style="background:#ff5f57"></div>
-                  <div class="log-dot" style="background:#ffbd2e"></div>
-                  <div class="log-dot" style="background:#28c940"></div>
-                </div>
                 <span class="log-title">{{ t('Log Auto Conversa') }}</span>
-                <button class="btn-clear" onclick="document.getElementById('acLogBody').innerHTML=''">{{ t('Limpar') }}</button>
+                <button class="btn-clear" data-on-click="clearSmartActivity">{{ t('Limpar') }}</button>
               </div>
               <div class="log-body" id="acLogBody" style="max-height:180px">
                 <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">{{ t('Aguardando — configure e clique em Iniciar agora, ou ative o toggle para subir após o envio.') }}</span></div>
@@ -1297,89 +243,89 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         </div>
 
         <!-- Conversas Modal -->
-        <div class="modal-backdrop" id="acConvModal" onclick="closeAcModal(event)" style="display:none">
-          <div class="modal" style="max-width:620px">
+        <dialog class="modal-backdrop smart-dialog" id="acConvModal" aria-labelledby="acConvHeading" data-on-click="closeAcModal">
+          <div class="modal">
             <div class="modal-header">
-              <div><div class="modal-title">{{ t('📋 Histórico de Conversas') }}</div><div class="modal-sub" id="acConvSub"></div></div>
-              <button class="btn-close" onclick="document.getElementById('acConvModal').style.display='none'">
+              <div><h2 class="modal-title" id="acConvHeading">{{ t('📋 Histórico de Conversas') }}</h2><div class="modal-sub" id="acConvSub"></div></div>
+              <button class="btn-close" type="button" aria-label="{{ t('Fechar') }}" data-on-click="dismissSmartHistory">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
-            <div class="modal-body"><div id="acConvList" style="display:flex;flex-direction:column;gap:8px;padding:4px 0"></div></div>
+            <div class="modal-body"><div id="acConvList" class="smart-stack"></div></div>
           </div>
-        </div>
+        </dialog>
 
         <!-- Modal: Configurar Agente -->
-        <div class="modal-backdrop" id="acCfgModal" onclick="closeAcCfgModal(event)" style="display:none">
-          <div class="modal" style="max-width:640px">
+        <dialog class="modal-backdrop smart-dialog" id="acCfgModal" aria-labelledby="acCfgHeading" data-on-click="closeAcCfgModal">
+          <div class="modal">
             <div class="modal-header">
               <div>
-                <div class="modal-title">{{ t('⚙️ Configurar Agente') }}</div>
+                <h2 class="modal-title" id="acCfgHeading">{{ t('⚙️ Configurar Agente') }}</h2>
                 <div class="modal-sub">{{ t('Personalize a persona, objetivo e serviços do agente') }}</div>
               </div>
-              <button class="btn-close" onclick="document.getElementById('acCfgModal').style.display='none'">
+              <button class="btn-close" type="button" aria-label="{{ t('Fechar') }}" data-on-click="dismissSmartConfig">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
-            <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;padding:18px">
+            <div class="modal-body smart-body">
 
               <!-- Abas -->
-              <div style="display:flex;gap:0;border-bottom:1.5px solid #e5e5ea;margin-bottom:4px">
-                <button class="ac-cfg-tab active" id="tabBasico"   onclick="switchCfgTab('basico')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid #ff9500;color:#ff9500;margin-bottom:-1.5px">{{ t('Básico') }}</button>
-                <button class="ac-cfg-tab"        id="tabServicos" onclick="switchCfgTab('servicos')" style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">{{ t('Serviços') }}</button>
-                <button class="ac-cfg-tab"        id="tabPrompt"   onclick="switchCfgTab('prompt')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">{{ t('Prompt Avançado') }}</button>
+              <div class="smart-tabs">
+                <button type="button" class="ac-cfg-tab" id="tabBasico" aria-controls="cfgPanelBasico" aria-pressed="true" data-on-click="switchCfgTab" data-action-value="basico">{{ t('Básico') }}</button>
+                <button type="button" class="ac-cfg-tab" id="tabServicos" aria-controls="cfgPanelServicos" aria-pressed="false" data-on-click="switchCfgTab" data-action-value="servicos">{{ t('Serviços') }}</button>
+                <button type="button" class="ac-cfg-tab" id="tabPrompt" aria-controls="cfgPanelPrompt" aria-pressed="false" data-on-click="switchCfgTab" data-action-value="prompt">{{ t('Prompt Avançado') }}</button>
               </div>
 
               <!-- Aba: Básico -->
               <div id="cfgPanelBasico">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="smart-fields">
                   <div>
-                    <div class="tmpl-label">{{ t('Nome do Agente') }}</div>
+                    <label class="tmpl-label" for="cfgNomeAgente">{{ t('Nome do Agente') }}</label>
                     <input class="tmpl-input" id="cfgNomeAgente" placeholder="{{ t('ex: Ana, Consultor Digital…') }}">
                   </div>
                   <div>
-                    <div class="tmpl-label">{{ t('Nome da Empresa') }}</div>
+                    <label class="tmpl-label" for="cfgEmpresa">{{ t('Nome da Empresa') }}</label>
                     <input class="tmpl-input" id="cfgEmpresa" placeholder="{{ t('ex: Agência WebPro') }}">
                   </div>
                 </div>
-                <div style="margin-top:12px">
-                  <div class="tmpl-label">{{ t('Objetivo da conversa') }}</div>
+                <div class="smart-field">
+                  <label class="tmpl-label" for="cfgObjetivo">{{ t('Objetivo da conversa') }}</label>
                   <input class="tmpl-input" id="cfgObjetivo" placeholder="{{ t('ex: Agendar uma conversa rápida de 15 min') }}">
                 </div>
-                <div style="margin-top:12px">
-                  <div class="tmpl-label">{{ t('Regras extras') }} <span style="color:#8e8e93;font-weight:400">{{ t('(além das padrão)') }}</span></div>
+                <div class="smart-field">
+                  <label class="tmpl-label" for="cfgRegrasExtras">{{ t('Regras extras') }} <span class="smart-hint">{{ t('(além das padrão)') }}</span></label>
                   <textarea class="tmpl-textarea" id="cfgRegrasExtras" rows="3" placeholder="ex: Mencionar promoção de 20% para contratos fechados este mês&#10;Não responder fora do horário comercial&#10;Sempre perguntar o nome do responsável"></textarea>
                 </div>
               </div>
 
               <!-- Aba: Serviços -->
-              <div id="cfgPanelServicos" style="display:none">
-                <div class="tmpl-label">{{ t('Serviços oferecidos') }} <span style="color:#8e8e93;font-weight:400">{{ t('(um por linha)') }}</span></div>
+              <div id="cfgPanelServicos" hidden>
+                <label class="tmpl-label" for="cfgServicos">{{ t('Serviços oferecidos') }} <span class="smart-hint">{{ t('(um por linha)') }}</span></label>
                 <textarea class="tmpl-textarea" id="cfgServicos" rows="8" placeholder="Sites profissionais personalizados&#10;SEO local&#10;Landing pages&#10;…"></textarea>
-                <div style="font-size:11px;color:#8e8e93;margin-top:6px">{{ t('O agente menciona os serviços apenas quando relevante para o contexto da conversa.') }}</div>
+                <div class="smart-hint smart-note">{{ t('O agente menciona os serviços apenas quando relevante para o contexto da conversa.') }}</div>
               </div>
 
               <!-- Aba: Prompt Avançado -->
-              <div id="cfgPanelPrompt" style="display:none">
-                <div class="tmpl-label">{{ t('System Prompt customizado') }} <span style="color:#8e8e93;font-weight:400">{{ t('(opcional — substitui tudo acima)') }}</span></div>
+              <div id="cfgPanelPrompt" hidden>
+                <label class="tmpl-label" for="cfgPromptCustom">{{ t('System Prompt customizado') }} <span class="smart-hint">{{ t('(opcional — substitui tudo acima)') }}</span></label>
                 <textarea class="tmpl-textarea" id="cfgPromptCustom" rows="10" placeholder="Se preenchido, este prompt substitui o prompt montado pelas configurações.&#10;&#10;Variáveis disponíveis: {nome}, {nicho}, {cidade}, {nome_agente}, {empresa}&#10;&#10;Exemplo:&#10;Você é {nome_agente} da {empresa}. Fale com {nome} ({nicho} em {cidade})…"></textarea>
-                <div style="font-size:11px;color:#8e8e93;margin-top:6px">{{ t('⚠️ Deixe vazio para usar o prompt montado pelas configurações acima.') }}</div>
+                <div class="smart-hint smart-note">{{ t('⚠️ Deixe vazio para usar o prompt montado pelas configurações acima.') }}</div>
               </div>
 
               <!-- Botões -->
-              <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px">
-                <button class="btn-secondary" onclick="document.getElementById('acCfgModal').style.display='none'" style="font-size:12px">{{ t('Cancelar') }}</button>
-                <button class="btn-primary" onclick="saveAcConfig()" style="background:#ff9500;border-color:#ff9500;font-size:12px" id="acCfgSaveBtn">{{ t('💾 Salvar') }}</button>
+              <div class="smart-actions">
+                <button class="btn-secondary" data-on-click="dismissSmartConfig">{{ t('Cancelar') }}</button>
+                <button class="btn-primary" data-on-click="saveAcConfig" id="smart-config-save">{{ t('💾 Salvar') }}</button>
               </div>
-              <div id="acCfgMsg" style="font-size:11px;text-align:center;display:none"></div>
+              <div id="acCfgMsg" class="smart-message" role="status" hidden></div>
             </div>
           </div>
-        </div>
+        </dialog>
 
         <div class="send-card" style="grid-column:1/-1">
           <div class="send-card-title">{{ t('Templates de Mensagem') }}</div>
           <div class="tmpl-vars">{{ t('Variaveis:') }} <b>{nome}</b> - <b>{nicho}</b> - <b>{cidade}</b> - <b>{projeto}</b> - <b>{url}</b> {{ t('(deixe vazio para usar o padrao)') }}</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="template-fields">
             <div>
               <div class="tmpl-label">{{ t('Assunto do Email') }}</div>
               <input class="tmpl-input" id="tmplEmailSubj" type="text" placeholder="{{ t('Proposta digital para {nome}') }}">
@@ -1397,11 +343,10 @@ Acesse: {url}"></textarea>
         </div>
       </div>
       <div class="send-log-wrap">
-        <div class="log-card" style="margin:0;border-radius:14px">
+        <div class="log-card ui-panel">
           <div class="log-header">
-            <div class="log-dots"><div class="log-dot" style="background:#ff5f57"></div><div class="log-dot" style="background:#ffbd2e"></div><div class="log-dot" style="background:#28c940"></div></div>
             <span class="log-title">{{ t('Log de Envio') }}</span>
-            <button class="btn-clear" onclick="clearSendLog()">{{ t('Limpar') }}</button>
+            <button class="btn-clear" data-on-click="clearSendLog">{{ t('Limpar') }}</button>
           </div>
           <div class="log-body" id="sendLogBody">
             <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">{{ t('Pronto. Configure e clique em Iniciar Envio.') }}</span></div>
@@ -1412,123 +357,122 @@ Acesse: {url}"></textarea>
 
 <!-- PAGE: ENRIQUECIMENTO -->
 <div class="page" id="page-enriquecimento">
-<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
-
-  <h2 style="font-size:20px;font-weight:700;margin:0">{{ t('Enriquecimento de Leads') }}</h2>
+{{ heading(t('Enriquecimento de Leads'), t('Verifique domínios e encontre dados de contato.'), title_id='enrichment-heading') }}
+<div class="enrichment-grid">
 
   <!-- Analisador de Site -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
         <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
       </svg>
       {{ t('Analisador de Site') }}
     </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichSiteUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSite()">{{ t('Analisar') }}</button>
+    <div class="card-body ui-panel-body">
+      <div class="enrichment-form">
+        <input id="enrichSiteUrl" aria-label="{{ t('URL do site') }}" class="inp" placeholder="https://exemplo.com.br" >
+        <button class="btn-primary" data-on-click="enrichSite">{{ t('Analisar') }}</button>
       </div>
-      <div id="enrichSiteResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichSiteResult" class="enrichment-result" role="status">
         {{ t('Aguardando URL...') }}
       </div>
     </div>
   </div>
 
   <!-- SEO -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
       {{ t('Analise SEO') }}
     </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichSEOUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSEO()">{{ t('Analisar SEO') }}</button>
+    <div class="card-body ui-panel-body">
+      <div class="enrichment-form">
+        <input id="enrichSEOUrl" aria-label="{{ t('URL para analisar SEO') }}" class="inp" placeholder="https://exemplo.com.br" >
+        <button class="btn-primary" data-on-click="enrichSEO">{{ t('Analisar SEO') }}</button>
       </div>
-      <div id="enrichSEOResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichSEOResult" class="enrichment-result" role="status">
         {{ t('Aguardando URL...') }}
       </div>
     </div>
   </div>
 
   <!-- Buscar Telefone -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.2.02h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.3 7.91a16 16 0 006.29 6.29l1.06-1.06a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z"/>
       </svg>
       {{ t('Buscar Telefone') }}
     </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichTelefone" class="inp" placeholder="(11) 99999-9999" style="flex:1">
-        <button class="btn-primary" onclick="enrichTelefone()">{{ t('Buscar') }}</button>
+    <div class="card-body ui-panel-body">
+      <div class="enrichment-form">
+        <input id="enrichTelefone" aria-label="{{ t('Telefone') }}" class="inp" placeholder="(11) 99999-9999" >
+        <button class="btn-primary" data-on-click="enrichTelefone">{{ t('Buscar') }}</button>
       </div>
-      <div id="enrichTelefoneResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichTelefoneResult" class="enrichment-result" role="status">
         {{ t('Aguardando numero...') }}
       </div>
     </div>
   </div>
 
   <!-- Buscar CNPJ -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
       </svg>
       {{ t('Buscar CNPJ') }}
     </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichCNPJ" class="inp" placeholder="00.000.000/0001-00" style="flex:1">
-        <button class="btn-primary" onclick="enrichCNPJ()">{{ t('Consultar') }}</button>
+    <div class="card-body ui-panel-body">
+      <div class="enrichment-form">
+        <input id="enrichCNPJ" aria-label="{{ t('CNPJ') }}" class="inp" placeholder="00.000.000/0001-00" >
+        <button class="btn-primary" data-on-click="enrichCNPJ">{{ t('Consultar') }}</button>
       </div>
-      <div id="enrichCNPJResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichCNPJResult" class="enrichment-result" role="status">
         {{ t('Aguardando CNPJ...') }}
       </div>
     </div>
   </div>
 
   <!-- Redes Sociais -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
       </svg>
       {{ t('Redes Sociais') }}
     </div>
-    <div class="card-body">
+    <div class="card-body ui-panel-body">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id="enrichRedesNome" class="inp" placeholder="{{ t('Nome da empresa') }}" style="flex:1;min-width:180px">
-        <input id="enrichRedesSite" class="inp" placeholder="{{ t('Site (opcional)') }}" style="flex:1;min-width:180px">
-        <button class="btn-primary" onclick="enrichRedes()">{{ t('Buscar') }}</button>
+        <input id="enrichRedesNome" aria-label="{{ t('Nome da empresa') }}" class="inp" placeholder="{{ t('Nome da empresa') }}" >
+        <input id="enrichRedesSite" aria-label="{{ t('Site (opcional)') }}" class="inp" placeholder="{{ t('Site (opcional)') }}" >
+        <button class="btn-primary" data-on-click="enrichRedes">{{ t('Buscar') }}</button>
       </div>
-      <div id="enrichRedesResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichRedesResult" class="enrichment-result" role="status">
         {{ t('Aguardando...') }}
       </div>
     </div>
   </div>
 
   <!-- Extrator de Emails -->
-  <div class="card">
-    <div class="card-header">
+  <div class="card ui-panel">
+    <div class="card-header ui-panel-header">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
         <polyline points="22,6 12,13 2,6"/>
       </svg>
       {{ t('Extrator de Emails') }}
     </div>
-    <div class="card-body">
-      <div style="display:flex;gap:8px">
-        <input id="enrichEmailsDominio" class="inp" placeholder="exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichEmails()">{{ t('Extrair') }}</button>
+    <div class="card-body ui-panel-body">
+      <div class="enrichment-form">
+        <input id="enrichEmailsDominio" aria-label="{{ t('Domínio para buscar emails') }}" class="inp" placeholder="exemplo.com.br" >
+        <button class="btn-primary" data-on-click="enrichEmails">{{ t('Extrair') }}</button>
       </div>
-      <div id="enrichEmailsResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
+      <div id="enrichEmailsResult" class="enrichment-result" role="status">
         {{ t('Aguardando dominio...') }}
       </div>
     </div>
@@ -1539,889 +483,46 @@ Acesse: {url}"></textarea>
 
 {% include "components/crm.html" %}
 
-  </main>
 </div>
-
-<!-- Preview Modal -->
-<div class="modal-backdrop" id="previewModal" onclick="closeModal(event)">
+{% endblock %}
+{% block overlays %}
+<dialog class="ui-confirm-dialog" id="prospecting-confirm" aria-labelledby="prospecting-confirm-title" aria-describedby="prospecting-confirm-message">
+  <form method="dialog">
+    <h2 id="prospecting-confirm-title">{{ t('Iniciar busca?') }}</h2>
+    <p id="prospecting-confirm-message" data-confirm-message></p>
+    <div class="action-bar"><button class="btn-secondary" type="submit" value="cancel" autofocus>{{ t('Cancelar') }}</button><button class="btn-primary" type="submit" value="confirm">{{ t('Iniciar Scraping') }}</button></div>
+  </form>
+</dialog>
+<dialog class="modal-backdrop" id="previewModal" data-on-click="closeModal" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="modal-header">
       <div>
         <div class="modal-title" id="modalTitle">{{ t('Planilha') }}</div>
         <div class="modal-sub" id="modalSub"></div>
       </div>
-      <button class="btn-close" onclick="closePreview()">
+      <button class="btn-close" type="button" aria-label="{{ t('Fechar') }}" data-on-click="closePreview">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
     </div>
     <div class="modal-body">
-      <div class="table-wrap" id="modalTable"></div>
+      <div class="table-wrap" id="modalTable" role="region" aria-labelledby="modalTitle" tabindex="0"></div>
     </div>
   </div>
-</div>
-
-<script>
-// Estado
-const S = {
-  modo: 'brasil',
-  moeda: 'BRL',
-  allCidades: [],
-  allNichos: {},
-  precos: {},
-  filter: { cidade: '', nicho: '' },
-  retypePrios: ['Alta'],
-};
-
-function toggleRetype(el) {
-  toggleSwitch(el);
-  document.getElementById('retypeOpts').style.display = el.classList.contains('on') ? 'block' : 'none';
-}
-
-function setRetypePrio(val) {
-  const idx = S.retypePrios.indexOf(val);
-  if (idx === -1) {
-    S.retypePrios.push(val);
-  } else {
-    // Garante que pelo menos uma opção fique selecionada
-    if (S.retypePrios.length > 1) S.retypePrios.splice(idx, 1);
-  }
-  ['Alta', 'Média', 'Baixa'].forEach(p => {
-    document.getElementById('rp-' + p).classList.toggle('active', S.retypePrios.includes(p));
-  });
-}
-
-// SVG Icons
-const ICONS = {
-  file: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`,
-  eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
-  dl: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-};
-
-// Init
-window.addEventListener('DOMContentLoaded', async () => {
-  document.querySelectorAll('.topbar .locale-switcher a').forEach(link => {
-    link.addEventListener('click', () => {
-      const target = new URL(link.href);
-      target.searchParams.set('tab', document.querySelector('.layout').dataset.page);
-      link.href = target.href;
-    });
-  });
-  const startTab = new URLSearchParams(location.search).get('tab');
-  if (['dashboard', 'planilhas', 'enviar', 'enriquecimento', 'crm'].includes(startTab)) switchTab(startTab);
-  await loadData();
-  if (!document.body.dataset.demo) connectSSE();
-});
-
-async function loadData() {
-  const r = await fetch('/api/data');
-  const d = await r.json();
-  S.precos = d.precos;
-
-  // Estados
-  const sel = document.getElementById('estadoSel');
-  const states = d.states_br;
-  sel.innerHTML = states.map(s => `<option value="${s}">${s}</option>`).join('');
-  sel.value = 'PR';
-
-  S.allNichos = d.nichos_br;
-  renderNichos(S.allNichos);
-  await loadCities();
-}
-
-async function loadCities() {
-  const estado = document.getElementById('estadoSel').value;
-  const r = await fetch(`/api/cities?modo=${S.modo}&estado=${estado}`);
-  const d = await r.json();
-  S.allCidades = d.cities;
-  renderCidades(S.allCidades);
-}
-
-// Modo / Moeda
-async function setModo(modo, btn) {
-  S.modo = modo;
-  document.querySelectorAll('#modoSeg .seg-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  // Atualiza estados
-  const r = await fetch('/api/data');
-  const d = await r.json();
-  const states = modo === 'brasil' ? d.states_br : d.states_us;
-  const sel = document.getElementById('estadoSel');
-  sel.innerHTML = states.map(s => `<option value="${s}">${s}</option>`).join('');
-  sel.value = states[0] || '';
-
-  S.allNichos = modo === 'brasil' ? d.nichos_br : d.nichos_us;
-  renderNichos(S.allNichos);
-  await loadCities();
-
-  // CNPJ só no Brasil
-  const tc = document.getElementById('tCnpj');
-  if (modo !== 'brasil') { tc.classList.remove('on'); }
-}
-
-function setMoeda(m, btn) {
-  S.moeda = m;
-  document.querySelectorAll('#moedaSeg .seg-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updatePrecosUI();
-}
-
-// Toggle Switch
-function toggleSwitch(el) { el.classList.toggle('on'); }
-
-// Sections collapse
-function toggleSection(header) {
-  header.classList.toggle('open');
-  const body = header.nextElementSibling;
-  body.classList.toggle('hidden');
-}
-
-// Render Cidades
-function renderCidades(cidades) {
-  const container = document.getElementById('cidadeList');
-  const filter = S.filter.cidade.toLowerCase();
-  const filtered = cidades.filter(c => c.toLowerCase().includes(filter));
-  container.innerHTML = filtered.map(c => `
-    <label class="check-item">
-      <input type="checkbox" value="${esc(c)}" onchange="updateCounts()"> ${esc(c)}
-    </label>`).join('');
-  updateCounts();
-}
-
-function filterList(type, val) {
-  S.filter[type] = val;
-  if (type === 'cidade') renderCidades(S.allCidades);
-  else renderNichos(S.allNichos);
-}
-
-// Render Nichos
-function renderNichos(nichos) {
-  const container = document.getElementById('nichoList');
-  const filter = S.filter.nicho.toLowerCase();
-  let html = '';
-  for (const [cat, items] of Object.entries(nichos)) {
-    const filtered = items.filter(i => i.toLowerCase().includes(filter));
-    if (!filtered.length) continue;
-    html += `<div class="check-group-label">${esc(cat)}</div>`;
-    filtered.forEach(i => {
-      html += `<label class="check-item"><input type="checkbox" value="${esc(i)}" onchange="onNichoChange()"> ${esc(i)}</label>`;
-    });
-  }
-  container.innerHTML = html || '<div class="check-group-label">Nenhum resultado</div>';
-  updateCounts();
-}
-
-function onNichoChange() { updateCounts(); updatePrecosUI(); }
-
-// Select All / Clear
-function selectAll(type) {
-  const id = type === 'cidade' ? 'cidadeList' : 'nichoList';
-  document.querySelectorAll(`#${id} input[type="checkbox"]`).forEach(cb => cb.checked = true);
-  if (type === 'nicho') updatePrecosUI();
-  updateCounts();
-}
-function clearAll(type) {
-  const id = type === 'cidade' ? 'cidadeList' : 'nichoList';
-  document.querySelectorAll(`#${id} input[type="checkbox"]`).forEach(cb => cb.checked = false);
-  if (type === 'nicho') updatePrecosUI();
-  updateCounts();
-}
-
-function updateCounts() {
-  const c = document.querySelectorAll('#cidadeList input:checked').length;
-  const n = document.querySelectorAll('#nichoList input:checked').length;
-  document.getElementById('cidadeCount').textContent = `${c} selecionada${c!==1?'s':''}`;
-  document.getElementById('nichoCount').textContent = `${n} selecionado${n!==1?'s':''}`;
-}
-
-function getSelected(listId) {
-  return [...document.querySelectorAll(`#${listId} input:checked`)].map(cb => cb.value);
-}
-
-// Precos UI
-const PRECOS_BR = { dentista:2500,"clínica odontológica":3000,ortodontista:2800,fisioterapeuta:1800,"psicólogo":2000,nutricionista:1800,"médico":3000,"clínica médica":3000,dermatologista:2800,oftalmologista:2500,pediatra:2800,"veterinário":2200,"clínica veterinária":2500,"pet shop":1500,barbearia:1200,"salão de beleza":1500,cabeleireiro:1400,manicure:900,spa:2000,"estética":1800,academia:2000,crossfit:2000,pilates:1800,yoga:1500,restaurante:1800,lanchonete:1200,pizzaria:1500,padaria:1300,cafeteria:1200,hamburgueria:1300,advogado:3500,contador:2800,"imobiliária":3000,arquiteto:3000,escola:2500,cursinho:2000,construtora:3000,eletricista:1500,"mecânica":1800 };
-const PRECOS_US = { dentist:800,barbershop:500,restaurant:600,gym:600,salon:500,law:1200,accountant:800,photographer:600 };
-
-function getRecomendado(nicho) {
-  const db = S.moeda === 'BRL' ? PRECOS_BR : PRECOS_US;
-  const nl = nicho.toLowerCase();
-  if (db[nl]) return db[nl];
-  for (const [k, v] of Object.entries(db)) {
-    if (nl.includes(k) || k.includes(nl)) return v;
-  }
-  return S.moeda === 'BRL' ? 2000 : 700;
-}
-
-function updatePrecosUI() {
-  const nichos = getSelected('nichoList');
-  const container = document.getElementById('precosContainer');
-  const sym = S.moeda === 'BRL' ? 'R$' : '$';
-
-  if (!nichos.length) {
-    container.innerHTML = '<div class="preco-empty">Selecione nichos para configurar precos.</div>';
-    return;
-  }
-
-  container.innerHTML = nichos.map(n => {
-    const rec = getRecomendado(n);
-    const cur = (container.querySelector(`[data-nicho="${esc(n)}"]`)||{}).value || rec;
-    return `
-      <div class="preco-row">
-        <span class="preco-nicho" title="${esc(n)}">${esc(n)}</span>
-        <span class="preco-rec">${sym}${rec}</span>
-        <input class="preco-input" type="number" data-nicho="${esc(n)}" value="${cur}" min="0" placeholder="${rec}">
-      </div>`;
-  }).join('');
-}
-
-function getPrecos() {
-  const result = {};
-  document.querySelectorAll('.preco-input[data-nicho]').forEach(e => {
-    result[e.dataset.nicho] = parseInt(e.value) || getRecomendado(e.dataset.nicho);
-  });
-  return result;
-}
-
-// Tabs
-function switchTab(tab) {
-  const tabs = ['dashboard','planilhas','enviar','enriquecimento','crm'];
-  document.querySelector('.layout').dataset.page = tab;
-  document.querySelectorAll('.tab-btn').forEach((b,i) => {
-    b.classList.toggle('active', tabs[i] === tab);
-    if (tabs[i] === tab) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
-  });
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + tab).classList.add('active');
-  if (tab === 'planilhas') loadFiles();
-  if (tab === 'enviar' && !document.body.dataset.demo) loadSendFiles();
-  if (tab === 'crm') loadCRM();
-}
-
-// Scraping
-async function startScraping() {
-  const cidades = getSelected('cidadeList');
-  const nichos  = getSelected('nichoList');
-
-  if (!cidades.length) return alert('Selecione pelo menos uma cidade.');
-  if (!nichos.length)  return alert('Selecione pelo menos um nicho.');
-
-  const total      = cidades.length * nichos.length;
-  const retypeOn   = document.getElementById('tRetype').classList.contains('on');
-  const retypeInfo = retypeOn ? `\n• 🎯 Retype: apenas ${S.retypePrios.join(' + ')}` : '';
-  const msg = `Iniciar ${total} busca${total>1?'s':''}?\n\n• ${cidades.length} cidade(s) x ${nichos.length} nicho(s)\n• Max ${document.getElementById('maxLeads').value} leads/busca\n• CNPJ: ${document.getElementById('tCnpj').classList.contains('on') ? 'Sim' : 'Nao'}${retypeInfo}`;
-  if (!confirm(msg)) return;
-
-  clearLog();
-  document.getElementById('btnStart').disabled = true;
-  document.getElementById('btnStop').disabled = false;
-
-  const body = {
-    cidades,
-    nichos,
-    max_leads:          parseInt(document.getElementById('maxLeads').value) || 30,
-    auto_save:          parseInt(document.getElementById('autoSave').value) || 5,
-    cnpj:               document.getElementById('tCnpj').classList.contains('on'),
-    gerar_email:        document.getElementById('tEmail').classList.contains('on'),
-    moeda:              S.moeda,
-    precos:             getPrecos(),
-    retype:              document.getElementById('tRetype').classList.contains('on'),
-    retype_prioridades:  S.retypePrios,
-  };
-
-  const r = await fetch('/api/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
-  const d = await r.json();
-  if (d.error) { alert(d.error); document.getElementById('btnStart').disabled = false; }
-}
-
-async function stopScraping() {
-  await fetch('/api/stop', { method: 'POST' });
-  document.getElementById('btnStop').disabled = true;
-}
-
-// SSE
-let _es = null;
-function connectSSE() {
-  if (_es) _es.close();
-  _es = new EventSource('/api/stream');
-  _es.onmessage = e => {
-    const msg = JSON.parse(e.data);
-    if (msg.type === 'ping') return;
-    if (msg.type === 'init') {
-      applyStats(msg.stats);
-      setRunning(msg.running);
-      applyProgress(msg.progress);
-    } else if (msg.type === 'log') {
-      appendLog(msg);
-    } else if (msg.type === 'stats') {
-      applyStats(msg.data);
-    } else if (msg.type === 'progress') {
-      applyProgress(msg.data);
-    } else if (msg.type === 'running') {
-      setRunning(msg.data);
-    } else if (msg.type === 'file_added') {
-      // Refresh file list if on planilhas tab
-      if (document.getElementById('page-planilhas').classList.contains('active')) loadFiles();
-    }
-  };
-  _es.onerror = () => setTimeout(connectSSE, 3000);
-}
-
-function applyStats(stats) {
-  const map = { total:'s-total',wpp:'s-wpp',cnpj:'s-cnpj',email:'s-email',
-                insta:'s-insta',sem_site:'s-sem',social:'s-social',site:'s-site' };
-  for (const [k, id] of Object.entries(map)) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = stats[k] ?? 0;
-  }
-}
-
-function applyProgress(p) {
-  const wrap = document.getElementById('progressWrap');
-  if (!p || (!p.current && !p.total)) { wrap.classList.remove('visible'); return; }
-  wrap.classList.add('visible');
-  const pct = p.percent || 0;
-  document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressPct').textContent = pct + '%';
-  document.getElementById('progressLabel').textContent =
-    p.label || `${p.current} de ${p.total} buscas`;
-  document.getElementById('s-prog').textContent = `${p.current}/${p.total} buscas`;
-}
-
-function setRunning(running) {
-  const dot  = document.getElementById('statusDot');
-  const txt  = document.getElementById('statusText');
-  const btnS = document.getElementById('btnStart');
-  const btnP = document.getElementById('btnStop');
-  dot.className = 'status-dot' + (running ? ' running' : '');
-  txt.textContent = running ? ui('Rodando...') : ui('Pronto');
-  btnS.disabled = running;
-  btnP.disabled = !running;
-  if (!running) document.getElementById('progressWrap').classList.remove('visible');
-}
-
-// Log
-const MAX_LOG = 500;
-function appendLog({ ts, msg, level }) {
-  const body = document.getElementById('logBody');
-  if (body.children.length > MAX_LOG) body.removeChild(body.firstChild);
-  const d = document.createElement('div');
-  d.className = 'log-entry';
-  d.innerHTML = `<span class="log-ts">${esc(ts)}</span><span class="log-msg ${esc(level)}">${esc(msg)}</span>`;
-  body.appendChild(d);
-  body.scrollTop = body.scrollHeight;
-}
-function clearLog() {
-  document.getElementById('logBody').innerHTML =
-    `<div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">Log limpo.</span></div>`;
-}
-
-// Files
-async function loadFiles() {
-  const r = await fetch('/api/leads');
-  const d = await r.json();
-  const container = document.getElementById('filesContainer');
-  if (!d.files.length) {
-    container.innerHTML = `<div class="empty-state">${ICONS.file}<h3>${esc(ui('Nenhuma planilha ainda'))}</h3><p>${esc(ui('Execute um scraping para gerar as primeiras planilhas.'))}</p></div>`;
-    return;
-  }
-  container.innerHTML = d.files.map(f => `
-    <div class="file-card">
-      <span class="file-icon">${ICONS.file}</span>
-      <div class="file-info">
-        <div class="file-name" title="${esc(f.name)}">${esc(f.name)}</div>
-        <div class="file-meta">
-          <span>${esc(f.date)}</span>
-          ${f.nicho ? `<span>${esc(f.nicho)}</span>` : ''}
-          ${f.cidade ? `<span>${esc(f.cidade)}</span>` : ''}
-          <span>${esc(f.size)}</span>
-        </div>
-      </div>
-      <span class="file-badge badge-leads">${esc(String(f.rows))} leads</span>
-      <div class="file-actions">
-        <button class="btn-icon" title="${esc(ui('Visualizar'))}" onclick="previewFile('${esc(f.name)}')">${ICONS.eye}</button>
-        <button class="btn-icon download" title="${esc(ui('Baixar'))}" onclick="downloadFile('${esc(f.name)}')">${ICONS.dl}</button>
-      </div>
-    </div>`).join('');
-}
-
-function downloadFile(name) {
-  window.location.href = `/api/leads/download/${encodeURIComponent(name)}`;
-}
-
-async function previewFile(name) {
-  document.getElementById('modalTitle').textContent = name;
-  document.getElementById('modalSub').textContent = ui('Carregando...');
-  document.getElementById('modalTable').innerHTML = '';
-  document.getElementById('previewModal').classList.add('open');
-
-  const r = await fetch(`/api/leads/preview/${encodeURIComponent(name)}`);
-  const d = await r.json();
-
-  if (d.error) {
-    document.getElementById('modalTable').innerHTML = `<p style="padding:20px;color:#ff3b30">${esc(d.error)}</p>`;
-    return;
-  }
-
-  document.getElementById('modalSub').textContent = ui('Mostrando {shown} de {total} leads', {shown: d.rows.length, total: d.total});
-
-  // Colunas a exibir (índices das primeiras 12 colunas)
-  const cols = d.headers.slice(0, 14);
-  const rows = d.rows;
-
-  const priorityCol = d.headers.indexOf('Prioridade');
-
-  let html = `<table><thead><tr>${cols.map(h => `<th>${esc(ui(h||''))}</th>`).join('')}</tr></thead><tbody>`;
-  rows.forEach(row => {
-    const prio = row[priorityCol] || '';
-    html += '<tr>' + cols.map((_, i) => {
-      let cls = '';
-      if (i === priorityCol) {
-        cls = prio.includes('Alta') ? 'site-alta' : prio.includes('Média') ? 'site-media' : 'site-baixa';
-      }
-      const v = row[i] || '';
-      const display = v.length > 60 ? v.slice(0, 57) + '...' : v;
-      return `<td class="${cls}" title="${esc(v)}">${esc(display)}</td>`;
-    }).join('') + '</tr>';
-  });
-  html += '</tbody></table>';
-  document.getElementById('modalTable').innerHTML = html;
-}
-
-function closePreview() { document.getElementById('previewModal').classList.remove('open'); }
-function closeModal(e) { if (e.target === e.currentTarget) closePreview(); }
-
-// Utils
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
-// Send Page
-const SS = { project: 'xiiter' };
-
-function setProj(proj, btn) {
-  SS.project = proj;
-  document.querySelectorAll('.proj-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-}
-
-async function loadSendFiles() {
-  const r = await fetch('/api/send/files');
-  const d = await r.json();
-  const container = document.getElementById('sendFilesList');
-  if (!d.files.length) {
-    container.innerHTML = '<div style="color:#8e8e93;font-size:12px;padding:8px 0">' + esc(ui('Nenhuma planilha encontrada.')) + '</div>';
-    return;
-  }
-  container.innerHTML = d.files.map(f =>
-    `<label class="send-file-item">
-      <input type="checkbox" value="${esc(f.path)}" checked>
-      <span class="send-file-name" title="${esc(f.name)}">${esc(f.name)}</span>
-      <span class="send-file-dir">${esc(f.dir)}</span>
-    </label>`
-  ).join('');
-}
-
-function selectAllSendFiles() {
-  document.querySelectorAll('#sendFilesList input[type="checkbox"]').forEach(cb => cb.checked = true);
-}
-function clearAllSendFiles() {
-  document.querySelectorAll('#sendFilesList input[type="checkbox"]').forEach(cb => cb.checked = false);
-}
-
-async function startSend() {
-  const files = [...document.querySelectorAll('#sendFilesList input:checked')].map(cb => cb.value);
-  if (!files.length) { alert('Selecione pelo menos uma planilha.'); return; }
-  const channels = [];
-  if (document.getElementById('tSendEmail').classList.contains('on')) channels.push('email');
-  if (document.getElementById('tSendWpp').classList.contains('on'))   channels.push('whatsapp');
-  if (!channels.length) { alert('Ative pelo menos um canal (Email ou WhatsApp).'); return; }
-  const priorities = [];
-  if (document.getElementById('prioAlta').checked)  priorities.push('Alta');
-  if (document.getElementById('prioMedia').checked) priorities.push('Media');
-  if (document.getElementById('prioBaixa').checked) priorities.push('Baixa');
-  if (!priorities.length) { alert('Selecione pelo menos uma prioridade.'); return; }
-  const maxSends = parseInt(document.getElementById('maxSends').value) || 20;
-  const templates = {
-    email_subject: document.getElementById('tmplEmailSubj').value.trim(),
-    email_body:    document.getElementById('tmplEmailBody').value.trim(),
-    wpp_body:      document.getElementById('tmplWppBody').value.trim(),
-  };
-  const autoConv = document.getElementById('tAutoConv').classList.contains('on');
-  const body = {
-    files, channels, project: SS.project, priorities, max_sends: maxSends, templates,
-    auto_conversa:  autoConv,
-    ac_modelo:      document.getElementById('acModelo').value.trim() || 'llama3',
-    ac_intervalo:   parseInt(document.getElementById('acIntervalo').value) || 30,
-    ac_pausa:       parseInt(document.getElementById('acPausa').value) || 5,
-  };
-  const r = await fetch('/api/send/start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-  const d = await r.json();
-  if (d.error) { alert(d.error); return; }
-  document.getElementById('sendBtnStart').disabled = true;
-  document.getElementById('sendBtnStop').disabled  = false;
-}
-
-async function stopSend() {
-  await fetch('/api/send/stop', { method:'POST' });
-  document.getElementById('sendBtnStop').disabled = true;
-}
-
-function setSendRunning(running) {
-  document.getElementById('sendBtnStart').disabled = running;
-  document.getElementById('sendBtnStop').disabled  = !running;
-}
-
-// Auto Conversa
-let _acSSE = null;
-
-async function startAutoConv() {
-  const modelo    = document.getElementById('acModelo').value.trim() || 'llama3';
-  const intervalo = parseInt(document.getElementById('acIntervalo').value) || 30;
-  const pausa     = parseInt(document.getElementById('acPausa').value) || 5;
-  const r = await fetch('/api/autoconversa/start', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ modelo, intervalo, pausa }),
-  });
-  const d = await r.json();
-  if (d.error) { alert(d.error); return; }
-  setAcRunning(true);
-  connectAcSSE();
-}
-
-async function stopAutoConv() {
-  await fetch('/api/autoconversa/stop', { method: 'POST' });
-  setAcRunning(false);
-}
-
-function setAcRunning(running) {
-  document.getElementById('acBtnStart').disabled = running;
-  document.getElementById('acBtnStop').disabled  = !running;
-  const badge = document.getElementById('acBadge');
-  badge.textContent  = running ? '🟢 Rodando' : '⚫ Parado';
-  badge.className    = 'ac-badge ' + (running ? 'on' : 'off');
-}
-
-function connectAcSSE() {
-  if (_acSSE) _acSSE.close();
-  _acSSE = new EventSource('/api/autoconversa/stream');
-  _acSSE.onmessage = e => {
-    const d = JSON.parse(e.data);
-    if (d.type === 'ping') return;
-    if (d.type === 'init') {
-      setAcRunning(d.running);
-      if (d.stats) applyAcStats(d.stats);
-    } else if (d.type === 'log') {
-      appendAcLog(d);
-    } else if (d.type === 'running') {
-      setAcRunning(d.data);
-    } else if (d.type === 'stats') {
-      applyAcStats(d.data);
-    }
-  };
-}
-
-function applyAcStats(s) {
-  const m = { respondidos: 'acs-resp', bots_ignorados: 'acs-bot', sem_interesse: 'acs-sem' };
-  for (const [k, id] of Object.entries(m)) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = s[k] ?? 0;
-  }
-}
-
-function appendAcLog({ ts, msg, level }) {
-  const body = document.getElementById('acLogBody');
-  if (body.children.length > 300) body.removeChild(body.firstChild);
-  const d = document.createElement('div');
-  d.className = 'log-entry';
-  d.innerHTML = `<span class="log-ts">${esc(ts)}</span><span class="log-msg ${esc(level)}">${esc(msg)}</span>`;
-  body.appendChild(d);
-  body.scrollTop = body.scrollHeight;
-}
-
-async function loadAcConversas() {
-  const r = await fetch('/api/autoconversa/historico');
-  const d = await r.json();
-  const modal = document.getElementById('acConvModal');
-  const list  = document.getElementById('acConvList');
-  const sub   = document.getElementById('acConvSub');
-  document.getElementById('acConvCount').textContent = d.total ? `${d.total} conversa(s)` : '';
-  sub.textContent = `${d.total} conversa(s) registrada(s)`;
-  const STATUS = { ativo: '🟢', sem_interesse: '🔴', fechado: '⚫' };
-  list.innerHTML = d.conversas.length
-    ? d.conversas.map(c => `
-      <div style="background:#f9f9fb;border:0.5px solid rgba(0,0,0,.08);border-radius:10px;padding:12px 14px">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <div style="font-size:13px;font-weight:600;color:#1d1d1f">${esc(STATUS[c.status]||'🟡')} ${esc(c.nome)}</div>
-          <div style="font-size:10px;color:#8e8e93">${esc(c.ultima_ts)}</div>
-        </div>
-        <div style="font-size:11px;color:#8e8e93;margin-top:3px">${esc(c.nicho)} · ${esc(c.cidade)} · ${esc(c.numero)}</div>
-        <div style="font-size:12px;color:#3c3c43;margin-top:6px;font-style:italic">
-          ${c.ultima_de === 'nos' ? '📤 Nós: ' : '📥 Eles: '}"${esc(c.ultima_msg)}"
-        </div>
-        <div style="font-size:10px;color:#8e8e93;margin-top:4px">
-          ${c.total_eles} mensagem(ns) deles · ${c.total_nos} resposta(s) nossas
-        </div>
-      </div>`).join('')
-    : '<div style="color:#8e8e93;font-size:13px;padding:12px">Nenhuma conversa registrada ainda.</div>';
-  modal.style.display = 'flex';
-}
-
-function closeAcModal(e) {
-  if (e.target === document.getElementById('acConvModal'))
-    document.getElementById('acConvModal').style.display = 'none';
-}
-
-// Configurar Agente
-function switchCfgTab(tab) {
-  ['basico','servicos','prompt'].forEach(t => {
-    const panel = document.getElementById('cfgPanel' + t.charAt(0).toUpperCase() + t.slice(1));
-    const btn   = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-    const active = (t === tab);
-    if (panel) panel.style.display = active ? '' : 'none';
-    if (btn) {
-      btn.style.borderBottomColor = active ? '#ff9500' : 'transparent';
-      btn.style.color             = active ? '#ff9500' : '#8e8e93';
-    }
-  });
-}
-
-async function openAcConfig() {
-  try {
-    const r   = await fetch('/api/autoconversa/config');
-    const cfg = await r.json();
-    document.getElementById('cfgNomeAgente').value    = cfg.nome_agente    || '';
-    document.getElementById('cfgEmpresa').value       = cfg.empresa        || '';
-    document.getElementById('cfgObjetivo').value      = cfg.objetivo       || '';
-    document.getElementById('cfgRegrasExtras').value  = cfg.regras_extras  || '';
-    document.getElementById('cfgServicos').value      = cfg.servicos       || '';
-    document.getElementById('cfgPromptCustom').value  = cfg.system_prompt_custom || '';
-  } catch(e) { console.error('Erro ao carregar config:', e); }
-  switchCfgTab('basico');
-  document.getElementById('acCfgMsg').style.display = 'none';
-  document.getElementById('acCfgModal').style.display = 'flex';
-}
-
-async function saveAcConfig() {
-  const btn = document.getElementById('acCfgSaveBtn');
-  const msg = document.getElementById('acCfgMsg');
-  btn.disabled = true; btn.textContent = 'Salvando…';
-  try {
-    const r = await fetch('/api/autoconversa/config', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        nome_agente:          document.getElementById('cfgNomeAgente').value,
-        empresa:              document.getElementById('cfgEmpresa').value,
-        objetivo:             document.getElementById('cfgObjetivo').value,
-        regras_extras:        document.getElementById('cfgRegrasExtras').value,
-        servicos:             document.getElementById('cfgServicos').value,
-        system_prompt_custom: document.getElementById('cfgPromptCustom').value,
-      })
-    });
-    const d = await r.json();
-    if (d.ok) {
-      msg.style.display = 'block'; msg.style.color = '#34c759';
-      msg.textContent = '✅ Configuração salva com sucesso!';
-      setTimeout(() => { document.getElementById('acCfgModal').style.display = 'none'; }, 1200);
-    } else {
-      msg.style.display = 'block'; msg.style.color = '#ff3b30';
-      msg.textContent = '❌ Erro ao salvar: ' + (d.error || 'desconhecido');
-    }
-  } catch(e) {
-    msg.style.display = 'block'; msg.style.color = '#ff3b30';
-    msg.textContent = '❌ Falha de rede: ' + e.message;
-  }
-  btn.disabled = false; btn.innerHTML = '💾 Salvar';
-}
-
-function closeAcCfgModal(e) {
-  if (e.target === document.getElementById('acCfgModal'))
-    document.getElementById('acCfgModal').style.display = 'none';
-}
-
-// Conecta SSE do auto-conversa ao carregar a página (verifica se já está rodando)
-fetch('/api/autoconversa/status').then(r => r.json()).then(d => {
-  if (d.running) { setAcRunning(true); connectAcSSE(); }
-  if (d.stats) applyAcStats(d.stats);
-}).catch(() => {});
-
-function applySendStats(s) {
-  const m = {total:'ss-total',emails:'ss-emails',whatsapp:'ss-wpp',errors:'ss-err'};
-  for (const [k,id] of Object.entries(m)) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = s[k] ?? 0;
-  }
-}
-
-function appendSendLog({ ts, msg, level }) {
-  const body = document.getElementById('sendLogBody');
-  if (body.children.length > 400) body.removeChild(body.firstChild);
-  const d = document.createElement('div');
-  d.className = 'log-entry';
-  d.innerHTML = `<span class="log-ts">${esc(ts)}</span><span class="log-msg ${esc(level)}">${esc(msg)}</span>`;
-  body.appendChild(d);
-  body.scrollTop = body.scrollHeight;
-}
-
-function clearSendLog() {
-  document.getElementById('sendLogBody').innerHTML =
-    '<div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">Log limpo.</span></div>';
-}
-
-let _sendEs = null;
-function connectSendSSE() {
-  if (_sendEs) _sendEs.close();
-  _sendEs = new EventSource('/api/send/stream');
-  _sendEs.onmessage = e => {
-    const msg = JSON.parse(e.data);
-    if (msg.type === 'ping') return;
-    if (msg.type === 'init') { applySendStats(msg.stats); setSendRunning(msg.running); }
-    else if (msg.type === 'log')     { appendSendLog(msg); }
-    else if (msg.type === 'stats')   { applySendStats(msg.data); }
-    else if (msg.type === 'running') { setSendRunning(msg.data); }
-  };
-  _sendEs.onerror = () => setTimeout(connectSendSSE, 3000);
-}
-
-// Drag-to-scroll na tabela de planilha
-(function() {
-  let isDown = false, startX, startY, sLeft, sTop, tw = null;
-  document.addEventListener('mousedown', e => {
-    const el = e.target.closest('.table-wrap');
-    if (!el) return;
-    isDown = true; tw = el;
-    tw.classList.add('dragging');
-    startX = e.pageX; startY = e.pageY;
-    sLeft  = tw.scrollLeft; sTop = tw.scrollTop;
-    e.preventDefault();
-  });
-  document.addEventListener('mousemove', e => {
-    if (!isDown || !tw) return;
-    tw.scrollLeft = sLeft - (e.pageX - startX);
-    tw.scrollTop  = sTop  - (e.pageY - startY);
-  });
-  document.addEventListener('mouseup', () => {
-    isDown = false;
-    if (tw) { tw.classList.remove('dragging'); tw = null; }
-  });
-})();
-
-// init send SSE + files on page load
-window.addEventListener('DOMContentLoaded', () => {
-  if (document.body.dataset.demo) return;
-  connectSendSSE();
-  pollCaptcha();
-});
-
-// CAPTCHA polling
-function pollCaptcha() {
-  setInterval(async () => {
-    try {
-      const r = await fetch('/api/captcha/status');
-      const d = await r.json();
-      const banner = document.getElementById('captchaBanner');
-      const msg    = document.getElementById('captchaMsg');
-      if (d.pendente) {
-        msg.textContent = d.mensagem || 'Resolva o CAPTCHA no navegador.';
-        banner.style.display = 'flex';
-      } else {
-        banner.style.display = 'none';
-      }
-    } catch(_) {}
-  }, 4000);
-}
-
-async function captchaResolvido() {
-  await fetch('/api/captcha/resolvido', { method: 'POST' });
-  document.getElementById('captchaBanner').style.display = 'none';
-}
-
-// Enriquecimento
-async function enrichSite() {
-  const url = document.getElementById('enrichSiteUrl').value.trim();
-  if (!url) return alert('Informe a URL do site.');
-  setEnrichResult('enrichSiteResult', 'Analisando...');
-  const r = await fetch('/api/enrich/site', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url})});
-  const d = await r.json();
-  setEnrichResult('enrichSiteResult', d);
-}
-
-async function enrichSEO() {
-  const url = document.getElementById('enrichSEOUrl').value.trim();
-  if (!url) return alert('Informe a URL.');
-  setEnrichResult('enrichSEOResult', 'Analisando SEO...');
-  const r = await fetch('/api/enrich/seo', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url})});
-  const d = await r.json();
-  setEnrichResult('enrichSEOResult', d);
-}
-
-async function enrichRedes() {
-  const nome = document.getElementById('enrichRedesNome').value.trim();
-  const site = document.getElementById('enrichRedesSite').value.trim();
-  if (!nome) return alert('Informe o nome da empresa.');
-  setEnrichResult('enrichRedesResult', 'Buscando redes...');
-  const r = await fetch('/api/enrich/redes', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nome, site})});
-  const d = await r.json();
-  setEnrichResult('enrichRedesResult', d);
-}
-
-async function enrichEmails() {
-  const dominio = document.getElementById('enrichEmailsDominio').value.trim();
-  if (!dominio) return alert('Informe o domínio.');
-  setEnrichResult('enrichEmailsResult', 'Buscando emails...');
-  const r = await fetch('/api/enrich/emails', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({dominio})});
-  const d = await r.json();
-  setEnrichResult('enrichEmailsResult', d);
-}
-
-async function enrichTelefone() {
-  const telefone = document.getElementById('enrichTelefone').value.trim();
-  if (!telefone) return alert('Informe o telefone.');
-  setEnrichResult('enrichTelefoneResult', 'Buscando...');
-  const r = await fetch('/api/enrich/telefone', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({telefone})});
-  const d = await r.json();
-  setEnrichResult('enrichTelefoneResult', d);
-}
-
-async function enrichCNPJ() {
-  const cnpj = document.getElementById('enrichCNPJ').value.trim();
-  if (!cnpj) return alert('Informe o CNPJ.');
-  setEnrichResult('enrichCNPJResult', 'Consultando...');
-  const r = await fetch('/api/enrich/cnpj', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cnpj})});
-  const d = await r.json();
-  setEnrichResult('enrichCNPJResult', d);
-}
-
-function setEnrichResult(id, data) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  if (typeof data === 'string') { el.textContent = data; return; }
-  el.innerHTML = '<pre style="margin:0;white-space:pre-wrap;font-size:12px">' + JSON.stringify(data, null, 2) + '</pre>';
-}
-
-</script>
-
-<!-- CAPTCHA BANNER -->
-<div id="captchaBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;
-  background:linear-gradient(90deg,#ff6b35,#f7c59f);color:#1a1a1a;
-  padding:14px 24px;align-items:center;gap:16px;box-shadow:0 -4px 20px rgba(0,0,0,.4);">
+</dialog>
+<div id="captchaBanner" class="captcha-banner">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
     <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
   </svg>
   <span id="captchaMsg" style="flex:1;font-weight:600">{{ t('Resolva o CAPTCHA no navegador do scraper.') }}</span>
-  <button onclick="captchaResolvido()" style="background:#1a1a1a;color:#fff;border:none;
-    border-radius:8px;padding:8px 18px;font-weight:600;cursor:pointer;">
+  <button data-on-click="captchaResolvido" class="btn-primary">
     {{ t('Ja resolvi') }}
   </button>
 </div>
-
-{% include "components/crm_dialog.html" %}
-{% include "components/crm_script.html" %}
-
-</body>
-</html>
+{% include 'components/crm_dialog.html' %}
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}
