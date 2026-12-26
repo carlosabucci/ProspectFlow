@@ -32,14 +32,19 @@ def capture(browser: Browser, origin: str, output: Path) -> None:
         page.get_by_title("Visualizar", exact=True).click()
         page.get_by_text("Ateliê Aurora", exact=True).wait_for()
         page.screenshot(path=output / "spreadsheet-preview.png", animations="disabled")
+        page.locator("#previewModal button.btn-close").click()
+        page.get_by_role("button", name="CRM", exact=True).click()
+        page.get_by_role("button", name="Ateliê Aurora", exact=False).wait_for()
+        page.screenshot(path=output / "crm.png", animations="disabled")
 
 
 def make_gif(output: Path) -> None:
     manifest = (
         "file 'dashboard.png'\nduration 1.5\n"
         "file 'spreadsheets.png'\nduration 1.3\n"
-        "file 'spreadsheet-preview.png'\nduration 3\n"
-        "file 'spreadsheet-preview.png'\n"
+        "file 'spreadsheet-preview.png'\nduration 2.5\n"
+        "file 'crm.png'\nduration 2.5\n"
+        "file 'crm.png'\n"
     )
     inputs = output / "demo-frames.txt"
     inputs.write_text(manifest, encoding="utf-8")
