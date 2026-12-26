@@ -1,11 +1,7 @@
 <section class="page crm-page" id="page-crm" aria-labelledby="crmTitle">
-  <header class="crm-header">
-    <div>
-      <h2 id="crmTitle">{{ t('CRM de leads') }}</h2>
-      <p>{{ t('Organize os leads das planilhas por etapa comercial') }}</p>
-    </div>
+  {% call heading(t('CRM de leads'), t('Organize os leads das planilhas por etapa comercial'), level=2, title_id='crmTitle') %}
     <button class="btn-secondary crm-control" type="button" id="crmRefresh">{{ t('Atualizar') }}</button>
-  </header>
+  {% endcall %}
 
   <dl class="crm-stats" aria-label="{{ t('Resumo do CRM') }}">
     <div><dt>Total</dt><dd id="crmStatTotal">0</dd></div>

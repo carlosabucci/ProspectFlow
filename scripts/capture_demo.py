@@ -36,6 +36,9 @@ def capture(browser: Browser, origin: str, output: Path) -> None:
         page.get_by_role("button", name="CRM", exact=True).click()
         page.get_by_role("button", name="Ateliê Aurora", exact=False).wait_for()
         page.screenshot(path=output / "crm.png", animations="disabled")
+        page.goto(f"{origin}/central?lang=pt-BR", wait_until="domcontentloaded")
+        page.locator("#tabela-wrap tbody tr").first.wait_for()
+        page.screenshot(path=output / "catalog.png", animations="disabled")
 
 
 def make_gif(output: Path) -> None:
@@ -44,7 +47,8 @@ def make_gif(output: Path) -> None:
         "file 'spreadsheets.png'\nduration 1.3\n"
         "file 'spreadsheet-preview.png'\nduration 2.5\n"
         "file 'crm.png'\nduration 2.5\n"
-        "file 'crm.png'\n"
+        "file 'catalog.png'\nduration 2.5\n"
+        "file 'catalog.png'\n"
     )
     inputs = output / "demo-frames.txt"
     inputs.write_text(manifest, encoding="utf-8")

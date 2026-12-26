@@ -1,0 +1,40 @@
+.report-metrics {
+	margin-bottom: 16px;
+}
+#logs-container {
+	max-height: 340px;
+	overflow-y: auto;
+}
+.report-log-ts {
+	color: var(--ui-muted);
+	flex-shrink: 0;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.log-msg {
+	overflow-wrap: anywhere;
+}
+.lvl-success {
+	color: var(--ui-good);
+}
+.lvl-error {
+	color: var(--ui-bad);
+}
+.lvl-warn {
+	color: var(--ui-warn);
+}
+.lvl-info {
+	color: var(--ui-ink);
+}
+.refresh-ts {
+	margin-top: 12px;
+	font-size: 12px;
+	color: var(--ui-muted);
+}
+
+#report-empty {
+	color: var(--ui-muted);
+}
+#c-err {
+	color: var(--ui-bad);
+}

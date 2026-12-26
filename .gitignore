@@ -31,6 +31,7 @@ __pycache__/
 *.bak
 
 # Ferramentas locais
+node_modules/
 .claude/*.local.json
 
 # Sistema operacional

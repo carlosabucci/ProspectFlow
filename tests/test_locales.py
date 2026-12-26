@@ -16,7 +16,7 @@ class LocalesTest(TestCase):
         before = client.get("/api/data").json
         english = client.get("/?lang=en")
         self.assertIn(b'<html lang="en">', english.data)
-        self.assertIn(b">Spreadsheets</button>", english.data)
+        self.assertIn(b">Spreadsheets</span></button>", english.data)
         self.assertIn(b">Lead CRM</h2>", english.data)
         self.assertIn(COOKIE_NAME + "=en", english.headers["Set-Cookie"])
         self.assertIn("SameSite=Lax", english.headers["Set-Cookie"])

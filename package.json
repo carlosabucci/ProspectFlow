@@ -1,0 +1,13 @@
+{
+  "name": "prospectflow-frontend-checks",
+  "private": true,
+  "scripts": {
+    "lint:ui": "biome check --max-diagnostics=60 --error-on-warnings",
+    "test:ui": "node --test scripts/ui/*.test.mjs",
+    "check:ui": "npm run lint:ui && npm run test:ui"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  },
+  "type": "module"
+}
