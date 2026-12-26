@@ -6,7 +6,7 @@ Rode com:
     python server.py
 """
 
-from flask import Flask, render_template, jsonify, request, Response
+from flask import Flask, render_template, jsonify, request
 import threading
 import queue
 import json
@@ -26,6 +26,7 @@ import importlib.util as ilu
 from prospectflow.runtime import parse_runtime_options
 from prospectflow.web import crm as crm_views
 from prospectflow.web import workbooks as workbook_views
+from prospectflow.web.events import event_response
 
 try:
     from core.enricher import (
@@ -310,30 +311,10 @@ def stop():
 
 @app.route("/api/stream")
 def stream():
-    """Server-Sent Events para atualizacoes em tempo real."""
-    q = queue.Queue()
-    _subscribers.append(q)
-
-    def generate():
-        yield f"data: {json.dumps({'type':'init','stats':dict(_state['stats']),'running':_state['running'],'progress':dict(_state['progress'])})}\n\n"
-        for log in _state["logs"][-100:]:
-            yield f"data: {json.dumps(log)}\n\n"
-        try:
-            while True:
-                try:
-                    msg = q.get(timeout=25)
-                    yield f"data: {json.dumps(msg)}\n\n"
-                except queue.Empty:
-                    yield "data: {\"type\":\"ping\"}\n\n"
-        finally:
-            try:
-                _subscribers.remove(q)
-            except ValueError:
-                pass
-
-    return Response(generate(), mimetype="text/event-stream",
-                    headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no",
-                             "Connection":"keep-alive"})
+    return event_response(_subscribers, {
+        "type": "init", "stats": dict(_state["stats"]), "running": _state["running"],
+        "progress": dict(_state["progress"]),
+    }, _state["logs"][-100:])
 
 
 @app.route("/api/status")
@@ -427,24 +408,10 @@ def send_stop():
 
 @app.route("/api/send/stream")
 def send_stream():
-    q = queue.Queue()
-    _send_subscribers.append(q)
-    def generate():
-        yield f"data: {json.dumps({'type':'init','stats':dict(_send_state['stats']),'running':_send_state['running'],'progress':dict(_send_state['progress'])})}\n\n"
-        for log in _send_state["logs"][-50:]:
-            yield f"data: {json.dumps(log)}\n\n"
-        try:
-            while True:
-                try:
-                    msg = q.get(timeout=25)
-                    yield f"data: {json.dumps(msg)}\n\n"
-                except queue.Empty:
-                    yield "data: {\"type\":\"ping\"}\n\n"
-        finally:
-            try: _send_subscribers.remove(q)
-            except ValueError: pass
-    return Response(generate(), mimetype="text/event-stream",
-                    headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no","Connection":"keep-alive"})
+    return event_response(_send_subscribers, {
+        "type": "init", "stats": dict(_send_state["stats"]), "running": _send_state["running"],
+        "progress": dict(_send_state["progress"]),
+    }, _send_state["logs"][-50:])
 
 
 @app.route("/api/send/status")
@@ -520,28 +487,9 @@ def autoconversa_status():
 
 @app.route("/api/autoconversa/stream")
 def autoconversa_stream():
-    """SSE — logs em tempo real do Auto Conversa."""
-    q = queue.Queue()
-    _autoconv_subscribers.append(q)
-
-    def generate():
-        yield f"data: {json.dumps({'type':'init','running':_autoconv_state['running'],'stats':dict(_autoconv_state['stats'])})}\n\n"
-        for log in _autoconv_state["logs"][-50:]:
-            yield f"data: {json.dumps(log)}\n\n"
-        try:
-            while True:
-                try:
-                    msg = q.get(timeout=25)
-                    yield f"data: {json.dumps(msg)}\n\n"
-                except queue.Empty:
-                    yield "data: {\"type\":\"ping\"}\n\n"
-        finally:
-            try: _autoconv_subscribers.remove(q)
-            except ValueError: pass
-
-    return Response(generate(), mimetype="text/event-stream",
-                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",
-                             "Connection": "keep-alive"})
+    return event_response(_autoconv_subscribers, {
+        "type": "init", "stats": dict(_autoconv_state["stats"]), "running": _autoconv_state["running"],
+    }, _autoconv_state["logs"][-50:])
 
 
 @app.route("/api/autoconversa/config", methods=["GET", "POST"])
@@ -672,8 +620,13 @@ def leads_central():
     filtro_prio     = request.args.get("prio",     "")
     filtro_status   = request.args.get("status",   "")
     filtro_tipo_tel = request.args.get("tipo_tel", "")
-    page_num        = int(request.args.get("page", 1))
-    per_page        = int(request.args.get("per", 50))
+    try:
+        page_num = int(request.args.get("page", 1))
+        per_page = int(request.args.get("per", 50))
+        if page_num < 1 or per_page < 1:
+            raise ValueError("Pagination values must be positive")
+    except ValueError:
+        return jsonify({"error": "Página e tamanho da página devem ser inteiros positivos"}), 400
 
     log = _carregar_log_envios()
     ja_enviados_wa = set(log.get("whatsapp", {}).keys())
@@ -792,221 +745,12 @@ def leads_filtros():
 
 @app.route("/central")
 def central_leads():
-    """Pagina Central de Leads — visao unificada de todos os arquivos com filtros."""
-    html = """<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Central de Leads</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0f0f0f;color:#e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:16px}
-h1{font-size:1.25rem;font-weight:700;margin-bottom:14px;color:#fff}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
-.filtro-grp{display:flex;flex-direction:column;gap:3px}
-.filtro-lbl{font-size:.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em}
-select,input[type=text]{background:#1a1a1a;border:1px solid #333;color:#e5e5e5;
-  border-radius:8px;padding:6px 10px;font-size:.82rem;min-width:140px;outline:none}
-select:focus,input:focus{border-color:#25D366}
-.btn{background:#25D366;color:#000;border:none;border-radius:8px;padding:7px 16px;
-  font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
-.btn:hover{background:#1fbc58}
-.btn-sec{background:#1a1a1a;color:#e5e5e5;border:1px solid #333}
-.btn-sec:hover{border-color:#555}
-.stats-bar{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.stat-chip{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;
-  padding:6px 12px;font-size:.78rem;color:#9ca3af}
-.stat-chip strong{color:#fff}
-table{width:100%;border-collapse:collapse;font-size:.78rem}
-thead th{background:#1a1a1a;color:#9ca3af;font-weight:600;padding:8px 10px;
-  text-align:left;border-bottom:1px solid #2a2a2a;white-space:nowrap;font-size:.72rem;text-transform:uppercase}
-tbody tr{border-bottom:1px solid #1a1a1a}
-tbody tr:hover{background:#151515}
-td{padding:7px 10px;vertical-align:middle}
-.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.68rem;font-weight:600}
-.b-alta{background:#1a3a1a;color:#4ade80}
-.b-media{background:#1a2a3a;color:#60a5fa}
-.b-baixa{background:#2a2a1a;color:#d4a843}
-.b-enviado{background:#1a3a1a;color:#4ade80}
-.b-nao{background:#2a1a1a;color:#f87171}
-.b-fixo{background:#2a1a2a;color:#c084fc}
-.b-celular{background:#1a2a2a;color:#67e8f9}
-.nome-cell{font-weight:600;color:#fff;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.arquivo-cell{color:#6b7280;font-size:.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.paginacao{display:flex;gap:8px;margin-top:14px;align-items:center;justify-content:center}
-.pg-btn{background:#1a1a1a;border:1px solid #333;color:#e5e5e5;border-radius:8px;
-  padding:5px 12px;font-size:.78rem;cursor:pointer}
-.pg-btn:hover{border-color:#555}
-.pg-btn:disabled{opacity:.4;cursor:default}
-.pg-info{font-size:.78rem;color:#6b7280}
-.loading{text-align:center;padding:30px;color:#6b7280}
-</style>
-</head>
-<body>
-<h1>Central de Leads</h1>
-<div class="filtros">
-  <div class="filtro-grp">
-    <span class="filtro-lbl">Cidade</span>
-    <select id="f-cidade"><option value="">Todas</option></select>
-  </div>
-  <div class="filtro-grp">
-    <span class="filtro-lbl">Prioridade</span>
-    <select id="f-prio">
-      <option value="">Todas</option>
-      <option value="Alta">Alta</option>
-      <option value="Media">Media</option>
-      <option value="Baixa">Baixa</option>
-    </select>
-  </div>
-  <div class="filtro-grp">
-    <span class="filtro-lbl">Status</span>
-    <select id="f-status">
-      <option value="">Todos</option>
-      <option value="nao_enviado">Nao enviados</option>
-      <option value="enviado">Ja enviados</option>
-    </select>
-  </div>
-  <button class="btn" onclick="buscar(1)">Filtrar</button>
-  <button class="btn btn-sec" onclick="limpar()">Limpar</button>
-</div>
-<div class="stats-bar" id="stats-bar"><div class="stat-chip">Carregando...</div></div>
-<div id="tabela-wrap"><div class="loading">Carregando leads...</div></div>
-<div class="paginacao" id="paginacao" style="display:none">
-  <button class="pg-btn" id="pg-prev" onclick="trocarPg(-1)">Anterior</button>
-  <span class="pg-info" id="pg-info"></span>
-  <button class="pg-btn" id="pg-next" onclick="trocarPg(1)">Proxima</button>
-</div>
-<script>
-let currentPage=1,totalPages=1;
-async function carregarFiltros(){
-  try{
-    const r=await fetch('/api/leads/filtros');
-    const d=await r.json();
-    const sc=document.getElementById('f-cidade');
-    sc.innerHTML='<option value="">Todas</option>';
-    d.cidades.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sc.appendChild(o);});
-  }catch(e){}
-}
-async function buscar(pg){
-  currentPage=pg;
-  const cidade=document.getElementById('f-cidade').value;
-  const prio=document.getElementById('f-prio').value;
-  const status=document.getElementById('f-status').value;
-  const params=new URLSearchParams({page:pg,per:50});
-  if(cidade)params.set('cidade',cidade);
-  if(prio)params.set('prio',prio);
-  if(status)params.set('status',status);
-  document.getElementById('tabela-wrap').innerHTML='<div class="loading">Carregando...</div>';
-  try{
-    const r=await fetch('/api/leads/central?'+params.toString());
-    const d=await r.json();
-    totalPages=d.pages;
-    document.getElementById('paginacao').style.display='flex';
-    document.getElementById('pg-info').textContent='Pagina '+d.page+' de '+d.pages+' ('+d.total+' leads)';
-    document.getElementById('pg-prev').disabled=d.page<=1;
-    document.getElementById('pg-next').disabled=d.page>=d.pages;
-    const env=d.leads.filter(l=>l.enviado).length;
-    document.getElementById('stats-bar').innerHTML=
-      '<div class="stat-chip"><strong>'+d.total+'</strong> total</div>'+
-      '<div class="stat-chip"><strong>'+env+'</strong> enviados</div>';
-    if(!d.leads.length){document.getElementById('tabela-wrap').innerHTML='<div class="loading">Nenhum lead encontrado.</div>';return;}
-    let html='<table><thead><tr><th>Nome</th><th>Nicho</th><th>Cidade</th><th>Prio</th><th>Status</th><th>Arquivo</th></tr></thead><tbody>';
-    d.leads.forEach(l=>{
-      const bPrio=l.prio.includes('Alta')?'b-alta':l.prio.includes('edia')?'b-media':'b-baixa';
-      const bEnv=l.enviado?'b-enviado':'b-nao';
-      html+='<tr><td><span class="nome-cell" title="'+l.nome+'">'+l.nome+'</span></td>'+
-        '<td>'+l.nicho+'</td><td>'+l.cidade+'</td>'+
-        '<td><span class="badge '+bPrio+'">'+l.prio+'</span></td>'+
-        '<td><span class="badge '+bEnv+'">'+(l.enviado?'enviado':'pendente')+'</span></td>'+
-        '<td><span class="arquivo-cell">'+l.arquivo+'</span></td></tr>';
-    });
-    html+='</tbody></table>';
-    document.getElementById('tabela-wrap').innerHTML=html;
-  }catch(e){document.getElementById('tabela-wrap').innerHTML='<div class="loading">Erro: '+e.message+'</div>';}
-}
-function trocarPg(d){buscar(Math.max(1,Math.min(totalPages,currentPage+d)));}
-function limpar(){document.getElementById('f-cidade').value='';document.getElementById('f-prio').value='';document.getElementById('f-status').value='';buscar(1);}
-carregarFiltros();buscar(1);
-</script>
-</body>
-</html>"""
-    return html
+    return render_template("central.html")
 
 
 @app.route("/relatorio")
 def relatorio_mobile():
-    """Pagina mobile-friendly de relatorio."""
-    html = """<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Relatorio de Envios</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0f0f0f;color:#e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:16px;min-height:100vh}
-  h1{font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:16px;color:#fff}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:14px;text-align:center}
-  .card-val{font-size:2rem;font-weight:700;line-height:1}
-  .card-lbl{font-size:.72rem;color:#9ca3af;margin-top:4px;text-transform:uppercase}
-  .card-wa .card-val{color:#25D366}
-  .card-email .card-val{color:#60a5fa}
-  .card-err .card-val{color:#f87171}
-  .card-total .card-val{color:#f59e0b}
-  .logs-wrap{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;max-height:340px;overflow-y:auto;margin-bottom:12px}
-  .logs-title{font-size:.78rem;color:#6b7280;text-transform:uppercase;margin-bottom:8px}
-  .log-line{font-size:.78rem;line-height:1.5;padding:2px 0;border-bottom:1px solid #1f1f1f;display:flex;gap:6px}
-  .log-ts{color:#4b5563;flex-shrink:0;font-size:.7rem;padding-top:1px}
-  .log-msg{word-break:break-word}
-  .lvl-success{color:#4ade80}.lvl-error{color:#f87171}.lvl-warn{color:#fbbf24}.lvl-info{color:#e5e5e5}
-  .refresh-ts{text-align:center;font-size:.72rem;color:#4b5563;margin-top:12px}
-</style>
-</head>
-<body>
-<h1>Relatorio de Envios</h1>
-<div class="cards">
-  <div class="card card-total"><div class="card-val" id="c-total">-</div><div class="card-lbl">Total</div></div>
-  <div class="card card-wa"><div class="card-val" id="c-wa">-</div><div class="card-lbl">WhatsApp</div></div>
-  <div class="card card-email"><div class="card-val" id="c-email">-</div><div class="card-lbl">Email</div></div>
-  <div class="card card-err"><div class="card-val" id="c-err">-</div><div class="card-lbl">Erros</div></div>
-</div>
-<div class="logs-wrap">
-  <div class="logs-title">Ultimos logs</div>
-  <div id="logs-container"></div>
-</div>
-<div class="refresh-ts">Atualiza a cada 5s — <span id="last-ts">-</span></div>
-<script>
-const lvlClass={success:'lvl-success',error:'lvl-error',warn:'lvl-warn',info:'lvl-info'};
-async function refresh(){
-  try{
-    const r=await fetch('/api/send/relatorio');
-    const d=await r.json();
-    const st=d.stats||{};
-    document.getElementById('c-total').textContent=(st.whatsapp||0)+(st.emails||0);
-    document.getElementById('c-wa').textContent=st.whatsapp||0;
-    document.getElementById('c-email').textContent=st.emails||0;
-    document.getElementById('c-err').textContent=st.errors||0;
-    const logs=d.logs||[];
-    const cont=document.getElementById('logs-container');
-    cont.innerHTML='';
-    for(let i=logs.length-1;i>=0;i--){
-      const l=logs[i];
-      const div=document.createElement('div');
-      div.className='log-line';
-      div.innerHTML='<span class="log-ts">'+l.ts+'</span><span class="log-msg '+(lvlClass[l.level]||'lvl-info')+'">'+l.msg+'</span>';
-      cont.appendChild(div);
-    }
-    document.getElementById('last-ts').textContent=d.ts;
-  }catch(e){document.getElementById('last-ts').textContent='erro: '+e.message;}
-}
-refresh();
-setInterval(refresh,5000);
-</script>
-</body>
-</html>"""
-    return html
+    return render_template("report.html")
 
 
 # Classificacao inline de numero brasileiro
