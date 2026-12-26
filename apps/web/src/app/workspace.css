@@ -173,6 +173,10 @@ body dd {
 .pf-rail-toggle {
 	display: none;
 }
+@media (width <= 760px) {
+	.pf-brand .pf-brand-wordmark { display: none; }
+	.pf-brand .pf-brand-icon { display: block; }
+}
 @media (width > 760px) {
 	.pf-rail-toggle {
 		margin-inline-start: auto;

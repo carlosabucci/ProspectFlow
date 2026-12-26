@@ -51,8 +51,14 @@ test('the language pill keeps the current view and marks the active language', a
   await pt.click();
   await expect(pt).toHaveAttribute('aria-current', 'true');
   await page.setViewportSize({ width: 320, height: 800 });
+  await expect(page.locator('.pf-brand-wordmark')).toBeHidden();
+  await expect(page.locator('.pf-brand-icon')).toBeVisible();
   await expect(pt.locator('.locale-label')).toBeVisible();
   await expect(en.locator('.locale-label')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  if (folder) await page.screenshot({ path: `${folder}/react-flag-pill-320.png`, fullPage: true });
+  if (folder)
+    await page.screenshot({
+      path: `${folder}/react-monogram-320.png`,
+      clip: { x: 0, y: 0, width: 320, height: 212 },
+    });
 });
