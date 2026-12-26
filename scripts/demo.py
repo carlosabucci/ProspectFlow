@@ -60,7 +60,6 @@ DEMO_READS = frozenset(
         f"/api/leads/preview/{DEMO_FILENAME}",
         f"/api/leads/download/{DEMO_FILENAME}",
         "/api/crm",
-        "/api/proposal/precos",
         "/api/autoconversa/status",
     }
 )

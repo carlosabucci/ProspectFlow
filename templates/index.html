@@ -785,7 +785,6 @@ td.site-baixa { color: #34c759; font-weight: 600; }
     <button class="tab-btn" onclick="switchTab('enviar')">Enviar</button>
     <button class="tab-btn" onclick="switchTab('enriquecimento')">Enriquecimento</button>
     <button class="tab-btn" onclick="switchTab('crm')">CRM</button>
-    <button class="tab-btn" onclick="switchTab('proposta')">Proposta</button>
   </nav>
   <div class="topbar-status">
     <span class="status-dot" id="statusDot"></span>
@@ -1512,103 +1511,6 @@ Acesse: {url}"></textarea>
 
 {% include "components/crm.html" %}
 
-<!-- PAGE: PROPOSTA -->
-<div class="page" id="page-proposta">
-<div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
-
-  <h2 style="font-size:20px;font-weight:700;margin:0">Gerador de Propostas</h2>
-
-  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-
-    <!-- Formulario -->
-    <div class="card" style="flex:1;min-width:280px">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
-        </svg>
-        Dados do Lead
-      </div>
-      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
-        <input id="propNome" class="inp" placeholder="Nome do contato">
-        <input id="propEmpresa" class="inp" placeholder="Empresa">
-        <input id="propTelefone" class="inp" placeholder="Telefone">
-        <input id="propEmail" class="inp" placeholder="Email">
-        <input id="propCidade" class="inp" placeholder="Cidade">
-        <input id="propNicho" class="inp" placeholder="Nicho / Segmento">
-      </div>
-    </div>
-
-    <!-- Servicos -->
-    <div class="card" style="flex:1;min-width:280px">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
-        </svg>
-        Servicos e Precos
-      </div>
-      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
-        <style>
-          .prop-row { display:flex; align-items:center; gap:10px; }
-          .prop-row label { flex:1; font-size:14px; display:flex; align-items:center; gap:6px; cursor:pointer; }
-          .prop-row input.prop-preco { width:100px; text-align:right; }
-        </style>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="site"> Site Profissional</label>
-          <input type="number" class="inp prop-preco" data-servico="site" placeholder="R$" value="1500">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="seo"> SEO / Google</label>
-          <input type="number" class="inp prop-preco" data-servico="seo" placeholder="R$" value="800">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="social"> Gestao de Redes Sociais</label>
-          <input type="number" class="inp prop-preco" data-servico="social" placeholder="R$" value="600">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="ads"> Google / Meta Ads</label>
-          <input type="number" class="inp prop-preco" data-servico="ads" placeholder="R$" value="1200">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="email_mkt"> Email Marketing</label>
-          <input type="number" class="inp prop-preco" data-servico="email_mkt" placeholder="R$" value="400">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="chatbot"> Chatbot / IA</label>
-          <input type="number" class="inp prop-preco" data-servico="chatbot" placeholder="R$" value="900">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="logo"> Identidade Visual</label>
-          <input type="number" class="inp prop-preco" data-servico="logo" placeholder="R$" value="700">
-        </div>
-        <div class="prop-row">
-          <label><input type="checkbox" class="prop-servico" value="consultoria"> Consultoria Digital</label>
-          <input type="number" class="inp prop-preco" data-servico="consultoria" placeholder="R$" value="500">
-        </div>
-        <button class="btn-primary" style="margin-top:6px" onclick="gerarProposta()">Gerar Proposta</button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Preview -->
-  <div id="propPreviewWrap" style="display:none">
-    <div class="card">
-      <div class="card-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-        </svg>
-        Preview da Proposta
-      </div>
-      <div class="card-body" style="padding:0">
-        <iframe id="propPreview" style="width:100%;height:600px;border:none;border-radius:0 0 16px 16px" sandbox="allow-same-origin"></iframe>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div><!-- /page-proposta -->
-
   </main>
 </div>
 
@@ -1847,7 +1749,7 @@ function getPrecos() {
 
 // Tabs
 function switchTab(tab) {
-  const tabs = ['dashboard','planilhas','enviar','enriquecimento','crm','proposta'];
+  const tabs = ['dashboard','planilhas','enviar','enriquecimento','crm'];
   document.querySelector('.layout').dataset.page = tab;
   document.querySelectorAll('.tab-btn').forEach((b,i) => {
     b.classList.toggle('active', tabs[i] === tab);
@@ -2464,40 +2366,6 @@ function setEnrichResult(id, data) {
   el.innerHTML = '<pre style="margin:0;white-space:pre-wrap;font-size:12px">' + JSON.stringify(data, null, 2) + '</pre>';
 }
 
-// Proposta
-async function gerarProposta() {
-  const lead = {
-    nome:     document.getElementById('propNome').value,
-    empresa:  document.getElementById('propEmpresa').value,
-    telefone: document.getElementById('propTelefone').value,
-    email:    document.getElementById('propEmail').value,
-    cidade:   document.getElementById('propCidade').value,
-    nicho:    document.getElementById('propNicho').value,
-  };
-  const servicos = [];
-  document.querySelectorAll('.prop-servico:checked').forEach(cb => servicos.push(cb.value));
-  const precos = {};
-  document.querySelectorAll('.prop-preco').forEach(inp => { precos[inp.dataset.servico] = parseFloat(inp.value) || 0; });
-  const payload = { lead, servicos, precos };
-  const r = await fetch('/api/proposal/gerar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
-  const d = await r.json();
-  if (d.html) {
-    const frame = document.getElementById('propPreview');
-    frame.srcdoc = d.html;
-    document.getElementById('propPreviewWrap').style.display = 'block';
-  } else {
-    alert(d.erro || 'Erro ao gerar proposta.');
-  }
-}
-
-async function loadPrecos() {
-  const r = await fetch('/api/proposal/precos');
-  const d = await r.json();
-  Object.entries(d).forEach(([servico, preco]) => {
-    const inp = document.querySelector(`.prop-preco[data-servico="${servico}"]`);
-    if (inp) inp.value = preco;
-  });
-}
 </script>
 
 <!-- CAPTCHA BANNER -->

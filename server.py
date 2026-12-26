@@ -34,7 +34,6 @@ try:
         buscar_redes_sociais, analisar_website, analisar_seo,
         calcular_score_oportunidade, classificar_telefone
     )
-    from core.proposal import gerar_proposta_html, PRECOS_PADRAO
     ENRICHER_OK = True
 except Exception as _e:
     ENRICHER_OK = False
@@ -1825,43 +1824,6 @@ def enrich_completo():
         resultado["score"] = calcular_score_oportunidade(lead_para_score)
 
     return jsonify(resultado)
-
-
-# PROPOSTA COMERCIAL
-@app.route("/api/proposal/gerar", methods=["POST"])
-def proposal_gerar():
-    """Gera proposta comercial HTML personalizada para um lead."""
-    data     = request.json or {}
-    lead     = data.get("lead", {})
-    servicos = data.get("servicos", None)
-
-    try:
-        from core.proposal import gerar_proposta_html
-    except ImportError:
-        return jsonify({"erro": "Modulo proposal nao disponivel"}), 500
-
-    autor = {
-        "nome":      os.getenv("SEU_NOME",  "Desenvolvedor Web"),
-        "email":     os.getenv("SEU_EMAIL", ""),
-        "whatsapp":  os.getenv("SEU_WHATSAPP", ""),
-        "site":      os.getenv("SEU_LINK",  ""),
-    }
-
-    try:
-        html = gerar_proposta_html(lead, autor, servicos)
-        return jsonify({"html": html, "ok": True})
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-
-
-@app.route("/api/proposal/precos", methods=["GET"])
-def proposal_precos():
-    """Retorna tabela de precos padrao para propostas."""
-    try:
-        from core.proposal import PRECOS_PADRAO
-        return jsonify(PRECOS_PADRAO)
-    except ImportError:
-        return jsonify({}), 500
 
 
 # CAPTCHA HANDLING

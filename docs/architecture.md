@@ -10,7 +10,7 @@ flowchart LR
     State -->|"SSE progress"| Browser
     Routes --> Adapters["Workbook and CRM HTTP adapters"]
     Adapters --> Files["Local XLSX and JSON"]
-    Routes --> Rules["Scoring and proposals"]
+    Routes --> Rules["Lead scoring"]
     State --> Providers["Live external integrations, not used by the demo"]
     Demo["Read-only demo allowlist"] --> Routes
 ```
@@ -23,7 +23,7 @@ flowchart LR
 | `prospectflow/web/` | Workbook and CRM HTTP response adapters |
 | `prospectflow/storage/` | CRM JSON persistence without Flask imports |
 | `core/discovery.py`, `core/scraper.py`, `core/enricher.py` | Catalog, discovery and enrichment |
-| `core/lead_scorer.py`, `core/proposal.py` | Lead scoring and proposal generation |
+| `core/lead_scorer.py` | Lead scoring |
 | `core/email_generator.py`, `core/email_sender.py`, `core/whatsapp.py` | Outreach content and provider adapters; not exercised offline |
 | `templates/index.html` | Dashboard, planilhas, and other views in a single template |
 | `scripts/demo.py`, `scripts/capture_demo.py`, `tests/` | Demo allowlist and capture, reproducible fixtures, characterization |
