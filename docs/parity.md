@@ -7,6 +7,7 @@ Observed using Python 3.10 and Flask 3.1.3 on Linux with an in-process client, t
 | Dashboard, catalogs and city query | `test_dashboard_and_catalog` | Verified offline |
 | XLSX list, preview, content and not-found status | `test_export_listing_preview_and_download` | Verified offline |
 | Endpoint names and URLs | `test_lead_and_crm_endpoints_keep_their_route_names` | Verified offline |
+| Entire HTTP surface | `tests/fixtures/routes.json` and `tests/test_route_contract.py` freeze 39 application routes and their methods, including 404 fallbacks | Verified offline |
 | Storage and HTTP dependency directions | `tests/test_boundaries.py` | Verified by source check |
 | CRM API: list, status update, read-back, invalid status | `test_crm_status_persists` | Verified offline |
 | CRM state integrity | `tests/test_crm_storage.py` covers parallel saves, corrupt state and unavailable storage | Verified using synthetic local files |
