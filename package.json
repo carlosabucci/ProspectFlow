@@ -6,6 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "dev": "uv run --locked --no-dev python -m scripts.dev",
     "lint:ui": "eslint packages apps/web --no-error-on-unmatched-pattern && pnpm format:check",
     "test:ui": "turbo run test",
     "check:ui": "pnpm lint:ui && turbo run typecheck test",

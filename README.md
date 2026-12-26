@@ -54,7 +54,10 @@ uv run --locked python -m scripts.check_package
 pnpm install --frozen-lockfile
 pnpm check:ui
 pnpm web:bundle:check
+pnpm dev demo
 ```
+
+`pnpm dev demo` builds the React UI and serves it with the read-only API on port 5050. `pnpm dev real` builds and serves both with your local workspace on port 5000. Restart the command after UI edits to rebuild.
 
 See [architecture and boundaries](docs/architecture.md), the [parity matrix](docs/parity.md), [local operations](docs/operations.md), and the [architecture decision records](docs/adr/README.md).
 

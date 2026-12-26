@@ -49,3 +49,9 @@ The check command lints and type-checks the new feature modules, test and demo c
 ## Local file versions
 
 ProspectFlow uses a per-file lock for updated JSON and XLSX writes, writes a complete file beside its destination, and then replaces the destination. Version 1 keeps the original JSON payload or workbook sheets so existing readers can still open them. The first managed update creates hidden `.schema.json` metadata and an exact `.v0.bak` of an existing file. Keep those files with a workspace backup. A corrupt managed JSON record is not overwritten automatically. In particular, a corrupt outreach log prevents a send from starting; restore a verified backup instead of deleting the log.
+
+## One-command development
+
+After `pnpm install --frozen-lockfile`, run `pnpm dev demo` for the read-only fixture or `pnpm dev real` for the local workspace. Each rebuilds the Vite assets and starts Flask with React and the API on a single loopback origin. There is no separate Vite proxy or live reload in this command. Regular wheel users still do not need Node.
+
+The real CLI permits one running server per workspace. A process interrupted with a job running records that job as interrupted on the next start, without re-running its worker or sending again. The API reports `interrupted: true` for that job until a new explicit start. Each SSE stream keeps up to 1,000 recent events for cursor-based reconnects within the same process. If the cursor is too old or the server restarted, the client receives the current state and recent log history instead of replaying stale events.
