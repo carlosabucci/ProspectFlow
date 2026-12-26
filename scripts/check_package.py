@@ -89,6 +89,8 @@ def main() -> None:
             for route in ("/", "/central", "/relatorio"):
                 with urlopen(f"{origin}{route}", timeout=3) as response:
                     assert response.status == 200
+            with urlopen(f"{origin}/?lang=en", timeout=3) as response:
+                assert b'<html lang="en">' in response.read()
             assert (workspace / "data" / "leads").is_dir()
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 5050))  # Fail rather than verifying another local server.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ ui_locale }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,8 +61,8 @@ body {
 .tab-btn.active { background: rgba(0,0,0,0.06); color: #1d1d1f; }
 .tab-btn:hover:not(.active) { background: rgba(0,0,0,0.04); color: #1d1d1f; }
 .tab-btn:focus-visible, .action-bar button:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .topbar-status {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -103,7 +103,7 @@ body {
 .layout:not([data-page="dashboard"]) .sidebar { display: none; }
 @media (max-width: 760px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  .topbar-status { order: 1; }
+  .topbar-right { order: 1; }
   .tab-nav { order: 2; flex: 1 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
   .tab-btn { min-height: 36px; padding-inline: 4px; white-space: nowrap; }
   .layout { flex-direction: column; }
@@ -783,6 +783,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 .retype-pill:hover:not(.active) { background:#e5e5ea; }
 </style>
 {% include "components/crm_style.html" %}
+{% include "components/locale_assets.html" %}
 </head>
 <body{% if demo_mode %} data-demo="true"{% endif %}>
 
@@ -795,16 +796,19 @@ td.site-baixa { color: #34c759; font-weight: 600; }
     </svg>
     Leads Scraper Pro
   </div>
-  <nav class="tab-nav" aria-label="Áreas do ProspectFlow">
+  <nav class="tab-nav" aria-label="{{ t('Áreas do ProspectFlow') }}">
     <button class="tab-btn active" aria-current="page" onclick="switchTab('dashboard')">Dashboard</button>
-    <button class="tab-btn" onclick="switchTab('planilhas')">Planilhas</button>
-    <button class="tab-btn" onclick="switchTab('enviar')">Enviar</button>
-    <button class="tab-btn" onclick="switchTab('enriquecimento')">Enriquecimento</button>
+    <button class="tab-btn" onclick="switchTab('planilhas')">{{ t('Planilhas') }}</button>
+    <button class="tab-btn" onclick="switchTab('enviar')">{{ t('Enviar') }}</button>
+    <button class="tab-btn" onclick="switchTab('enriquecimento')">{{ t('Enriquecimento') }}</button>
     <button class="tab-btn" onclick="switchTab('crm')">CRM</button>
   </nav>
+  <div class="topbar-right">
+  {% include "components/locale_switcher.html" %}
   <div class="topbar-status">
     <span class="status-dot" id="statusDot"></span>
-    <span id="statusText">{% if demo_mode %}Demo{% else %}Pronto{% endif %}</span>
+    <span id="statusText">{% if demo_mode %}Demo{% else %}{{ t('Pronto') }}{% endif %}</span>
+  </div>
   </div>
 </header>
 
@@ -824,17 +828,17 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
           <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
         </svg>
-        Modo
+        {{ t('Modo') }}
       </div>
       <div class="section-body" id="s-modo">
         <div class="segment" id="modoSeg">
           <button class="seg-btn active" onclick="setModo('brasil',this)">
             <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm1 4a1 1 0 000 2h4a1 1 0 000-2H4zm0 4a1 1 0 000 2h12a1 1 0 000-2H4z"/></svg>
-            Brasil
+            {{ t('Brasil') }}
           </button>
           <button class="seg-btn" onclick="setModo('gringa',this)">
             <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm1 4a1 1 0 000 2h4a1 1 0 000-2H4zm0 4a1 1 0 000 2h12a1 1 0 000-2H4z"/></svg>
-            EUA
+            {{ t('EUA') }}
           </button>
         </div>
       </div>
@@ -849,7 +853,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/>
         </svg>
-        Estado
+        {{ t('Estado') }}
       </div>
       <div class="section-body">
         <select id="estadoSel" onchange="loadCities()"></select>
@@ -866,21 +870,21 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
           <line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
         </svg>
-        Cidades
+        {{ t('Cidades') }}
       </div>
       <div class="section-body">
         <div class="search-wrap">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" placeholder="Buscar cidade..." oninput="filterList('cidade',this.value)">
+          <input type="text" placeholder="{{ t('Buscar cidade...') }}" oninput="filterList('cidade',this.value)">
         </div>
         <div class="check-list" id="cidadeList"></div>
         <div class="check-actions">
-          <button onclick="selectAll('cidade')">Selecionar todas</button>
-          <button onclick="clearAll('cidade')">Limpar</button>
+          <button onclick="selectAll('cidade')">{{ t('Selecionar todas') }}</button>
+          <button onclick="clearAll('cidade')">{{ t('Limpar') }}</button>
         </div>
-        <div class="check-count" id="cidadeCount">0 selecionadas</div>
+        <div class="check-count" id="cidadeCount">{{ t('0 selecionadas') }}</div>
       </div>
     </div>
 
@@ -894,21 +898,21 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="1 3"/>
           <circle cx="12" cy="12" r="10"/>
         </svg>
-        Nichos
+        {{ t('Nichos') }}
       </div>
       <div class="section-body">
         <div class="search-wrap">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          <input type="text" placeholder="Buscar nicho..." oninput="filterList('nicho',this.value)">
+          <input type="text" placeholder="{{ t('Buscar nicho...') }}" oninput="filterList('nicho',this.value)">
         </div>
         <div class="check-list" id="nichoList" style="max-height:220px"></div>
         <div class="check-actions">
-          <button onclick="selectAll('nicho')">Selecionar todos</button>
-          <button onclick="clearAll('nicho')">Limpar</button>
+          <button onclick="selectAll('nicho')">{{ t('Selecionar todos') }}</button>
+          <button onclick="clearAll('nicho')">{{ t('Limpar') }}</button>
         </div>
-        <div class="check-count" id="nichoCount">0 selecionados</div>
+        <div class="check-count" id="nichoCount">{{ t('0 selecionados') }}</div>
       </div>
     </div>
 
@@ -921,49 +925,49 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
         </svg>
-        Parametros
+        {{ t('Parametros') }}
       </div>
       <div class="section-body">
         <div class="num-row">
-          <div><div style="font-size:13px;color:#1d1d1f">Max leads por cidade</div><div style="font-size:11px;color:#8e8e93">Resultados do Maps</div></div>
+          <div><div style="font-size:13px;color:#1d1d1f">{{ t('Max leads por cidade') }}</div><div style="font-size:11px;color:#8e8e93">{{ t('Resultados do Maps') }}</div></div>
           <input class="num-input" id="maxLeads" type="number" value="30" min="5" max="200">
         </div>
         <div class="num-row">
-          <div><div style="font-size:13px;color:#1d1d1f">Auto-save a cada N</div><div style="font-size:11px;color:#8e8e93">Salva planilha parcial</div></div>
+          <div><div style="font-size:13px;color:#1d1d1f">{{ t('Auto-save a cada N') }}</div><div style="font-size:11px;color:#8e8e93">{{ t('Salva planilha parcial') }}</div></div>
           <input class="num-input" id="autoSave" type="number" value="5" min="1" max="50">
         </div>
         <div class="toggle-row">
-          <div><div class="toggle-label">Buscar CNPJ</div><div class="toggle-sub">Mais lento, apenas Brasil</div></div>
+          <div><div class="toggle-label">{{ t('Buscar CNPJ') }}</div><div class="toggle-sub">{{ t('Mais lento, apenas Brasil') }}</div></div>
           <div class="toggle on" id="tCnpj" onclick="toggleSwitch(this)"></div>
         </div>
         <div class="toggle-row">
-          <div><div class="toggle-label">Gerar emails automaticamente</div><div class="toggle-sub">Executa passo 2 apos scraping</div></div>
+          <div><div class="toggle-label">{{ t('Gerar emails automaticamente') }}</div><div class="toggle-sub">{{ t('Executa passo 2 apos scraping') }}</div></div>
           <div class="toggle" id="tEmail" onclick="toggleSwitch(this)"></div>
         </div>
 
         <!-- Retype -->
         <div class="toggle-row" style="border-top:1px solid rgba(0,0,0,.06);margin-top:8px;padding-top:8px">
           <div>
-            <div class="toggle-label">🎯 Retype</div>
-            <div class="toggle-sub">Salvar somente leads de uma prioridade</div>
+            <div class="toggle-label">{{ t('🎯 Retype') }}</div>
+            <div class="toggle-sub">{{ t('Salvar somente leads de uma prioridade') }}</div>
           </div>
           <div class="toggle" id="tRetype" onclick="toggleRetype(this)"></div>
         </div>
         <div class="retype-opts" id="retypeOpts">
-          <div class="retype-opts-label">Manter apenas</div>
+          <div class="retype-opts-label">{{ t('Manter apenas') }}</div>
           <div class="retype-pills">
-            <span class="retype-pill active" id="rp-Alta"  onclick="setRetypePrio('Alta')">🔴 Alta</span>
-            <span class="retype-pill"        id="rp-Média" onclick="setRetypePrio('Média')">🟡 Média</span>
-            <span class="retype-pill"        id="rp-Baixa" onclick="setRetypePrio('Baixa')">🟢 Baixa</span>
+            <span class="retype-pill active" id="rp-Alta"  onclick="setRetypePrio('Alta')">{{ t('🔴 Alta') }}</span>
+            <span class="retype-pill"        id="rp-Média" onclick="setRetypePrio('Média')">{{ t('🟡 Média') }}</span>
+            <span class="retype-pill"        id="rp-Baixa" onclick="setRetypePrio('Baixa')">{{ t('🟢 Baixa') }}</span>
           </div>
         </div>
         <!-- /Retype -->
 
         <div style="margin-top:12px">
-          <div style="font-size:11px;font-weight:700;color:#6e6e73;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Moeda dos precos</div>
+          <div style="font-size:11px;font-weight:700;color:#6e6e73;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">{{ t('Moeda dos precos') }}</div>
           <div class="segment moeda-seg" id="moedaSeg">
             <button class="seg-btn active" onclick="setMoeda('BRL',this)">R$ Real</button>
-            <button class="seg-btn" onclick="setMoeda('USD',this)">$ Dolar</button>
+            <button class="seg-btn" onclick="setMoeda('USD',this)">{{ t('$ Dolar') }}</button>
           </div>
         </div>
       </div>
@@ -978,11 +982,11 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
         </svg>
-        Precos por Nicho
+        {{ t('Precos por Nicho') }}
       </div>
       <div class="section-body">
         <div id="precosContainer">
-          <div class="preco-empty">Selecione nichos para configurar precos.</div>
+          <div class="preco-empty">{{ t('Selecione nichos para configurar precos.') }}</div>
         </div>
       </div>
     </div>
@@ -998,7 +1002,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
       <!-- Progress -->
       <div class="progress-wrap" id="progressWrap">
         <div class="progress-top">
-          <span class="progress-label" id="progressLabel">Iniciando...</span>
+          <span class="progress-label" id="progressLabel">{{ t('Iniciando...') }}</span>
           <span class="progress-pct" id="progressPct">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -1009,7 +1013,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         <div class="stat-card">
           <div class="stat-label">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Total de Leads
+            {{ t('Total de Leads') }}
           </div>
           <div class="stat-value c-blue" id="s-total">0</div>
           <div class="stat-sub" id="s-prog">-</div>
@@ -1020,7 +1024,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             WhatsApp
           </div>
           <div class="stat-value c-green" id="s-wpp">0</div>
-          <div class="stat-sub">Links wa.me</div>
+          <div class="stat-sub">{{ t('Links wa.me') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
@@ -1028,7 +1032,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             CNPJ
           </div>
           <div class="stat-value c-purple" id="s-cnpj">0</div>
-          <div class="stat-sub">Receita Federal</div>
+          <div class="stat-sub">{{ t('Receita Federal') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
@@ -1036,7 +1040,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             Email
           </div>
           <div class="stat-value c-orange" id="s-email">0</div>
-          <div class="stat-sub">Extraidos do site</div>
+          <div class="stat-sub">{{ t('Extraidos do site') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
@@ -1044,31 +1048,31 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             Instagram
           </div>
           <div class="stat-value c-pink" id="s-insta">0</div>
-          <div class="stat-sub">Handles extraidos</div>
+          <div class="stat-sub">{{ t('Handles extraidos') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-            Sem Site
+            {{ t('Sem Site') }}
           </div>
           <div class="stat-value c-red" id="s-sem">0</div>
-          <div class="stat-sub">Alta prioridade</div>
+          <div class="stat-sub">{{ t('Alta prioridade') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
-            So Social
+            {{ t('So Social') }}
           </div>
           <div class="stat-value c-orange" id="s-social">0</div>
-          <div class="stat-sub">Media prioridade</div>
+          <div class="stat-sub">{{ t('Media prioridade') }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20"/></svg>
-            Tem Site
+            {{ t('Tem Site') }}
           </div>
           <div class="stat-value c-teal" id="s-site">0</div>
-          <div class="stat-sub">Baixa prioridade</div>
+          <div class="stat-sub">{{ t('Baixa prioridade') }}</div>
         </div>
       </div>
 
@@ -1076,15 +1080,15 @@ td.site-baixa { color: #34c759; font-weight: 600; }
       <div class="action-bar">
         <button class="btn-primary" id="btnStart" onclick="startScraping()">
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          Iniciar Scraping
+          {{ t('Iniciar Scraping') }}
         </button>
         <button class="btn-danger" id="btnStop" onclick="stopScraping()" disabled>
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
-          Parar
+          {{ t('Parar') }}
         </button>
         <button class="btn-secondary" onclick="clearLog()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-          Limpar log
+          {{ t('Limpar log') }}
         </button>
       </div>
 
@@ -1096,13 +1100,13 @@ td.site-baixa { color: #34c759; font-weight: 600; }
             <div class="log-dot" style="background:#ffbd2e"></div>
             <div class="log-dot" style="background:#28c940"></div>
           </div>
-          <span class="log-title">Terminal de saida</span>
-          <button class="btn-clear" onclick="clearLog()">Limpar</button>
+          <span class="log-title">{{ t('Terminal de saida') }}</span>
+          <button class="btn-clear" onclick="clearLog()">{{ t('Limpar') }}</button>
         </div>
         <div class="log-body" id="logBody">
           <div class="log-entry">
             <span class="log-ts">--:--:--</span>
-            <span class="log-msg dim">Pronto. Configure e clique em Iniciar Scraping.</span>
+            <span class="log-msg dim">{{ t('Pronto. Configure e clique em Iniciar Scraping.') }}</span>
           </div>
         </div>
       </div>
@@ -1112,12 +1116,12 @@ td.site-baixa { color: #34c759; font-weight: 600; }
     <!-- Planilhas -->
     <div class="page" id="page-planilhas">
       <div class="files-header">
-        <div class="files-title">Planilhas Geradas</div>
+        <div class="files-title">{{ t('Planilhas Geradas') }}</div>
         <button class="btn-secondary" onclick="loadFiles()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
           </svg>
-          Atualizar
+          {{ t('Atualizar') }}
         </button>
       </div>
       <div id="filesContainer">
@@ -1125,8 +1129,8 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
           </svg>
-          <h3>Nenhuma planilha ainda</h3>
-          <p>Execute um scraping para gerar as primeiras planilhas.</p>
+          <h3>{{ t('Nenhuma planilha ainda') }}</h3>
+          <p>{{ t('Execute um scraping para gerar as primeiras planilhas.') }}</p>
         </div>
       </div>
     </div>
@@ -1135,84 +1139,84 @@ td.site-baixa { color: #34c759; font-weight: 600; }
     <!-- Enviar -->
     <div class="page" id="page-enviar">
       <div class="send-stats-grid">
-        <div class="send-stat"><div class="send-stat-val" id="ss-total">0</div><div class="send-stat-lbl">Processados</div></div>
+        <div class="send-stat"><div class="send-stat-val" id="ss-total">0</div><div class="send-stat-lbl">{{ t('Processados') }}</div></div>
         <div class="send-stat"><div class="send-stat-val" id="ss-emails" style="color:#0071e3">0</div><div class="send-stat-lbl">Emails</div></div>
         <div class="send-stat"><div class="send-stat-val" id="ss-wpp" style="color:#34c759">0</div><div class="send-stat-lbl">WhatsApp</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-err" style="color:#ff3b30">0</div><div class="send-stat-lbl">Erros</div></div>
+        <div class="send-stat"><div class="send-stat-val" id="ss-err" style="color:#ff3b30">0</div><div class="send-stat-lbl">{{ t('Erros') }}</div></div>
       </div>
       <div class="send-action-bar">
         <button class="btn-primary" id="sendBtnStart" onclick="startSend()">
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          Iniciar Envio
+          {{ t('Iniciar Envio') }}
         </button>
         <button class="btn-danger" id="sendBtnStop" onclick="stopSend()" disabled>
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
-          Parar
+          {{ t('Parar') }}
         </button>
         <button class="btn-secondary" onclick="loadSendFiles()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
-          Atualizar planilhas
+          {{ t('Atualizar planilhas') }}
         </button>
         <button class="btn-secondary" onclick="clearSendLog()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-          Limpar log
+          {{ t('Limpar log') }}
         </button>
       </div>
       <div class="send-grid">
         <div class="send-card">
-          <div class="send-card-title">Canais de Envio</div>
+          <div class="send-card-title">{{ t('Canais de Envio') }}</div>
           <div class="channel-row">
             <div class="channel-icon email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 6 10-6"/></svg></div>
-            <div class="channel-label">Email (Gmail)<br><span class="channel-sub">Requer credentials.json OAuth</span></div>
+            <div class="channel-label">Email (Gmail)<br><span class="channel-sub">{{ t('Requer credentials.json OAuth') }}</span></div>
             <div class="toggle" id="tSendEmail" onclick="toggleSwitch(this)"></div>
           </div>
           <div class="channel-row">
             <div class="channel-icon wpp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
-            <div class="channel-label">WhatsApp (Web)<br><span class="channel-sub">Requer pip install pywhatkit + WA Web aberto</span></div>
+            <div class="channel-label">WhatsApp (Web)<br><span class="channel-sub">{{ t('Requer pip install pywhatkit + WA Web aberto') }}</span></div>
             <div class="toggle" id="tSendWpp" onclick="toggleSwitch(this)"></div>
           </div>
         </div>
         <div class="send-card">
-          <div class="send-card-title">Projeto a Apresentar</div>
+          <div class="send-card-title">{{ t('Projeto a Apresentar') }}</div>
           <div class="proj-seg" style="margin-bottom:16px">
             <button class="proj-btn active" onclick="setProj('xiiter',this)">Xiiter</button>
             <button class="proj-btn" onclick="setProj('inserth',this)">Inserth</button>
-            <button class="proj-btn" onclick="setProj('both',this)">Ambos</button>
+            <button class="proj-btn" onclick="setProj('both',this)">{{ t('Ambos') }}</button>
           </div>
-          <div class="send-card-title">Prioridade dos Leads</div>
+          <div class="send-card-title">{{ t('Prioridade dos Leads') }}</div>
           <div class="prio-checks">
-            <label class="prio-check"><input type="checkbox" id="prioAlta"  checked> Alta</label>
-            <label class="prio-check"><input type="checkbox" id="prioMedia" checked> Media</label>
-            <label class="prio-check"><input type="checkbox" id="prioBaixa"> Baixa</label>
+            <label class="prio-check"><input type="checkbox" id="prioAlta"  checked> {{ t('Alta') }}</label>
+            <label class="prio-check"><input type="checkbox" id="prioMedia" checked> {{ t('Media') }}</label>
+            <label class="prio-check"><input type="checkbox" id="prioBaixa"> {{ t('Baixa') }}</label>
           </div>
           <div style="margin-top:14px">
-            <div class="send-card-title">Max. envios / execucao</div>
+            <div class="send-card-title">{{ t('Max. envios / execucao') }}</div>
             <input class="num-input" id="maxSends" type="number" value="20" min="1" max="500" style="width:90px">
           </div>
         </div>
         <div class="send-card" style="grid-column:1/-1">
-          <div class="send-card-title" style="margin-bottom:8px">Planilhas para Enviar</div>
+          <div class="send-card-title" style="margin-bottom:8px">{{ t('Planilhas para Enviar') }}</div>
           <div id="sendFilesList" class="send-files-list">
-            <div style="color:#8e8e93;font-size:12px;padding:8px 0">Carregando...</div>
+            <div style="color:#8e8e93;font-size:12px;padding:8px 0">{{ t('Carregando...') }}</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px">
-            <button class="btn-secondary" onclick="selectAllSendFiles()">Selecionar todas</button>
-            <button class="btn-secondary" onclick="clearAllSendFiles()">Limpar selecao</button>
+            <button class="btn-secondary" onclick="selectAllSendFiles()">{{ t('Selecionar todas') }}</button>
+            <button class="btn-secondary" onclick="clearAllSendFiles()">{{ t('Limpar selecao') }}</button>
           </div>
         </div>
         <!-- Auto Conversa -->
         <div class="send-card" style="grid-column:1/-1">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-            <div class="send-card-title" style="margin-bottom:0">🤖 Auto Conversa (Ollama)</div>
-            <span class="ac-badge off" id="acBadge">⚫ Parado</span>
+            <div class="send-card-title" style="margin-bottom:0">{{ t('🤖 Auto Conversa (Ollama)') }}</div>
+            <span class="ac-badge off" id="acBadge">{{ t('⚫ Parado') }}</span>
           </div>
 
           <!-- Toggle: ativar após envio -->
           <div class="channel-row">
             <div class="ac-icon">🤖</div>
             <div class="channel-label">
-              Ativar automaticamente após o envio
-              <br><span class="channel-sub">Quando o envio terminar, o agente sobe sozinho e fica monitorando respostas</span>
+              {{ t('Ativar automaticamente após o envio') }}
+              <br><span class="channel-sub">{{ t('Quando o envio terminar, o agente sobe sozinho e fica monitorando respostas') }}</span>
             </div>
             <div class="toggle" id="tAutoConv" onclick="toggleSwitch(this)"></div>
           </div>
@@ -1220,21 +1224,21 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <!-- Configurações -->
           <div class="ac-cfg">
             <div>
-              <div class="tmpl-label">Modelo Ollama</div>
+              <div class="tmpl-label">{{ t('Modelo Ollama') }}</div>
               <input class="tmpl-input" id="acModelo" value="llama3" placeholder="llama3, mistral, gemma2…">
             </div>
             <div>
-              <div class="tmpl-label">Intervalo de varredura</div>
+              <div class="tmpl-label">{{ t('Intervalo de varredura') }}</div>
               <div style="display:flex;align-items:center;gap:6px">
                 <input class="num-input" id="acIntervalo" type="number" value="30" min="10" max="300" style="width:70px">
-                <span style="font-size:11px;color:#8e8e93">seg</span>
+                <span style="font-size:11px;color:#8e8e93">{{ t('seg') }}</span>
               </div>
             </div>
             <div>
-              <div class="tmpl-label">Pausa antes de responder</div>
+              <div class="tmpl-label">{{ t('Pausa antes de responder') }}</div>
               <div style="display:flex;align-items:center;gap:6px">
                 <input class="num-input" id="acPausa" type="number" value="5" min="1" max="60" style="width:70px">
-                <span style="font-size:11px;color:#8e8e93">seg</span>
+                <span style="font-size:11px;color:#8e8e93">{{ t('seg') }}</span>
               </div>
             </div>
           </div>
@@ -1243,26 +1247,26 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap">
             <button class="btn-primary" id="acBtnStart" onclick="startAutoConv()" style="background:#ff9500;border-color:#ff9500">
               <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-              Iniciar agora
+              {{ t('Iniciar agora') }}
             </button>
             <button class="btn-danger" id="acBtnStop" onclick="stopAutoConv()" disabled>
               <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M5.25 3A2.25 2.25 0 003 5.25v9.5A2.25 2.25 0 005.25 17h9.5A2.25 2.25 0 0017 14.75v-9.5A2.25 2.25 0 0014.75 3h-9.5z"/></svg>
-              Parar
+              {{ t('Parar') }}
             </button>
             <button class="btn-secondary" onclick="loadAcConversas()" style="font-size:11px">
-              📋 Ver conversas
+              {{ t('📋 Ver conversas') }}
             </button>
             <button class="btn-secondary" onclick="openAcConfig()" style="font-size:11px;margin-left:auto">
-              ⚙️ Configurar Agente
+              {{ t('⚙️ Configurar Agente') }}
             </button>
             <span style="font-size:11px;color:#8e8e93;margin-left:4px" id="acConvCount"></span>
           </div>
 
           <!-- Stats em tempo real -->
           <div class="ac-stat-row">
-            <div class="ac-stat"><div class="ac-stat-val" id="acs-resp" style="color:#34c759">0</div><div class="ac-stat-lbl">Respondidos</div></div>
-            <div class="ac-stat"><div class="ac-stat-val" id="acs-bot"  style="color:#ff9500">0</div><div class="ac-stat-lbl">Bots ignorados</div></div>
-            <div class="ac-stat"><div class="ac-stat-val" id="acs-sem"  style="color:#ff3b30">0</div><div class="ac-stat-lbl">Sem interesse</div></div>
+            <div class="ac-stat"><div class="ac-stat-val" id="acs-resp" style="color:#34c759">0</div><div class="ac-stat-lbl">{{ t('Respondidos') }}</div></div>
+            <div class="ac-stat"><div class="ac-stat-val" id="acs-bot"  style="color:#ff9500">0</div><div class="ac-stat-lbl">{{ t('Bots ignorados') }}</div></div>
+            <div class="ac-stat"><div class="ac-stat-val" id="acs-sem"  style="color:#ff3b30">0</div><div class="ac-stat-lbl">{{ t('Sem interesse') }}</div></div>
           </div>
 
           <!-- Log inline -->
@@ -1274,11 +1278,11 @@ td.site-baixa { color: #34c759; font-weight: 600; }
                   <div class="log-dot" style="background:#ffbd2e"></div>
                   <div class="log-dot" style="background:#28c940"></div>
                 </div>
-                <span class="log-title">Log Auto Conversa</span>
-                <button class="btn-clear" onclick="document.getElementById('acLogBody').innerHTML=''">Limpar</button>
+                <span class="log-title">{{ t('Log Auto Conversa') }}</span>
+                <button class="btn-clear" onclick="document.getElementById('acLogBody').innerHTML=''">{{ t('Limpar') }}</button>
               </div>
               <div class="log-body" id="acLogBody" style="max-height:180px">
-                <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">Aguardando — configure e clique em Iniciar agora, ou ative o toggle para subir após o envio.</span></div>
+                <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">{{ t('Aguardando — configure e clique em Iniciar agora, ou ative o toggle para subir após o envio.') }}</span></div>
               </div>
             </div>
           </div>
@@ -1288,7 +1292,7 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         <div class="modal-backdrop" id="acConvModal" onclick="closeAcModal(event)" style="display:none">
           <div class="modal" style="max-width:620px">
             <div class="modal-header">
-              <div><div class="modal-title">📋 Histórico de Conversas</div><div class="modal-sub" id="acConvSub"></div></div>
+              <div><div class="modal-title">{{ t('📋 Histórico de Conversas') }}</div><div class="modal-sub" id="acConvSub"></div></div>
               <button class="btn-close" onclick="document.getElementById('acConvModal').style.display='none'">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
@@ -1302,8 +1306,8 @@ td.site-baixa { color: #34c759; font-weight: 600; }
           <div class="modal" style="max-width:640px">
             <div class="modal-header">
               <div>
-                <div class="modal-title">⚙️ Configurar Agente</div>
-                <div class="modal-sub">Personalize a persona, objetivo e serviços do agente</div>
+                <div class="modal-title">{{ t('⚙️ Configurar Agente') }}</div>
+                <div class="modal-sub">{{ t('Personalize a persona, objetivo e serviços do agente') }}</div>
               </div>
               <button class="btn-close" onclick="document.getElementById('acCfgModal').style.display='none'">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1313,51 +1317,51 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
               <!-- Abas -->
               <div style="display:flex;gap:0;border-bottom:1.5px solid #e5e5ea;margin-bottom:4px">
-                <button class="ac-cfg-tab active" id="tabBasico"   onclick="switchCfgTab('basico')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid #ff9500;color:#ff9500;margin-bottom:-1.5px">Básico</button>
-                <button class="ac-cfg-tab"        id="tabServicos" onclick="switchCfgTab('servicos')" style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">Serviços</button>
-                <button class="ac-cfg-tab"        id="tabPrompt"   onclick="switchCfgTab('prompt')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">Prompt Avançado</button>
+                <button class="ac-cfg-tab active" id="tabBasico"   onclick="switchCfgTab('basico')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid #ff9500;color:#ff9500;margin-bottom:-1.5px">{{ t('Básico') }}</button>
+                <button class="ac-cfg-tab"        id="tabServicos" onclick="switchCfgTab('servicos')" style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">{{ t('Serviços') }}</button>
+                <button class="ac-cfg-tab"        id="tabPrompt"   onclick="switchCfgTab('prompt')"   style="padding:7px 18px;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;margin-bottom:-1.5px">{{ t('Prompt Avançado') }}</button>
               </div>
 
               <!-- Aba: Básico -->
               <div id="cfgPanelBasico">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
                   <div>
-                    <div class="tmpl-label">Nome do Agente</div>
-                    <input class="tmpl-input" id="cfgNomeAgente" placeholder="ex: Ana, Consultor Digital…">
+                    <div class="tmpl-label">{{ t('Nome do Agente') }}</div>
+                    <input class="tmpl-input" id="cfgNomeAgente" placeholder="{{ t('ex: Ana, Consultor Digital…') }}">
                   </div>
                   <div>
-                    <div class="tmpl-label">Nome da Empresa</div>
-                    <input class="tmpl-input" id="cfgEmpresa" placeholder="ex: Agência WebPro">
+                    <div class="tmpl-label">{{ t('Nome da Empresa') }}</div>
+                    <input class="tmpl-input" id="cfgEmpresa" placeholder="{{ t('ex: Agência WebPro') }}">
                   </div>
                 </div>
                 <div style="margin-top:12px">
-                  <div class="tmpl-label">Objetivo da conversa</div>
-                  <input class="tmpl-input" id="cfgObjetivo" placeholder="ex: Agendar uma conversa rápida de 15 min">
+                  <div class="tmpl-label">{{ t('Objetivo da conversa') }}</div>
+                  <input class="tmpl-input" id="cfgObjetivo" placeholder="{{ t('ex: Agendar uma conversa rápida de 15 min') }}">
                 </div>
                 <div style="margin-top:12px">
-                  <div class="tmpl-label">Regras extras <span style="color:#8e8e93;font-weight:400">(além das padrão)</span></div>
+                  <div class="tmpl-label">{{ t('Regras extras') }} <span style="color:#8e8e93;font-weight:400">{{ t('(além das padrão)') }}</span></div>
                   <textarea class="tmpl-textarea" id="cfgRegrasExtras" rows="3" placeholder="ex: Mencionar promoção de 20% para contratos fechados este mês&#10;Não responder fora do horário comercial&#10;Sempre perguntar o nome do responsável"></textarea>
                 </div>
               </div>
 
               <!-- Aba: Serviços -->
               <div id="cfgPanelServicos" style="display:none">
-                <div class="tmpl-label">Serviços oferecidos <span style="color:#8e8e93;font-weight:400">(um por linha)</span></div>
+                <div class="tmpl-label">{{ t('Serviços oferecidos') }} <span style="color:#8e8e93;font-weight:400">{{ t('(um por linha)') }}</span></div>
                 <textarea class="tmpl-textarea" id="cfgServicos" rows="8" placeholder="Sites profissionais personalizados&#10;SEO local&#10;Landing pages&#10;…"></textarea>
-                <div style="font-size:11px;color:#8e8e93;margin-top:6px">O agente menciona os serviços apenas quando relevante para o contexto da conversa.</div>
+                <div style="font-size:11px;color:#8e8e93;margin-top:6px">{{ t('O agente menciona os serviços apenas quando relevante para o contexto da conversa.') }}</div>
               </div>
 
               <!-- Aba: Prompt Avançado -->
               <div id="cfgPanelPrompt" style="display:none">
-                <div class="tmpl-label">System Prompt customizado <span style="color:#8e8e93;font-weight:400">(opcional — substitui tudo acima)</span></div>
+                <div class="tmpl-label">{{ t('System Prompt customizado') }} <span style="color:#8e8e93;font-weight:400">{{ t('(opcional — substitui tudo acima)') }}</span></div>
                 <textarea class="tmpl-textarea" id="cfgPromptCustom" rows="10" placeholder="Se preenchido, este prompt substitui o prompt montado pelas configurações.&#10;&#10;Variáveis disponíveis: {nome}, {nicho}, {cidade}, {nome_agente}, {empresa}&#10;&#10;Exemplo:&#10;Você é {nome_agente} da {empresa}. Fale com {nome} ({nicho} em {cidade})…"></textarea>
-                <div style="font-size:11px;color:#8e8e93;margin-top:6px">⚠️ Deixe vazio para usar o prompt montado pelas configurações acima.</div>
+                <div style="font-size:11px;color:#8e8e93;margin-top:6px">{{ t('⚠️ Deixe vazio para usar o prompt montado pelas configurações acima.') }}</div>
               </div>
 
               <!-- Botões -->
               <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px">
-                <button class="btn-secondary" onclick="document.getElementById('acCfgModal').style.display='none'" style="font-size:12px">Cancelar</button>
-                <button class="btn-primary" onclick="saveAcConfig()" style="background:#ff9500;border-color:#ff9500;font-size:12px" id="acCfgSaveBtn">💾 Salvar</button>
+                <button class="btn-secondary" onclick="document.getElementById('acCfgModal').style.display='none'" style="font-size:12px">{{ t('Cancelar') }}</button>
+                <button class="btn-primary" onclick="saveAcConfig()" style="background:#ff9500;border-color:#ff9500;font-size:12px" id="acCfgSaveBtn">{{ t('💾 Salvar') }}</button>
               </div>
               <div id="acCfgMsg" style="font-size:11px;text-align:center;display:none"></div>
             </div>
@@ -1365,20 +1369,20 @@ td.site-baixa { color: #34c759; font-weight: 600; }
         </div>
 
         <div class="send-card" style="grid-column:1/-1">
-          <div class="send-card-title">Templates de Mensagem</div>
-          <div class="tmpl-vars">Variaveis: <b>{nome}</b> - <b>{nicho}</b> - <b>{cidade}</b> - <b>{projeto}</b> - <b>{url}</b> (deixe vazio para usar o padrao)</div>
+          <div class="send-card-title">{{ t('Templates de Mensagem') }}</div>
+          <div class="tmpl-vars">{{ t('Variaveis:') }} <b>{nome}</b> - <b>{nicho}</b> - <b>{cidade}</b> - <b>{projeto}</b> - <b>{url}</b> {{ t('(deixe vazio para usar o padrao)') }}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
             <div>
-              <div class="tmpl-label">Assunto do Email</div>
-              <input class="tmpl-input" id="tmplEmailSubj" type="text" placeholder="Proposta digital para {nome}">
-              <div class="tmpl-label" style="margin-top:10px">Corpo do Email</div>
+              <div class="tmpl-label">{{ t('Assunto do Email') }}</div>
+              <input class="tmpl-input" id="tmplEmailSubj" type="text" placeholder="{{ t('Proposta digital para {nome}') }}">
+              <div class="tmpl-label" style="margin-top:10px">{{ t('Corpo do Email') }}</div>
               <textarea class="tmpl-textarea" id="tmplEmailBody" placeholder="Ola,
 
 Vi {nome} no Google Maps...
 Acesse: {url}"></textarea>
             </div>
             <div>
-              <div class="tmpl-label">Mensagem WhatsApp</div>
+              <div class="tmpl-label">{{ t('Mensagem WhatsApp') }}</div>
               <textarea class="tmpl-textarea" id="tmplWppBody" style="min-height:120px" placeholder="Ola! Vi o {nome} no Google Maps e queria apresentar o {projeto}: {url}"></textarea>
             </div>
           </div>
@@ -1388,11 +1392,11 @@ Acesse: {url}"></textarea>
         <div class="log-card" style="margin:0;border-radius:14px">
           <div class="log-header">
             <div class="log-dots"><div class="log-dot" style="background:#ff5f57"></div><div class="log-dot" style="background:#ffbd2e"></div><div class="log-dot" style="background:#28c940"></div></div>
-            <span class="log-title">Log de Envio</span>
-            <button class="btn-clear" onclick="clearSendLog()">Limpar</button>
+            <span class="log-title">{{ t('Log de Envio') }}</span>
+            <button class="btn-clear" onclick="clearSendLog()">{{ t('Limpar') }}</button>
           </div>
           <div class="log-body" id="sendLogBody">
-            <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">Pronto. Configure e clique em Iniciar Envio.</span></div>
+            <div class="log-entry"><span class="log-ts">--:--:--</span><span class="log-msg dim">{{ t('Pronto. Configure e clique em Iniciar Envio.') }}</span></div>
           </div>
         </div>
       </div>
@@ -1402,7 +1406,7 @@ Acesse: {url}"></textarea>
 <div class="page" id="page-enriquecimento">
 <div style="max-width:900px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px;">
 
-  <h2 style="font-size:20px;font-weight:700;margin:0">Enriquecimento de Leads</h2>
+  <h2 style="font-size:20px;font-weight:700;margin:0">{{ t('Enriquecimento de Leads') }}</h2>
 
   <!-- Analisador de Site -->
   <div class="card">
@@ -1411,15 +1415,15 @@ Acesse: {url}"></textarea>
         <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
         <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
       </svg>
-      Analisador de Site
+      {{ t('Analisador de Site') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px">
         <input id="enrichSiteUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSite()">Analisar</button>
+        <button class="btn-primary" onclick="enrichSite()">{{ t('Analisar') }}</button>
       </div>
       <div id="enrichSiteResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando URL...
+        {{ t('Aguardando URL...') }}
       </div>
     </div>
   </div>
@@ -1430,15 +1434,15 @@ Acesse: {url}"></textarea>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
-      Analise SEO
+      {{ t('Analise SEO') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px">
         <input id="enrichSEOUrl" class="inp" placeholder="https://exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichSEO()">Analisar SEO</button>
+        <button class="btn-primary" onclick="enrichSEO()">{{ t('Analisar SEO') }}</button>
       </div>
       <div id="enrichSEOResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando URL...
+        {{ t('Aguardando URL...') }}
       </div>
     </div>
   </div>
@@ -1449,15 +1453,15 @@ Acesse: {url}"></textarea>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.2.02h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.3 7.91a16 16 0 006.29 6.29l1.06-1.06a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15z"/>
       </svg>
-      Buscar Telefone
+      {{ t('Buscar Telefone') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px">
         <input id="enrichTelefone" class="inp" placeholder="(11) 99999-9999" style="flex:1">
-        <button class="btn-primary" onclick="enrichTelefone()">Buscar</button>
+        <button class="btn-primary" onclick="enrichTelefone()">{{ t('Buscar') }}</button>
       </div>
       <div id="enrichTelefoneResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando numero...
+        {{ t('Aguardando numero...') }}
       </div>
     </div>
   </div>
@@ -1468,15 +1472,15 @@ Acesse: {url}"></textarea>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
       </svg>
-      Buscar CNPJ
+      {{ t('Buscar CNPJ') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px">
         <input id="enrichCNPJ" class="inp" placeholder="00.000.000/0001-00" style="flex:1">
-        <button class="btn-primary" onclick="enrichCNPJ()">Consultar</button>
+        <button class="btn-primary" onclick="enrichCNPJ()">{{ t('Consultar') }}</button>
       </div>
       <div id="enrichCNPJResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando CNPJ...
+        {{ t('Aguardando CNPJ...') }}
       </div>
     </div>
   </div>
@@ -1488,16 +1492,16 @@ Acesse: {url}"></textarea>
         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
       </svg>
-      Redes Sociais
+      {{ t('Redes Sociais') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id="enrichRedesNome" class="inp" placeholder="Nome da empresa" style="flex:1;min-width:180px">
-        <input id="enrichRedesSite" class="inp" placeholder="Site (opcional)" style="flex:1;min-width:180px">
-        <button class="btn-primary" onclick="enrichRedes()">Buscar</button>
+        <input id="enrichRedesNome" class="inp" placeholder="{{ t('Nome da empresa') }}" style="flex:1;min-width:180px">
+        <input id="enrichRedesSite" class="inp" placeholder="{{ t('Site (opcional)') }}" style="flex:1;min-width:180px">
+        <button class="btn-primary" onclick="enrichRedes()">{{ t('Buscar') }}</button>
       </div>
       <div id="enrichRedesResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando...
+        {{ t('Aguardando...') }}
       </div>
     </div>
   </div>
@@ -1509,15 +1513,15 @@ Acesse: {url}"></textarea>
         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
         <polyline points="22,6 12,13 2,6"/>
       </svg>
-      Extrator de Emails
+      {{ t('Extrator de Emails') }}
     </div>
     <div class="card-body">
       <div style="display:flex;gap:8px">
         <input id="enrichEmailsDominio" class="inp" placeholder="exemplo.com.br" style="flex:1">
-        <button class="btn-primary" onclick="enrichEmails()">Extrair</button>
+        <button class="btn-primary" onclick="enrichEmails()">{{ t('Extrair') }}</button>
       </div>
       <div id="enrichEmailsResult" style="margin-top:12px;padding:12px;background:var(--bg-2,#1c1c1e);border-radius:10px;min-height:40px;font-size:13px;color:var(--text-2,#8e8e93)">
-        Aguardando dominio...
+        {{ t('Aguardando dominio...') }}
       </div>
     </div>
   </div>
@@ -1535,7 +1539,7 @@ Acesse: {url}"></textarea>
   <div class="modal">
     <div class="modal-header">
       <div>
-        <div class="modal-title" id="modalTitle">Planilha</div>
+        <div class="modal-title" id="modalTitle">{{ t('Planilha') }}</div>
         <div class="modal-sub" id="modalSub"></div>
       </div>
       <button class="btn-close" onclick="closePreview()">
@@ -1589,6 +1593,15 @@ const ICONS = {
 
 // Init
 window.addEventListener('DOMContentLoaded', async () => {
+  document.querySelectorAll('.topbar .locale-switcher a').forEach(link => {
+    link.addEventListener('click', () => {
+      const target = new URL(link.href);
+      target.searchParams.set('tab', document.querySelector('.layout').dataset.page);
+      link.href = target.href;
+    });
+  });
+  const startTab = new URLSearchParams(location.search).get('tab');
+  if (['dashboard', 'planilhas', 'enviar', 'enriquecimento', 'crm'].includes(startTab)) switchTab(startTab);
   await loadData();
   if (!document.body.dataset.demo) connectSSE();
 });
@@ -1875,7 +1888,7 @@ function setRunning(running) {
   const btnS = document.getElementById('btnStart');
   const btnP = document.getElementById('btnStop');
   dot.className = 'status-dot' + (running ? ' running' : '');
-  txt.textContent = running ? 'Rodando...' : 'Pronto';
+  txt.textContent = running ? ui('Rodando...') : ui('Pronto');
   btnS.disabled = running;
   btnP.disabled = !running;
   if (!running) document.getElementById('progressWrap').classList.remove('visible');
@@ -1903,7 +1916,7 @@ async function loadFiles() {
   const d = await r.json();
   const container = document.getElementById('filesContainer');
   if (!d.files.length) {
-    container.innerHTML = `<div class="empty-state">${ICONS.file}<h3>Nenhuma planilha ainda</h3><p>Execute um scraping para gerar as primeiras planilhas.</p></div>`;
+    container.innerHTML = `<div class="empty-state">${ICONS.file}<h3>${esc(ui('Nenhuma planilha ainda'))}</h3><p>${esc(ui('Execute um scraping para gerar as primeiras planilhas.'))}</p></div>`;
     return;
   }
   container.innerHTML = d.files.map(f => `
@@ -1920,8 +1933,8 @@ async function loadFiles() {
       </div>
       <span class="file-badge badge-leads">${esc(String(f.rows))} leads</span>
       <div class="file-actions">
-        <button class="btn-icon" title="Visualizar" onclick="previewFile('${esc(f.name)}')">${ICONS.eye}</button>
-        <button class="btn-icon download" title="Baixar" onclick="downloadFile('${esc(f.name)}')">${ICONS.dl}</button>
+        <button class="btn-icon" title="${esc(ui('Visualizar'))}" onclick="previewFile('${esc(f.name)}')">${ICONS.eye}</button>
+        <button class="btn-icon download" title="${esc(ui('Baixar'))}" onclick="downloadFile('${esc(f.name)}')">${ICONS.dl}</button>
       </div>
     </div>`).join('');
 }
@@ -1932,7 +1945,7 @@ function downloadFile(name) {
 
 async function previewFile(name) {
   document.getElementById('modalTitle').textContent = name;
-  document.getElementById('modalSub').textContent = 'Carregando...';
+  document.getElementById('modalSub').textContent = ui('Carregando...');
   document.getElementById('modalTable').innerHTML = '';
   document.getElementById('previewModal').classList.add('open');
 
@@ -1944,7 +1957,7 @@ async function previewFile(name) {
     return;
   }
 
-  document.getElementById('modalSub').textContent = `${d.total} leads — exibindo primeiros ${d.rows.length}`;
+  document.getElementById('modalSub').textContent = ui('Mostrando {shown} de {total} leads', {shown: d.rows.length, total: d.total});
 
   // Colunas a exibir (índices das primeiras 12 colunas)
   const cols = d.headers.slice(0, 14);
@@ -1952,7 +1965,7 @@ async function previewFile(name) {
 
   const priorityCol = d.headers.indexOf('Prioridade');
 
-  let html = `<table><thead><tr>${cols.map(h => `<th>${esc(h||'')}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<table><thead><tr>${cols.map(h => `<th>${esc(ui(h||''))}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(row => {
     const prio = row[priorityCol] || '';
     html += '<tr>' + cols.map((_, i) => {
@@ -1991,7 +2004,7 @@ async function loadSendFiles() {
   const d = await r.json();
   const container = document.getElementById('sendFilesList');
   if (!d.files.length) {
-    container.innerHTML = '<div style="color:#8e8e93;font-size:12px;padding:8px 0">Nenhuma planilha encontrada.</div>';
+    container.innerHTML = '<div style="color:#8e8e93;font-size:12px;padding:8px 0">' + esc(ui('Nenhuma planilha encontrada.')) + '</div>';
     return;
   }
   container.innerHTML = d.files.map(f =>
@@ -2392,10 +2405,10 @@ function setEnrichResult(id, data) {
     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
     <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
   </svg>
-  <span id="captchaMsg" style="flex:1;font-weight:600">Resolva o CAPTCHA no navegador do scraper.</span>
+  <span id="captchaMsg" style="flex:1;font-weight:600">{{ t('Resolva o CAPTCHA no navegador do scraper.') }}</span>
   <button onclick="captchaResolvido()" style="background:#1a1a1a;color:#fff;border:none;
     border-radius:8px;padding:8px 18px;font-weight:600;cursor:pointer;">
-    Ja resolvi
+    {{ t('Ja resolvi') }}
   </button>
 </div>
 

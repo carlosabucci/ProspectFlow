@@ -1,14 +1,14 @@
 <script>
 const crmStatuses = new Map([
-  ['prospectado', 'Prospectados'], ['contatado', 'Contatados'], ['interessado', 'Interessados'],
-  ['proposta_enviada', 'Proposta enviada'], ['fechado', 'Fechados'], ['perdido', 'Perdidos'],
+  ['prospectado', ui('Prospectados')], ['contatado', ui('Contatados')], ['interessado', ui('Interessados')],
+  ['proposta_enviada', ui('Proposta enviada')], ['fechado', ui('Fechados')], ['perdido', ui('Perdidos')],
 ]);
 const crmNode = id => document.getElementById(id);
 let crmLeads = [];
 let crmSelected = null;
 let crmLoading = false;
 let crmFocusTarget = null;
-const crmNumber = new Intl.NumberFormat('pt-BR');
+const crmNumber = new Intl.NumberFormat(uiLocale);
 
 function crmText(tag, className, text) {
   const element = document.createElement(tag);
@@ -19,9 +19,9 @@ function crmText(tag, className, text) {
 
 function renderCRM() {
   const filter = crmNode('crmFilter').value;
-  const search = crmNode('crmSearch').value.trim().toLocaleLowerCase('pt-BR');
+  const search = crmNode('crmSearch').value.trim().toLocaleLowerCase(uiLocale);
   const matching = crmLeads.filter(lead => (!filter || lead.status === filter) &&
-    [lead.nome, lead.cidade, lead.email, lead.nicho].some(value => value?.toLocaleLowerCase('pt-BR').includes(search)));
+    [lead.nome, lead.cidade, lead.email, lead.nicho].some(value => value?.toLocaleLowerCase(uiLocale).includes(search)));
   const board = crmNode('kanbanBoard');
   board.replaceChildren();
   for (const [status, label] of crmStatuses) {
@@ -33,12 +33,12 @@ function renderCRM() {
     const header = crmText('header', '', '');
     header.append(crmText('h3', '', label), crmText('span', 'crm-count', crmNumber.format(columnLeads.length)));
     column.append(header);
-    if (!columnLeads.length) column.append(crmText('p', 'crm-empty', 'Sem leads nesta etapa'));
+    if (!columnLeads.length) column.append(crmText('p', 'crm-empty', ui('Sem leads nesta etapa')));
     for (const lead of columnLeads) {
       const card = crmText('button', 'crm-card', '');
       card.type = 'button';
       card.dataset.lead = lead.id;
-      card.append(crmText('strong', '', lead.nome || 'Lead sem nome'));
+      card.append(crmText('strong', '', lead.nome || ui('Lead sem nome')));
       const details = [lead.cidade, lead.nicho].filter(Boolean).join(' · ');
       if (details) card.append(crmText('span', 'crm-meta', details));
       if (lead.notas) card.append(crmText('span', 'crm-note', lead.notas));
@@ -49,7 +49,7 @@ function renderCRM() {
   }
   if (!crmLoading) {
     crmNode('crmMessage').textContent = matching.length ? '' :
-      (crmLeads.length ? 'Nenhum lead corresponde aos filtros' : 'Nenhum lead nas planilhas');
+      (crmLeads.length ? ui('Nenhum lead corresponde aos filtros') : ui('Nenhum lead nas planilhas'));
   }
 }
 
@@ -58,12 +58,12 @@ async function loadCRM() {
   crmLoading = true;
   const refresh = crmNode('crmRefresh');
   refresh.disabled = true;
-  crmNode('crmMessage').textContent = 'Carregando leads…';
+  crmNode('crmMessage').textContent = ui('Carregando leads…');
   try {
     const response = await fetch('/api/crm');
-    if (!response.ok) throw new Error('CRM indisponível');
+    if (!response.ok) throw new Error(ui('CRM indisponível'));
     const data = await response.json();
-    if (!Array.isArray(data.leads)) throw new Error('Resposta do CRM inválida');
+    if (!Array.isArray(data.leads)) throw new Error(ui('Resposta do CRM inválida'));
     crmLeads = data.leads;
     const closed = crmLeads.filter(lead => lead.status === 'fechado').length;
     const lost = crmLeads.filter(lead => lead.status === 'perdido').length;
@@ -74,7 +74,7 @@ async function loadCRM() {
     crmLoading = false;
     renderCRM();
   } catch {
-    crmNode('crmMessage').textContent = 'Não foi possível carregar os leads. Tente atualizar';
+    crmNode('crmMessage').textContent = ui('Não foi possível carregar os leads. Tente atualizar');
   } finally {
     crmLoading = false;
     refresh.disabled = false;
@@ -84,14 +84,14 @@ async function loadCRM() {
 function openCRMLead(lead, card) {
   crmSelected = lead;
   crmFocusTarget = card;
-  crmNode('crmLeadNome').textContent = lead.nome || 'Lead sem nome';
+  crmNode('crmLeadNome').textContent = lead.nome || ui('Lead sem nome');
   crmNode('crmLeadDetails').textContent = [lead.cidade, lead.email, lead.wpp].filter(Boolean).join(' · ');
   crmNode('crmLeadStatus').value = crmStatuses.has(lead.status) ? lead.status : 'prospectado';
   crmNode('crmLeadNota').value = lead.notas || '';
   crmNode('crmSaveMessage').textContent = '';
   const save = crmNode('crmSave');
   if (save) save.disabled = !lead.id;
-  if (!lead.id && save) crmNode('crmSaveMessage').textContent = 'A planilha não tem um e-mail ou telefone para este lead';
+  if (!lead.id && save) crmNode('crmSaveMessage').textContent = ui('A planilha não tem um e-mail ou telefone para este lead');
   crmNode('crmModal').showModal();
 }
 
@@ -104,19 +104,19 @@ async function saveCRMLead(event) {
   const close = crmNode('crmModal').querySelector('[data-close-crm]');
   save.disabled = true;
   close.disabled = true;
-  message.textContent = 'Salvando…';
+  message.textContent = ui('Salvando…');
   try {
     const response = await fetch('/api/crm/status', {
       method: 'PATCH', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({id, status: crmNode('crmLeadStatus').value, notas: crmNode('crmLeadNota').value}),
     });
-    if (!response.ok || !(await response.json()).ok) throw new Error('Alteração não salva');
+    if (!response.ok || !(await response.json()).ok) throw new Error(ui('Alteração não salva'));
     crmNode('crmModal').close();
     await loadCRM();
     const refreshed = [...crmNode('kanbanBoard').querySelectorAll('button')].find(card => card.dataset.lead === id);
     (refreshed || crmNode('crmRefresh')).focus();
   } catch {
-    message.textContent = 'Não foi possível salvar. Confira sua conexão e tente novamente';
+    message.textContent = ui('Não foi possível salvar. Confira sua conexão e tente novamente');
   } finally {
     save.disabled = false;
     close.disabled = false;

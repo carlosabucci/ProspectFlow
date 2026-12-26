@@ -1,0 +1,14 @@
+<style>
+.locale-switcher { display: inline-flex; align-items: center; gap: 4px; }
+.locale-switcher a { color: inherit; text-decoration: none; min-width: 32px; min-height: 32px; display: grid; place-items: center; border-radius: 8px; font-size: 12px; }
+.locale-switcher a[aria-current], .locale-switcher a:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.locale-switcher a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>
+<script>
+const uiLocale = {{ ui_locale|tojson }};
+const uiMessages = {{ ui_messages|tojson }};
+function ui(text, values = {}) {
+  const message = Object.hasOwn(uiMessages, text) ? uiMessages[text] : text;
+  return message.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? String(values[key]) : token);
+}
+</script>

@@ -26,7 +26,7 @@ namespaces = false
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-prospectflow = ["templates/*.html", "templates/components/*.html"]
+prospectflow = ["templates/*.html", "templates/components/*.html", "locales/*.json"]
 
 [tool.ruff]
 extend-exclude = ["prospectflow/app.py"]

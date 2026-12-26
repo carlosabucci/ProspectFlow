@@ -1,26 +1,26 @@
 <section class="page crm-page" id="page-crm" aria-labelledby="crmTitle">
   <header class="crm-header">
     <div>
-      <h2 id="crmTitle">CRM de leads</h2>
-      <p>Organize os leads das planilhas por etapa comercial</p>
+      <h2 id="crmTitle">{{ t('CRM de leads') }}</h2>
+      <p>{{ t('Organize os leads das planilhas por etapa comercial') }}</p>
     </div>
-    <button class="btn-secondary crm-control" type="button" id="crmRefresh">Atualizar</button>
+    <button class="btn-secondary crm-control" type="button" id="crmRefresh">{{ t('Atualizar') }}</button>
   </header>
 
-  <dl class="crm-stats" aria-label="Resumo do CRM">
+  <dl class="crm-stats" aria-label="{{ t('Resumo do CRM') }}">
     <div><dt>Total</dt><dd id="crmStatTotal">0</dd></div>
-    <div><dt>Em andamento</dt><dd id="crmStatAndamento">0</dd></div>
-    <div><dt>Fechados</dt><dd id="crmStatGanhos">0</dd></div>
-    <div><dt>Perdidos</dt><dd id="crmStatPerdidos">0</dd></div>
+    <div><dt>{{ t('Em andamento') }}</dt><dd id="crmStatAndamento">0</dd></div>
+    <div><dt>{{ t('Fechados') }}</dt><dd id="crmStatGanhos">0</dd></div>
+    <div><dt>{{ t('Perdidos') }}</dt><dd id="crmStatPerdidos">0</dd></div>
   </dl>
 
   <div class="crm-toolbar">
-    <label>Buscar lead<input id="crmSearch" type="search" placeholder="Nome, cidade ou e-mail"></label>
-    <label>Status<select id="crmFilter"><option value="">Todos os status</option></select></label>
+    <label>{{ t('Buscar lead') }}<input id="crmSearch" type="search" placeholder="{{ t('Nome, cidade ou e-mail') }}"></label>
+    <label>Status<select id="crmFilter"><option value="">{{ t('Todos os status') }}</option></select></label>
   </div>
   <p class="crm-message" id="crmMessage" aria-live="polite"></p>
-  <p class="crm-scroll-hint">Deslize o quadro para ver as outras etapas</p>
-  <div class="crm-scroll" tabindex="0" role="region" aria-label="Etapas do CRM">
+  <p class="crm-scroll-hint">{{ t('Deslize o quadro para ver as outras etapas') }}</p>
+  <div class="crm-scroll" tabindex="0" role="region" aria-label="{{ t('Etapas do CRM') }}">
     <div id="kanbanBoard" class="crm-board"></div>
   </div>
 </section>

@@ -15,7 +15,15 @@ from prospectflow.demo import demo_storage, read_only_demo
 
 @Request.application
 def crm_test_app(request: Request) -> Response:
-    if (request.method, request.path) in {("GET", "/"), ("PATCH", "/api/crm/status")}:
+    if (request.method, request.path) in {
+        ("GET", "/"),
+        ("GET", "/central"),
+        ("GET", "/relatorio"),
+        ("GET", "/api/leads/filtros"),
+        ("GET", "/api/leads/central"),
+        ("GET", "/api/send/relatorio"),
+        ("PATCH", "/api/crm/status"),
+    }:
         return Response.from_app(server.app, request.environ)
     return Response.from_app(read_only_demo, request.environ)
 
@@ -101,6 +109,48 @@ def verify(browser: Browser, origin: str, output: Path | None) -> None:
                 page.screenshot(path=output / f"crm-{width}.png", animations="disabled")
 
 
+def verify_locales(browser: Browser, origin: str, output: Path | None) -> None:
+    for width, height in [(1280, 820), (390, 844), (320, 760)]:
+        with browser.new_context(viewport={"width": width, "height": height}) as context:
+
+            def allow_local_only(route: Route) -> None:
+                if route.request.url.startswith(f"{origin}/"):
+                    route.continue_()
+                else:
+                    route.abort()
+
+            context.route("**/*", allow_local_only)
+            page = context.new_page()
+            page.goto(origin, wait_until="domcontentloaded")
+            page.get_by_role("button", name="CRM", exact=True).click()
+            page.get_by_role("link", name="English", exact=True).click()
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+            expect(page.get_by_role("heading", name="Lead CRM")).to_be_visible()
+            expect(page.locator("#kanbanBoard .crm-card")).to_have_count(4)
+            assert page.locator(".topbar").evaluate("el => el.scrollWidth === el.clientWidth")
+            if output and width != 320:
+                page.screenshot(path=output / f"i18n-crm-en-{width}.png", animations="disabled")
+            search = page.get_by_role("searchbox", name="Find a lead")
+            search.fill("no matches")
+            expect(page.locator("#crmMessage")).to_have_text("No leads match your filters")
+            page.get_by_role("button", name="Spreadsheets", exact=True).click()
+            page.get_by_title("Preview", exact=True).click()
+            expect(
+                page.locator("#modalTable").get_by_text("Ateliê Aurora", exact=True)
+            ).to_be_visible()
+            expect(page.locator("#modalTable").get_by_text("Industry", exact=True)).to_be_visible()
+            page.goto(f"{origin}/central", wait_until="domcontentloaded")
+            expect(page.get_by_role("heading", name="Lead catalog")).to_be_visible()
+            expect(page.locator(".pg-info")).to_have_text("Page 1 of 1 (4 leads)")
+            expect(page.locator("tbody tr")).to_have_count(4)
+            if output and width == 390:
+                page.screenshot(path=output / "i18n-central-en-390.png", animations="disabled")
+            page.goto(f"{origin}/relatorio", wait_until="domcontentloaded")
+            expect(page.get_by_role("heading", name="Outreach report")).to_be_visible()
+            page.get_by_role("link", name="Português do Brasil").click()
+            expect(page.locator("html")).to_have_attribute("lang", "pt-BR")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", help="Use an installed Chromium/Chrome executable")
@@ -117,7 +167,9 @@ def main() -> None:
                 with sync_playwright() as playwright:
                     browser = playwright.chromium.launch(executable_path=args.browser)
                     try:
-                        verify(browser, f"http://127.0.0.1:{service.server_port}", args.output)
+                        origin = f"http://127.0.0.1:{service.server_port}"
+                        verify(browser, origin, args.output)
+                        verify_locales(browser, origin, args.output)
                     finally:
                         browser.close()
             finally:
