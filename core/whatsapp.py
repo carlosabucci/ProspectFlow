@@ -33,8 +33,14 @@ import requests
 from pathlib import Path
 from datetime import datetime
 
+# Preserve standalone execution from an unpacked source checkout.
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from prospectflow.paths import workspace_root
+
 # Caminhos de dados
-_BASE_DIR = Path(__file__).parent.parent
+_BASE_DIR = workspace_root()
 LOG_ENVIADOS    = str(_BASE_DIR / "data" / "logs" / "enviados_log.json")
 HISTORICO_FILE  = str(_BASE_DIR / "data" / "logs" / "conversa_historico.json")
 AGENTE_CFG_FILE = str(_BASE_DIR / "data" / "logs" / "agente_config.json")

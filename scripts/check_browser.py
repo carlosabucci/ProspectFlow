@@ -9,8 +9,8 @@ from playwright.sync_api import Browser, Route, expect, sync_playwright
 from werkzeug.serving import make_server
 from werkzeug.wrappers import Request, Response
 
-import server
-from scripts.demo import demo_storage, read_only_demo
+from prospectflow import app as server
+from prospectflow.demo import demo_storage, read_only_demo
 
 
 @Request.application

@@ -15,8 +15,8 @@ python -m venv .venv
 Activate it with `source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\Activate.ps1` in PowerShell. Then:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m scripts.demo
+python -m pip install .
+prospectflow-demo
 ```
 
 Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
@@ -28,6 +28,16 @@ Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-
 | Catalog and exports | Location and niche selection, spreadsheet listing, preview, and XLSX download |
 | CRM and scoring | Status persistence via the API and rule-based lead scoring, covered by offline tests |
 | External adapters | Discovery, enrichment, outreach, and LLM integrations are in the repo; they are not part of the demo or verified by CI |
+
+## Install locally
+
+From a source checkout, `python -m pip install .` installs the `prospectflow` and `prospectflow-demo` commands. Run `prospectflow --no-browser` to start the regular app on loopback, or `prospectflow-demo` for fictional data only. The older checkout commands `python server.py` and `python -m scripts.demo` still work.
+
+```bash
+python -m pip wheel --no-deps --wheel-dir dist .
+```
+
+The wheel bundles code and templates only. It does not include credentials, state, lead files or browser profiles. An installed app writes to `~/.prospectflow` by default; set `PROSPECTFLOW_HOME` to point it at a different local workspace. No package has been published to a registry.
 
 ## Develop
 
