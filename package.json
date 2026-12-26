@@ -1,13 +1,13 @@
 {
-  "name": "prospectflow-frontend-checks",
+  "name": "prospectflow-workspace",
   "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "engines": {"node": ">=22.12.0"},
   "scripts": {
-    "lint:ui": "biome check --max-diagnostics=60 --error-on-warnings",
-    "test:ui": "node --test scripts/ui/*.test.mjs",
-    "check:ui": "npm run lint:ui && npm run test:ui"
+    "lint:ui": "turbo run lint:legacy",
+    "test:ui": "turbo run test:legacy",
+    "check:ui": "turbo run lint:legacy test:legacy"
   },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.12"
-  },
+  "devDependencies": {"turbo": "2.11.17"},
   "type": "module"
 }

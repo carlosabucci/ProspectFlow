@@ -50,13 +50,13 @@ python -m pip wheel --no-deps --wheel-dir dist ./prospectflow/ui_kit
 ## Develop
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m scripts.check
-python -m playwright install chromium
-python -m scripts.check_browser
-python -m scripts.check_package
-npm ci
-npm run check:ui
+uv sync --locked
+uv run --locked python -m scripts.check
+uv run --locked python -m playwright install chromium
+uv run --locked python -m scripts.check_browser
+uv run --locked python -m scripts.check_package
+pnpm install --frozen-lockfile
+pnpm check:ui
 ```
 
 See [architecture and boundaries](docs/architecture.md), the [parity matrix](docs/parity.md), [local operations](docs/operations.md), and the [architecture decision records](docs/adr/README.md).

@@ -16,8 +16,8 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 ## Checks
 
 - Install development dependencies: `uv sync --locked`. Legacy checkout installs using pip still work.
-- Python: `python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
-- Frontend: `npm ci` and `npm run check:ui` (warnings fail the build). Run `python -m scripts.check_browser` with Chromium and `python -m scripts.check_package` for both wheel targets.
+- Python: `uv run --locked python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
+- Frontend: `pnpm install --frozen-lockfile` and `pnpm check:ui` (warnings fail the build). Run `uv run --locked python -m scripts.check_browser` with Chromium and `uv run --locked python -m scripts.check_package` for both wheel targets.
 - See `docs/ui.md` for the fixture, visual plan and capture commands.
 - Local development: `python server.py --no-browser`. Loopback by default; use `--lan` only on a trusted network.
 - Demo: `python -m scripts.demo`, localhost only; do not invoke external integrations in tests or capture media from real contacts.

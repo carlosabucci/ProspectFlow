@@ -9,6 +9,7 @@ import time
 import venv
 from collections.abc import Iterator
 from contextlib import contextmanager
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.error import URLError
@@ -113,10 +114,14 @@ def main() -> None:
         folder = Path(directory)
         dist = folder / "dist"
         dist.mkdir()
-        build = [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", str(dist), "."]
-        subprocess.run(build, cwd=checkout, check=True)
+        build = (
+            [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", str(dist)]
+            if find_spec("pip") is not None
+            else ["uv", "build", "--wheel", "--out-dir", str(dist), "--python", sys.executable]
+        )
+        subprocess.run([*build, "."], cwd=checkout, check=True)
         (wheel,) = dist.glob("prospectflow-*.whl")
-        subprocess.run([*build[:-1], "./prospectflow/ui_kit"], cwd=checkout, check=True)
+        subprocess.run([*build, "./prospectflow/ui_kit"], cwd=checkout, check=True)
         (kit_wheel,) = dist.glob("prospectflow_ui_kit-*.whl")
         _assert_wheel_contents(wheel)
         _assert_kit_assets(wheel, kit_wheel)
