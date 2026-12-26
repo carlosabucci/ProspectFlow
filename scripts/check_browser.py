@@ -21,7 +21,7 @@ def crm_test_app(request: Request) -> Response:
 
 
 def verify(browser: Browser, origin: str, output: Path | None) -> None:
-    for width, height in [(1280, 820), (390, 844)]:
+    for width, height in [(1280, 820), (390, 844), (320, 760)]:
         with browser.new_context(viewport={"width": width, "height": height}) as context:
 
             def allow_local_only(route: Route) -> None:
@@ -45,8 +45,23 @@ def verify(browser: Browser, origin: str, output: Path | None) -> None:
                 ("Enriquecimento", "enriquecimento"),
                 ("CRM", "crm"),
             ]:
-                page.get_by_role("button", name=tab, exact=True).click()
+                tab_button = page.get_by_role("button", name=tab, exact=True)
+                tab_button.click()
+                expect(tab_button).to_have_attribute("aria-current", "page")
                 expect(page.locator(f"main #page-{slug}")).to_be_visible()
+                if slug in {"dashboard", "enviar"}:
+                    assert page.locator("main").evaluate(
+                        "el => el.scrollWidth === el.clientWidth"
+                    ), (
+                        slug,
+                        width,
+                    )
+                if slug == "dashboard":
+                    layout = page.locator("#page-dashboard")
+                    expect(layout.locator(".stat-card")).to_have_count(8)
+                    assert layout.locator(".stat-card, .action-bar button").evaluate_all(
+                        "items => items.every(item => item.getBoundingClientRect().right <= innerWidth)"
+                    ), width
             expect(page.locator("#crmStatTotal")).to_have_text("4")
             expect(page.locator("#kanbanBoard .crm-card")).to_have_count(4)
             search = page.get_by_role("searchbox", name="Buscar lead")
