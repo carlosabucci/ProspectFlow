@@ -36,12 +36,15 @@ class ConversationRecords:
         return config
 
     def update_configuration(self, changes: Mapping[str, Any]) -> dict[str, Any]:
-        config = self.configuration()
-        for key in DEFAULTS:
-            if key in changes:
-                config[key] = str(changes[key])
-        self._settings.write(config)
-        return config
+        def apply(stored: dict[str, Any]) -> dict[str, Any]:
+            config: dict[str, Any] = dict(DEFAULTS)
+            config.update(stored)
+            for key in DEFAULTS:
+                if key in changes:
+                    config[key] = str(changes[key])
+            return config
+
+        return self._settings.update(apply)
 
     def history(self, sent_log: Callable[[], Mapping[str, Any]]) -> dict[str, Any]:
         try:

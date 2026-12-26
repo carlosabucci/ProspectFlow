@@ -1,15 +1,15 @@
 """Persist CRM metadata atomically in the existing local JSON format."""
 
 import json
-import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
-from threading import Lock
 from typing import Any, cast
 
 from prospectflow.application.ports.crm import CRMStorageError
-
-_STATE_LOCK = Lock()
+from prospectflow.infrastructure.storage.atomic import (
+    file_lock,
+    save_json_already_locked,
+    schema_version,
+)
 
 
 class JsonCRMStatusStore:
@@ -24,12 +24,12 @@ class JsonCRMStatusStore:
 
 
 def load_status(path: Path) -> dict[str, dict[str, Any]]:
-    with _STATE_LOCK:
-        return _load_status(path)
+    return _load_status(path)
 
 
 def _load_status(path: Path) -> dict[str, dict[str, Any]]:
     try:
+        schema_version(path)
         with path.open(encoding="utf-8") as stream:
             entries = json.load(stream)
     except FileNotFoundError:
@@ -44,31 +44,11 @@ def _load_status(path: Path) -> dict[str, dict[str, Any]]:
 
 
 def update_status(path: Path, lead_id: str, entry: dict[str, Any]) -> None:
-    """Serialize read-modify-write within this process and replace only complete files."""
-    with _STATE_LOCK:
-        entries = _load_status(path)
-        entries[lead_id] = entry
-        temporary: Path | None = None
-        try:
-            with NamedTemporaryFile(
-                mode="w",
-                encoding="utf-8",
-                dir=path.parent,
-                prefix=f".{path.name}.",
-                suffix=".tmp",
-                delete=False,
-            ) as stream:
-                temporary = Path(stream.name)
-                json.dump(entries, stream, ensure_ascii=False, indent=2)
-                stream.flush()
-                os.fsync(stream.fileno())
-            temporary.replace(path)
-        except (OSError, ValueError, TypeError) as exc:
-            raise CRMStorageError("Unable to store the CRM state") from exc
-        finally:
-            if temporary is not None:
-                try:
-                    temporary.unlink(missing_ok=True)
-                except OSError:
-                    # Cleanup failure must not mask the original storage error.
-                    pass
+    """Lock the read-modify-write across application and worker processes."""
+    try:
+        with file_lock(path):
+            entries = _load_status(path)
+            entries[lead_id] = entry
+            save_json_already_locked(path, entries)
+    except (OSError, ValueError, TypeError) as exc:
+        raise CRMStorageError("Unable to store the CRM state") from exc

@@ -45,3 +45,7 @@ English UI strings live in `packages/i18n/src/locales/en.json` and ship in the b
 | macOS | Not run | Not run | Not run |
 
 The check command lints and type-checks the new feature modules, test and demo code, runs tests, checks byte compilation and verifies installed dependencies. It does not claim the legacy codebase is fully type-checked. A separate Linux CI job runs the browser check against fictional data without calling providers.
+
+## Local file versions
+
+ProspectFlow uses a per-file lock for updated JSON and XLSX writes, writes a complete file beside its destination, and then replaces the destination. Version 1 keeps the original JSON payload or workbook sheets so existing readers can still open them. The first managed update creates hidden `.schema.json` metadata and an exact `.v0.bak` of an existing file. Keep those files with a workspace backup. A corrupt managed JSON record is not overwritten automatically. In particular, a corrupt outreach log prevents a send from starting; restore a verified backup instead of deleting the log.

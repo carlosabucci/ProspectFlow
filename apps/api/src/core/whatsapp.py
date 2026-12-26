@@ -31,6 +31,9 @@ import hashlib
 import argparse
 import requests
 from pathlib import Path
+
+from prospectflow.infrastructure.storage.atomic import save_workbook
+from prospectflow.infrastructure.storage.records import JsonRecords
 from datetime import datetime
 
 # Preserve standalone execution from an unpacked source checkout.
@@ -175,9 +178,7 @@ def carregar_historico() -> dict:
 
 
 def salvar_historico(historico: dict):
-    Path(HISTORICO_FILE).parent.mkdir(parents=True, exist_ok=True)
-    with open(HISTORICO_FILE, "w", encoding="utf-8") as f:
-        json.dump(historico, f, ensure_ascii=False, indent=2)
+    JsonRecords(Path(HISTORICO_FILE)).update(lambda previous: {**previous, **historico})
 
 
 def carregar_autorizados() -> dict:
@@ -745,9 +746,9 @@ def processar_planilha(
                     stats["email_agendado"] += 1
 
         if stats["total"] % 10 == 0:
-            wb.save(caminho)
+            save_workbook(Path(caminho), wb.save)
 
-    wb.save(caminho)
+    save_workbook(Path(caminho), wb.save)
     return stats
 
 

@@ -12,6 +12,7 @@ from pathlib import Path
 from prospectflow.domain.prospecting.contact import classificar_telefone
 from prospectflow.infrastructure.excel.workbooks import outreach_workbook
 from prospectflow.infrastructure.providers.whatsapp_sender import PlaywrightWASender
+from prospectflow.infrastructure.storage.atomic import save_workbook
 
 
 def run_outreach(
@@ -325,7 +326,7 @@ def run_outreach(
                                     from openpyxl.styles import PatternFill as _PF
                                     ws.cell(row, col_wa_status).fill = _PF("solid", start_color="F8D7DA")
                                 try:
-                                    wb.save(str(path))
+                                    save_workbook(path, wb.save)
                                 except Exception:
                                     pass
                             else:
@@ -358,7 +359,7 @@ def run_outreach(
                 ws.cell(row, col_senvio).fill  = PatternFill("solid", start_color="D4EDDA")
 
                 try:
-                    wb.save(str(path))
+                    save_workbook(path, wb.save)
                 except Exception:
                     log(f"Erro ao salvar {path.name}", "warn")
 

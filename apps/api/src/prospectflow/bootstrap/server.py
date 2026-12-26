@@ -7,7 +7,6 @@ Rode com:
 """
 
 import importlib.util
-import json
 import queue
 import secrets
 import socket
@@ -36,6 +35,7 @@ from prospectflow.infrastructure.excel.workbooks import existing_workbook, outre
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
 from prospectflow.infrastructure.jobs.prospecting import run_prospecting
+from prospectflow.infrastructure.storage.atomic import save_json_locked
 from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
 from prospectflow.interfaces.http import catalog as catalog_views
 from prospectflow.interfaces.http import conversations as conversation_views
@@ -340,13 +340,10 @@ def start() -> ResponseReturnValue:
         return jsonify({"error": "Selecione cidades e nichos"}), 400
 
     try:
-        with open(BASE_DIR / "config.json", "w", encoding="utf-8") as f:
-            json.dump(
-                {"moeda": moeda, "precos": precos, "max_leads": max_leads, "auto_save": auto_save},
-                f,
-                ensure_ascii=False,
-                indent=2,
-            )
+        save_json_locked(
+            BASE_DIR / "config.json",
+            {"moeda": moeda, "precos": precos, "max_leads": max_leads, "auto_save": auto_save},
+        )
     except Exception:
         pass
 
@@ -467,6 +464,10 @@ def send_start() -> ResponseReturnValue:
     selected = [outreach_workbook(file, LEADS_DIR, BASE_DIR) for file in files]
     if any(file is None for file in selected):
         return jsonify({"error": "Planilha nao encontrada no workspace"}), 400
+    try:
+        _carregar_log_envios()
+    except (OSError, ValueError):
+        return jsonify({"error": "Registro de envios indisponivel; nenhum envio iniciado"}), 409
     _send_state["running"] = True
     _send_state["should_stop"] = False
     _send_state["logs"] = []

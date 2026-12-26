@@ -2,8 +2,10 @@
 Listas de nichos e cidades usadas na prospeccao.
 """
 
-import json
+from pathlib import Path
 from itertools import product
+
+from prospectflow.infrastructure.storage.atomic import save_json_locked
 
 # NICHOS — organizados por categoria
 NICHOS_GRINGA = {
@@ -426,6 +428,5 @@ def resumo_combinacoes(combinacoes: list):
 
 
 def exportar_json(combinacoes: list, caminho: str = "combinacoes.json"):
-    with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(combinacoes, f, ensure_ascii=False, indent=2)
+    save_json_locked(Path(caminho), combinacoes)
     print(f"Exportado: {caminho} ({len(combinacoes)} combinações)")

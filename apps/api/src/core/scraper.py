@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
+from prospectflow.infrastructure.storage.atomic import save_json_locked, save_workbook
+
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
@@ -70,8 +72,7 @@ def _salvar_emergencia():
     ts     = datetime.now().strftime("%Y%m%d_%H%M%S")
     backup = arquivo.replace(".xlsx", f"_backup_{ts}.json") if arquivo else f"leads_backup_{ts}.json"
     try:
-        with open(backup, "w", encoding="utf-8") as f:
-            json.dump(leads, f, ensure_ascii=False, indent=2, default=str)
+        save_json_locked(Path(backup), json.loads(json.dumps(leads, default=str)))
     except Exception as e:
         print(f"Falha ao salvar: {e}")
 
@@ -1046,4 +1047,4 @@ def salvar_xlsx(leads: list, caminho: str = "data/leads/leads.xlsx"):
     ws2.column_dimensions["B"].width = 14
 
     Path(caminho).parent.mkdir(parents=True, exist_ok=True)
-    wb.save(caminho)
+    save_workbook(Path(caminho), wb.save)

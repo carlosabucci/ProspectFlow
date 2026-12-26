@@ -44,6 +44,7 @@ class JobContractTest(TestCase):
             patch.multiple(
                 server,
                 LEADS_DIR=Path(directory),
+                _ENVIOS_LOG_FILE=Path(directory) / "sent.json",
                 BASE_DIR=Path(directory),
                 _send_state=send_state,
                 _autoconv_state=conversation_state,
