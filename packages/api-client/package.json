@@ -1,0 +1,18 @@
+{
+  "name": "@prospectflow/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@prospectflow/contracts": "workspace:*",
+    "openapi-fetch": "0.17.0"
+  },
+  "scripts": {
+    "generate": "node ../../tooling/generators/api-client.mjs --write",
+    "test": "node ../../tooling/generators/api-client.mjs",
+    "typecheck": "tsc --noEmit"
+  }
+}
