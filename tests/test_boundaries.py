@@ -29,9 +29,9 @@ class DependencyBoundaryTest(TestCase):
                 self.assertNotIn("server", set(imported_modules(source)))
 
     def test_storage_does_not_import_http_adapters_or_frameworks(self) -> None:
-        for source in (PACKAGE / "storage").glob("*.py"):
+        for source in (PACKAGE / "infrastructure" / "storage").rglob("*.py"):
             with self.subTest(file=source.name):
-                forbidden = ("flask", "werkzeug", "prospectflow.web")
+                forbidden = ("flask", "werkzeug", "prospectflow.interfaces")
                 self.assertFalse(
                     [
                         name

@@ -7,7 +7,7 @@ from unittest import TestCase
 
 from prospectflow import app as server
 from prospectflow.demo import demo_storage
-from prospectflow.storage.crm_state import load_status
+from prospectflow.infrastructure.storage.crm_state import load_status
 
 
 class CRMStorageTest(TestCase):

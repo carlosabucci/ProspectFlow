@@ -7,11 +7,20 @@ from tempfile import NamedTemporaryFile
 from threading import Lock
 from typing import Any, cast
 
+from prospectflow.application.ports.crm import CRMStorageError
+
 _STATE_LOCK = Lock()
 
 
-class CRMStorageError(Exception):
-    """The existing data could not be read or the update was not stored."""
+class JsonCRMStatusStore:
+    def __init__(self, path: Path) -> None:
+        self._path = path
+
+    def load(self) -> dict[str, dict[str, Any]]:
+        return load_status(self._path)
+
+    def save(self, key: str, entry: dict[str, Any]) -> None:
+        update_status(self._path, key, entry)
 
 
 def load_status(path: Path) -> dict[str, dict[str, Any]]:

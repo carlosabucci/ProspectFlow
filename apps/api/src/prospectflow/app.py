@@ -23,13 +23,14 @@ import webbrowser
 
 import importlib.util as ilu
 
+from prospectflow.bootstrap.crm import build_crm
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
-from prospectflow.web.locales import register_locales
+from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 from prospectflow.runtime import RuntimeOptions, parse_runtime_options
-from prospectflow.web import crm as crm_views
-from prospectflow.web import workbooks as workbook_views
-from prospectflow.web.events import event_response
+from prospectflow.interfaces.http import crm as crm_views
+from prospectflow.interfaces.http import workbooks as workbook_views
+from prospectflow.interfaces.http.events import event_response
 
 try:
     from core.enricher import (
@@ -1666,12 +1667,12 @@ def _worker(params: dict):
 # CRM
 @app.route("/api/crm", methods=["GET"])
 def crm_get():
-    return crm_views.get_board(LEADS_DIR, _CRM_FILE, _carregar_log_envios)
+    return crm_views.get_board(build_crm(LEADS_DIR, _CRM_FILE, _carregar_log_envios))
 
 
 @app.route("/api/crm/status", methods=["PATCH"])
 def crm_update_status():
-    return crm_views.update_status(_CRM_FILE)
+    return crm_views.update_status(build_crm(LEADS_DIR, _CRM_FILE, _carregar_log_envios))
 
 
 # ENRIQUECIMENTO

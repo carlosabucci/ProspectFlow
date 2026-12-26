@@ -11,7 +11,11 @@ requires-python = ">=3.10"
 dynamic = ["dependencies"]
 
 [dependency-groups]
-dev = ["mypy==2.5.0", "ruff==0.17.8"]
+dev = [
+    "import-linter>=2.11,<3",
+    "mypy==2.5.0",
+    "ruff==0.17.8",
+]
 
 [project.scripts]
 prospectflow = "prospectflow.cli:main"
@@ -54,3 +58,19 @@ follow_imports = "silent"
 [[tool.mypy.overrides]]
 module = "openpyxl.*"
 ignore_missing_imports = true
+
+[tool.importlinter]
+root_packages = ["prospectflow", "core"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Composition wires independent HTTP and infrastructure adapters over application and domain"
+type = "layers"
+containers = ["prospectflow"]
+layers = ["app", "bootstrap", "interfaces | infrastructure", "application", "domain"]
+
+[[tool.importlinter.contracts]]
+name = "Application and domain must not import framework, provider or unlayered runtime code"
+type = "forbidden"
+source_modules = ["prospectflow.application", "prospectflow.domain"]
+forbidden_modules = ["core", "flask", "werkzeug", "openpyxl", "requests", "playwright", "prospectflow.paths", "prospectflow.runtime", "prospectflow.cli", "prospectflow.demo", "prospectflow.ui_kit"]

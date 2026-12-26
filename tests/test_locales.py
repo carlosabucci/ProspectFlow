@@ -6,7 +6,7 @@ from unittest import TestCase
 
 from prospectflow.app import app
 from prospectflow.demo import demo_storage
-from prospectflow.web.locales import COOKIE_NAME, messages_for
+from prospectflow.interfaces.http.locales import COOKIE_NAME, messages_for
 
 
 class LocalesTest(TestCase):

@@ -20,8 +20,8 @@ flowchart LR
 | Path | Responsibility |
 | --- | --- |
 | `apps/api/src/prospectflow/app.py` (legacy `server.py` shim) | Flask route registration, worker orchestration, in-memory progress, path configuration |
-| `apps/api/src/prospectflow/web/` | Workbook and CRM HTTP response adapters |
-| `apps/api/src/prospectflow/storage/` | CRM JSON persistence without Flask imports |
+| `apps/api/src/prospectflow/interfaces/http/` | Workbook and CRM HTTP response adapters |
+| `apps/api/src/prospectflow/infrastructure/storage/` | CRM JSON persistence without Flask imports |
 | `apps/api/src/core/discovery.py`, `apps/api/src/core/scraper.py`, `apps/api/src/core/enricher.py` | Catalog, discovery and enrichment |
 | `apps/api/src/core/lead_scorer.py` | Lead scoring |
 | `apps/api/src/core/email_generator.py`, `apps/api/src/core/email_sender.py`, `apps/api/src/core/whatsapp.py` | Outreach content and provider adapters; not exercised offline |
