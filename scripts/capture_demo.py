@@ -9,7 +9,7 @@ from threading import Thread
 from playwright.sync_api import Browser, Route, sync_playwright
 from werkzeug.serving import make_server
 
-from scripts.demo import demo_storage, read_only_demo
+from prospectflow.demo import demo_storage, read_only_demo
 
 
 def capture(browser: Browser, origin: str, output: Path) -> None:

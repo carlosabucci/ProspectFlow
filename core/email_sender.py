@@ -5,8 +5,9 @@ import os
 import base64
 import time
 import random
-from pathlib import Path
 from email.mime.text import MIMEText
+
+from prospectflow.paths import workspace_root
 
 try:
     from google.auth.transport.requests import Request
@@ -19,7 +20,7 @@ except ImportError:
     GOOGLE_OK = False
 
 # Caminhos relativos à raiz do projeto
-_BASE_DIR = Path(__file__).parent.parent
+_BASE_DIR = workspace_root()
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
 

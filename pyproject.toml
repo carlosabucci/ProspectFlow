@@ -1,4 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prospectflow"
+version = "0.1.0"
+description = "Local workspace for finding and organizing business leads"
+readme = "README.md"
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+prospectflow = "prospectflow.cli:main"
+prospectflow-demo = "prospectflow.cli:demo"
+
+[tool.setuptools]
+py-modules = ["server"]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["prospectflow*", "core"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+prospectflow = ["templates/*.html", "templates/components/*.html"]
+
 [tool.ruff]
+extend-exclude = ["prospectflow/app.py"]
 target-version = "py310"
 line-length = 100
 
@@ -6,6 +37,7 @@ line-length = 100
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 
 [tool.mypy]
+exclude = ["^prospectflow/app[.]py$"]
 python_version = "3.10"
 files = ["scripts", "tests", "prospectflow"]
 strict = true

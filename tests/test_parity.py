@@ -12,8 +12,8 @@ from openpyxl import load_workbook
 from werkzeug.test import Client
 from werkzeug.wrappers import Response
 
-import server
-from scripts.demo import DEMO_FILENAME, DEMO_HEADERS, DEMO_LEADS, demo_storage, read_only_demo
+from prospectflow import app as server
+from prospectflow.demo import DEMO_FILENAME, DEMO_HEADERS, DEMO_LEADS, demo_storage, read_only_demo
 
 
 class OfflineContractTest(TestCase):

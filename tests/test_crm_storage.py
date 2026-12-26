@@ -5,9 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-import server
+from prospectflow import app as server
+from prospectflow.demo import demo_storage
 from prospectflow.storage.crm_state import load_status
-from scripts.demo import demo_storage
 
 
 class CRMStorageTest(TestCase):

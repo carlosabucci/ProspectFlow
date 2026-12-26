@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-import server
-from scripts.demo import demo_storage
+from prospectflow import app as server
+from prospectflow.demo import demo_storage
 
 
 class ReadViewsTest(TestCase):

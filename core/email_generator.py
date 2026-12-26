@@ -5,7 +5,8 @@ import os
 import json
 import time
 import random
-from pathlib import Path
+
+from prospectflow.paths import workspace_root
 
 try:
     import requests
@@ -19,7 +20,7 @@ SEU_EMAIL = os.getenv("SEU_EMAIL", "you@email.com")
 SEU_LINK  = os.getenv("SEU_LINK",  "https://yourportfolio.com")
 
 # Carrega config.json se disponível
-_BASE_DIR = Path(__file__).parent.parent
+_BASE_DIR = workspace_root()
 _CONFIG_PATH = _BASE_DIR / "config.json"
 _CONFIG: dict = {}
 try:

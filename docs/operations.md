@@ -13,6 +13,14 @@ python -m scripts.capture_demo
 
 Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable instead. Use `--output` to select another directory. Only requests to the temporary local demo origin are allowed in the capture browser. For desktop and mobile CRM checks (including a real write to disposable fixture data), run `python -m scripts.check_browser`.
 
+## Distribution and workspace
+
+Build and install the wheel locally with `python -m pip wheel --no-deps --wheel-dir dist .` and `python -m pip install <wheel>`. The installed `prospectflow --no-browser` and `python -m prospectflow --no-browser` use the same loopback server. `prospectflow-demo` uses a disposable home in addition to its disposable workbook.
+
+For a wheel install, the default workspace is `~/.prospectflow`. Checkouts and editable installs keep their existing repo-relative `data`, configuration and browser profile paths. `PROSPECTFLOW_HOME` overrides the root in either mode. To keep using an existing checkout's data in the installed app, point that variable at the checkout; nothing is moved automatically. Code and templates are read from the installation, never from the writable workspace.
+
+`python -m scripts.check_package` builds and installs the wheel in a fresh environment outside the checkout and checks the local and demo commands using HTTP. It verifies that credentials and data are absent from the wheel. It needs dependency download access but does not call product providers.
+
 ## Run the original app
 
 `python server.py` listens on `127.0.0.1:5000` by default, and opens a browser. `python server.py --no-browser --port 5051` runs on a different loopback port without opening a browser. `--lan` opts in to access from another device on a trusted private network. Do not use LAN mode on a public or shared network.
