@@ -25,6 +25,7 @@ import importlib.util as ilu
 
 from prospectflow.bootstrap.catalog import build_catalog
 from prospectflow.bootstrap.crm import build_crm
+from prospectflow.bootstrap.records import build_conversation_records, build_outreach_log
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.prospecting.contact import classificar_telefone as _classificar_numero
 from prospectflow.infrastructure.events.queues import QueueEventSource
@@ -35,6 +36,8 @@ from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
 from prospectflow.interfaces.http import catalog as catalog_views
 from prospectflow.interfaces.http import crm as crm_views
+from prospectflow.interfaces.http import conversations as conversation_views
+from prospectflow.interfaces.http import outreach as outreach_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
 
@@ -503,122 +506,27 @@ def autoconversa_stream():
     }, _autoconv_state["logs"][-50:])
 
 
-@app.route("/api/autoconversa/config", methods=["GET", "POST"])
-def autoconversa_config():
-    """GET: retorna config do agente. POST: salva config."""
-    cfg_path = LOGS_DIR / "agente_config.json"
-    _defaults = {
-        "nome_agente":          "Consultor Digital",
-        "empresa":              "Agencia de Sites",
-        "objetivo":             "Agendar uma conversa rapida de 15-20 minutos",
-        "servicos":             (
-            "Sites profissionais personalizados e rapidos\n"
-            "Aparecer no Google (SEO local)\n"
-            "Funil de captacao de clientes online\n"
-            "Landing pages para campanhas\n"
-            "Gestao de presenca digital"
-        ),
-        "regras_extras":        "",
-        "system_prompt_custom": "",
-    }
-    if request.method == "GET":
-        cfg = dict(_defaults)
-        if cfg_path.exists():
-            try:
-                with open(cfg_path, encoding="utf-8") as f:
-                    cfg.update(json.load(f))
-            except Exception:
-                pass
-        return jsonify(cfg)
-
-    # POST — salva
-    data = request.json or {}
-    cfg  = dict(_defaults)
-    if cfg_path.exists():
-        try:
-            with open(cfg_path, encoding="utf-8") as f:
-                cfg.update(json.load(f))
-        except Exception:
-            pass
-    for k in _defaults:
-        if k in data:
-            cfg[k] = str(data[k])
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, ensure_ascii=False, indent=2)
+def _apply_conversation_config(config):
     if _autoconv_agente:
         try:
-            _autoconv_agente.agente_cfg = cfg
+            _autoconv_agente.agente_cfg = config
         except Exception:
             pass
-    return jsonify({"ok": True})
+
+
+@app.route("/api/autoconversa/config", methods=["GET", "POST"])
+def autoconversa_config():
+    return conversation_views.configuration(build_conversation_records(LOGS_DIR), _apply_conversation_config)
 
 
 @app.route("/api/autoconversa/historico")
 def autoconversa_historico():
-    """Retorna o historico de conversas do Auto Conversa."""
-    p = LOGS_DIR / "conversa_historico.json"
-    if not p.exists():
-        return jsonify({"conversas": [], "total": 0})
-
-    try:
-        with open(p, encoding="utf-8") as f:
-            hist = json.load(f)
-    except Exception:
-        return jsonify({"conversas": [], "total": 0})
-
-    log_env = _carregar_log_envios()
-    autorizados = {}
-    for num, info in log_env.get("whatsapp", {}).items():
-        import re as _re
-        nums = _re.sub(r"\D", "", num)
-        if not nums.startswith("55"): nums = "55" + nums
-        autorizados[nums] = info if isinstance(info, dict) else {}
-
-    conversas = []
-    for numero, h in hist.items():
-        info = autorizados.get(numero, {})
-        msgs = h.get("mensagens", [])
-        conversas.append({
-            "numero":       numero,
-            "nome":         info.get("nome") or numero,
-            "nicho":        info.get("nicho", ""),
-            "cidade":       info.get("cidade", ""),
-            "status":       h.get("status", "ativo"),
-            "total_nos":    sum(1 for m in msgs if m["de"] == "nos"),
-            "total_eles":   sum(1 for m in msgs if m["de"] == "eles"),
-            "ultima_ts":    h.get("ultima_resposta_ts", ""),
-            "ultima_msg":   msgs[-1]["texto"][:120] if msgs else "",
-            "ultima_de":    msgs[-1]["de"] if msgs else "",
-        })
-
-    conversas.sort(key=lambda x: x["ultima_ts"], reverse=True)
-    return jsonify({"conversas": conversas, "total": len(conversas)})
+    return conversation_views.history(build_conversation_records(LOGS_DIR), _carregar_log_envios)
 
 
 @app.route("/api/leads/historico")
 def leads_historico():
-    """Retorna historico completo de envios."""
-    log = _carregar_log_envios()
-    hoje_str = date.today().strftime("%Y-%m-%d")
-
-    def _entrada(chave, v, canal):
-        if isinstance(v, dict):
-            return {"numero": chave, "canal": canal,
-                    "ts": v.get("ts",""), "nome": v.get("nome",""),
-                    "nicho": v.get("nicho",""), "cidade": v.get("cidade",""),
-                    "hoje": str(v.get("ts","")).startswith(hoje_str)}
-        return {"numero": chave, "canal": canal, "ts": str(v), "nome": "", "nicho": "", "cidade": "",
-                "hoje": str(v).startswith(hoje_str)}
-
-    historico = []
-    for num, v in log.get("whatsapp", {}).items():
-        historico.append(_entrada(num, v, "whatsapp"))
-    for em, v in log.get("email", {}).items():
-        historico.append(_entrada(em, v, "email"))
-
-    historico.sort(key=lambda x: x["ts"], reverse=True)
-    hoje_count = sum(1 for h in historico if h["hoje"] and h["canal"] == "whatsapp")
-    return jsonify({"historico": historico, "total": len(historico), "hoje": hoje_count})
+    return outreach_views.history(build_outreach_log(_ENVIOS_LOG_FILE))
 
 
 def _catalog():
@@ -650,26 +558,13 @@ _ENVIOS_LOG_FILE = LOGS_DIR / "enviados_log.json"
 
 
 def _carregar_log_envios() -> dict:
-    """Carrega o registro de envios anteriores."""
-    try:
-        if _ENVIOS_LOG_FILE.exists():
-            with open(_ENVIOS_LOG_FILE, encoding="utf-8") as f:
-                return json.load(f)
-    except Exception:
-        pass
-    return {"whatsapp": {}, "email": {}}
+    return build_outreach_log(_ENVIOS_LOG_FILE).read()
 
 
 def _salvar_log_envios(log: dict):
-    """Persiste o log de envios no disco."""
-    try:
-        with open(_ENVIOS_LOG_FILE, "w", encoding="utf-8") as f:
-            json.dump(log, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+    build_outreach_log(_ENVIOS_LOG_FILE).write(log)
 
 
-# Playwright WA Sender
 class _PlaywrightWASender:
     _PROFILE = BASE_DIR / "wa_profile"
 
