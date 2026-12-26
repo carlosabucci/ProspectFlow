@@ -25,6 +25,7 @@ import importlib.util as ilu
 
 from prospectflow.bootstrap.crm import build_crm
 from prospectflow.bootstrap.workbooks import build_workbooks
+from prospectflow.domain.prospecting.contact import classificar_telefone as _classificar_numero
 from prospectflow.infrastructure.events.queues import QueueEventSource
 from prospectflow.infrastructure.i18n.catalog import messages_for
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
@@ -759,22 +760,6 @@ def central_leads():
 @app.route("/relatorio")
 def relatorio_mobile():
     return render_template("report.html")
-
-
-# Classificacao inline de numero brasileiro
-def _classificar_numero(numero: str) -> str:
-    d = re.sub(r"\D", "", numero)
-    if d.startswith("55"):
-        d = d[2:]
-    if len(d) == 11 and d[2] == "9":
-        return "celular"
-    if len(d) == 10 and d[2] in "2345":
-        return "fixo"
-    if len(d) == 11 and d[2] in "2345":
-        return "fixo"
-    if len(d) in (10, 11):
-        return "celular"
-    return "desconhecido"
 
 
 # Log persistente de envios (anti-duplicata cross-session)
