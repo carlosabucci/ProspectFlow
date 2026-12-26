@@ -32,7 +32,7 @@ from prospectflow.bootstrap.enrichment import build_enrichment
 from prospectflow.bootstrap.records import build_conversation_records, build_outreach_log
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.events import Event
-from prospectflow.infrastructure.events.queues import QueueEventSource
+from prospectflow.infrastructure.events.queues import QueueEventSource, ReplayWindow
 from prospectflow.infrastructure.excel.workbooks import existing_workbook, outreach_workbook
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
@@ -221,26 +221,40 @@ PRECOS_DEFAULT = {
 }
 
 
+_event_lock = threading.RLock()
+_prospecting_events = ReplayWindow()
+_outreach_events = ReplayWindow()
+_conversation_events = ReplayWindow()
+
+
+def _publish(subscribers: list[queue.Queue[Event]], journal: ReplayWindow, message: Event) -> None:
+    with _event_lock:
+        frame = journal.append(message)
+        for subscriber in tuple(subscribers):
+            subscriber.put_nowait(frame)
+
+
+def _append_log(
+    state: dict[str, Any],
+    msg: str,
+    level: str,
+    maximum: int,
+    notify: Callable[[Event], None],
+) -> None:
+    entry = {"type": "log", "msg": msg, "level": level, "ts": datetime.now().strftime("%H:%M:%S")}
+    with _event_lock:
+        state["logs"].append(entry)
+        if len(state["logs"]) > maximum:
+            state["logs"] = state["logs"][-maximum // 2 :]
+        notify(entry)
+
+
 def _notify(msg: Event) -> None:
-    dead = []
-    for q in _subscribers:
-        try:
-            q.put_nowait(msg)
-        except Exception:
-            dead.append(q)
-    for q in dead:
-        try:
-            _subscribers.remove(q)
-        except ValueError:
-            pass
+    _publish(_subscribers, _prospecting_events, msg)
 
 
 def _log(msg: str, level: str = "info") -> None:
-    entry = {"type": "log", "msg": msg, "level": level, "ts": datetime.now().strftime("%H:%M:%S")}
-    _state["logs"].append(entry)
-    if len(_state["logs"]) > 3000:
-        _state["logs"] = _state["logs"][-1500:]
-    _notify(entry)
+    _append_log(_state, msg, level, 3000, _notify)
 
 
 def _push_stats() -> None:
@@ -252,47 +266,46 @@ def _push_progress() -> None:
 
 
 def _send_notify(msg: Event) -> None:
-    dead = []
-    for q in _send_subscribers:
-        try:
-            q.put_nowait(msg)
-        except Exception:
-            dead.append(q)
-    for q in dead:
-        try:
-            _send_subscribers.remove(q)
-        except ValueError:
-            pass
+    _publish(_send_subscribers, _outreach_events, msg)
 
 
 def _send_log(msg: str, level: str = "info") -> None:
-    entry = {"type": "log", "msg": msg, "level": level, "ts": datetime.now().strftime("%H:%M:%S")}
-    _send_state["logs"].append(entry)
-    if len(_send_state["logs"]) > 2000:
-        _send_state["logs"] = _send_state["logs"][-1000:]
-    _send_notify(entry)
+    _append_log(_send_state, msg, level, 2000, _send_notify)
 
 
 def _autoconv_notify(msg: Event) -> None:
-    dead = []
-    for q in _autoconv_subscribers:
-        try:
-            q.put_nowait(msg)
-        except Exception:
-            dead.append(q)
-    for q in dead:
-        try:
-            _autoconv_subscribers.remove(q)
-        except ValueError:
-            pass
+    _publish(_autoconv_subscribers, _conversation_events, msg)
 
 
 def _autoconv_log(msg: str, level: str = "info") -> None:
-    entry = {"type": "log", "msg": msg, "level": level, "ts": datetime.now().strftime("%H:%M:%S")}
-    _autoconv_state["logs"].append(entry)
-    if len(_autoconv_state["logs"]) > 1000:
-        _autoconv_state["logs"] = _autoconv_state["logs"][-500:]
-    _autoconv_notify(entry)
+    _append_log(_autoconv_state, msg, level, 1000, _autoconv_notify)
+
+
+def _job_snapshot(state: dict[str, Any]) -> Event:
+    snapshot: dict[str, Any] = {
+        "type": "init",
+        "stats": dict(state["stats"]),
+        "running": state["running"],
+    }
+    if "progress" in state:
+        snapshot["progress"] = dict(state["progress"])
+    if state.get("interrupted"):
+        snapshot["interrupted"] = True
+    return snapshot
+
+
+def _job_stream(
+    subscribers: list[queue.Queue[Event]],
+    journal: ReplayWindow,
+    state: dict[str, Any],
+    limit: int,
+) -> ResponseReturnValue:
+    cursor = request.headers.get("Last-Event-ID", "")
+    return event_response(
+        QueueEventSource(subscribers),
+        _event_lock,
+        lambda: journal.initial(cursor, _job_snapshot(state), state["logs"][-limit:]),
+    )
 
 
 _job_start_lock = threading.Lock()
@@ -445,6 +458,7 @@ def start() -> ResponseReturnValue:
         "retype_prioridades": retype_prioridades,
     }
 
+    _notify(_job_snapshot(_state))
     threading.Thread(target=_worker, args=(params,), daemon=True).start()
     return jsonify({"ok": True, "total": total})
 
@@ -458,16 +472,7 @@ def stop() -> ResponseReturnValue:
 
 @app.route("/api/stream")
 def stream() -> ResponseReturnValue:
-    return event_response(
-        QueueEventSource(_subscribers),
-        {
-            "type": "init",
-            "stats": dict(_state["stats"]),
-            "running": _state["running"],
-            "progress": dict(_state["progress"]),
-        },
-        _state["logs"][-100:],
-    )
+    return _job_stream(_subscribers, _prospecting_events, _state, 100)
 
 
 @app.route("/api/status")
@@ -591,6 +596,7 @@ def send_start() -> ResponseReturnValue:
         "ac_intervalo": ac_intervalo,
         "ac_pausa": ac_pausa,
     }
+    _send_notify(_job_snapshot(_send_state))
     threading.Thread(target=_send_worker, args=(params,), daemon=True).start()
     return jsonify({"ok": True})
 
@@ -604,16 +610,7 @@ def send_stop() -> ResponseReturnValue:
 
 @app.route("/api/send/stream")
 def send_stream() -> ResponseReturnValue:
-    return event_response(
-        QueueEventSource(_send_subscribers),
-        {
-            "type": "init",
-            "stats": dict(_send_state["stats"]),
-            "running": _send_state["running"],
-            "progress": dict(_send_state["progress"]),
-        },
-        _send_state["logs"][-50:],
-    )
+    return _job_stream(_send_subscribers, _outreach_events, _send_state, 50)
 
 
 @app.route("/api/send/status")
@@ -673,6 +670,7 @@ def autoconversa_start() -> ResponseReturnValue:
         _autoconv_state["stats"][k] = 0
 
     params = {"modelo": modelo, "ollama_url": ol_url, "intervalo": intervalo, "pausa": pausa}
+    _autoconv_notify(_job_snapshot(_autoconv_state))
     threading.Thread(target=_autoconv_worker, args=(params,), daemon=True).start()
     _autoconv_notify({"type": "running", "data": True})
     return jsonify({"ok": True, "modelo": modelo, "intervalo": intervalo})
@@ -704,15 +702,7 @@ def autoconversa_status() -> ResponseReturnValue:
 
 @app.route("/api/autoconversa/stream")
 def autoconversa_stream() -> ResponseReturnValue:
-    return event_response(
-        QueueEventSource(_autoconv_subscribers),
-        {
-            "type": "init",
-            "stats": dict(_autoconv_state["stats"]),
-            "running": _autoconv_state["running"],
-        },
-        _autoconv_state["logs"][-50:],
-    )
+    return _job_stream(_autoconv_subscribers, _conversation_events, _autoconv_state, 50)
 
 
 def _apply_conversation_config(config: dict[str, Any]) -> None:
