@@ -66,6 +66,7 @@ class JobContractTest(TestCase):
             blocked = client.post("/api/autoconversa/start", json={})
             self.assertEqual(blocked.status_code, 400)
             send_state["running"] = False
+            send_state["worker_active"] = False
             response = client.post("/api/autoconversa/start", json={"intervalo": 50})
             self.assertEqual(response.json, {"ok": True, "modelo": "llama3", "intervalo": 50})
             self.assertIs(thread.call_args.kwargs["target"], server._autoconv_worker)

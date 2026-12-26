@@ -13,8 +13,10 @@ import socket
 import threading
 import time
 import webbrowser
+from collections.abc import Callable
 from contextlib import nullcontext
 from datetime import datetime
+from functools import wraps
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import ModuleType
@@ -35,7 +37,8 @@ from prospectflow.infrastructure.excel.workbooks import existing_workbook, outre
 from prospectflow.infrastructure.jobs.conversations import run_conversation
 from prospectflow.infrastructure.jobs.outreach import run_outreach
 from prospectflow.infrastructure.jobs.prospecting import run_prospecting
-from prospectflow.infrastructure.storage.atomic import save_json_locked
+from prospectflow.infrastructure.storage.atomic import file_lock, save_json_locked
+from prospectflow.infrastructure.storage.jobs import JobJournal
 from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
 from prospectflow.interfaces.http import catalog as catalog_views
 from prospectflow.interfaces.http import conversations as conversation_views
@@ -292,6 +295,78 @@ def _autoconv_log(msg: str, level: str = "info") -> None:
     _autoconv_notify(entry)
 
 
+_job_start_lock = threading.Lock()
+_JOURNAL_FILENAME = "jobs.json"
+
+
+def _journal() -> JobJournal:
+    return JobJournal(BASE_DIR / "data" / "logs" / _JOURNAL_FILENAME)
+
+
+def _serialize_start(view: Callable[[], ResponseReturnValue]) -> Callable[[], ResponseReturnValue]:
+    @wraps(view)
+    def guarded() -> ResponseReturnValue:
+        with _job_start_lock:
+            return view()
+
+    return guarded
+
+
+def _begin_job(name: str, state: dict[str, Any]) -> bool:
+    try:
+        _journal().mark(name, "running")
+    except (OSError, ValueError):
+        return False
+    state["interrupted"] = False
+    state["running"] = True
+    state["worker_active"] = True
+    return True
+
+
+def _recover_job_states() -> None:
+    try:
+        interrupted = _journal().recover()
+    except (OSError, ValueError):
+        print("Job journal unavailable; repair workspace storage before starting jobs.", flush=True)
+        return
+    for name, state, log in (
+        ("prospecting", _state, _log),
+        ("outreach", _send_state, _send_log),
+        ("conversations", _autoconv_state, _autoconv_log),
+    ):
+        state["running"] = False
+        state["worker_active"] = False
+        state["interrupted"] = name in interrupted
+        if state["interrupted"]:
+            log("Job interrompido no encerramento anterior. Nenhum reenvio automatico.", "warn")
+
+
+def _finish_job(
+    name: str,
+    state: dict[str, Any],
+    log: Callable[[str, str], None],
+    notify: Callable[[Event], None],
+    run_job: Callable[[], None],
+) -> None:
+    interrupted = False
+    try:
+        run_job()
+    except Exception:
+        interrupted = True
+        log("Job interrompido por falha. Nenhum reenvio automatico.", "error")
+    finally:
+        state["running"] = False
+        state["should_stop"] = False
+        try:
+            _journal().mark(name, "interrupted" if interrupted else "idle")
+        except (OSError, ValueError):
+            interrupted = True
+            log("Nao foi possivel salvar o estado do job.", "error")
+        state["interrupted"] = interrupted
+        state["worker_active"] = False
+        notify({"type": "running", "data": False})
+
+
 # Rotas
 @app.route("/")
 def index() -> ResponseReturnValue:
@@ -320,8 +395,9 @@ def get_cities() -> ResponseReturnValue:
 
 
 @app.route("/api/start", methods=["POST"])
+@_serialize_start
 def start() -> ResponseReturnValue:
-    if _state["running"]:
+    if _state["running"] or _state.get("worker_active"):
         return jsonify({"error": "Ja esta rodando"}), 400
 
     data = request.json or {}
@@ -347,7 +423,8 @@ def start() -> ResponseReturnValue:
     except Exception:
         pass
 
-    _state["running"] = True
+    if not _begin_job("prospecting", _state):
+        return jsonify({"error": "Registro de jobs indisponivel"}), 503
     _state["should_stop"] = False
     _state["logs"] = []
     for k in _state["stats"]:
@@ -397,6 +474,7 @@ def stream() -> ResponseReturnValue:
 def status() -> ResponseReturnValue:
     return jsonify(
         {
+            **({"interrupted": True} if _state.get("interrupted") else {}),
             "running": _state["running"],
             "stats": dict(_state["stats"]),
             "progress": dict(_state["progress"]),
@@ -438,8 +516,9 @@ def send_files() -> ResponseReturnValue:
 
 
 @app.route("/api/send/start", methods=["POST"])
+@_serialize_start
 def send_start() -> ResponseReturnValue:
-    if _send_state["running"]:
+    if _send_state["running"] or _send_state.get("worker_active"):
         return jsonify({"error": "Ja esta rodando"}), 400
     data = request.json or {}
     files = data.get("files", [])
@@ -468,7 +547,14 @@ def send_start() -> ResponseReturnValue:
         _carregar_log_envios()
     except (OSError, ValueError):
         return jsonify({"error": "Registro de envios indisponivel; nenhum envio iniciado"}), 409
-    _send_state["running"] = True
+    auto_conversa = bool(data.get("auto_conversa", False))
+    ac_modelo = data.get("ac_modelo", "llama3")
+    ac_ollama_url = data.get("ac_ollama_url", "http://localhost:11434")
+    ac_intervalo = int(data.get("ac_intervalo", 30))
+    ac_pausa = int(data.get("ac_pausa", 5))
+
+    if not _begin_job("outreach", _send_state):
+        return jsonify({"error": "Registro de jobs indisponivel"}), 503
     _send_state["should_stop"] = False
     _send_state["logs"] = []
     for k in _send_state["stats"]:
@@ -484,11 +570,6 @@ def send_start() -> ResponseReturnValue:
             "pausando_ate": "",
         }
     )
-    auto_conversa = bool(data.get("auto_conversa", False))
-    ac_modelo = data.get("ac_modelo", "llama3")
-    ac_ollama_url = data.get("ac_ollama_url", "http://localhost:11434")
-    ac_intervalo = int(data.get("ac_intervalo", 30))
-    ac_pausa = int(data.get("ac_pausa", 5))
 
     params = {
         "files": [str(file) for file in selected],
@@ -539,6 +620,7 @@ def send_stream() -> ResponseReturnValue:
 def send_status() -> ResponseReturnValue:
     return jsonify(
         {
+            **({"interrupted": True} if _send_state.get("interrupted") else {}),
             "running": _send_state["running"],
             "stats": dict(_send_state["stats"]),
             "progress": dict(_send_state["progress"]),
@@ -563,12 +645,13 @@ def send_relatorio_json() -> ResponseReturnValue:
 
 
 @app.route("/api/autoconversa/start", methods=["POST"])
+@_serialize_start
 def autoconversa_start() -> ResponseReturnValue:
     """Inicia o Auto Conversa em background thread."""
     global _autoconv_agente
-    if _autoconv_state["running"]:
+    if _autoconv_state["running"] or _autoconv_state.get("worker_active"):
         return jsonify({"error": "Auto Conversa ja esta rodando"}), 400
-    if _send_state["running"]:
+    if _send_state["running"] or _send_state.get("worker_active"):
         return jsonify(
             {"error": "Envio em andamento — aguarde terminar antes de iniciar o Auto Conversa"}
         ), 400
@@ -579,7 +662,8 @@ def autoconversa_start() -> ResponseReturnValue:
     intervalo = int(data.get("intervalo", 30))
     pausa = int(data.get("pausa", 5))
 
-    _autoconv_state["running"] = True
+    if not _begin_job("conversations", _autoconv_state):
+        return jsonify({"error": "Registro de jobs indisponivel"}), 503
     _autoconv_state["should_stop"] = False
     _autoconv_state["logs"] = []
     _autoconv_state["modelo"] = modelo
@@ -609,6 +693,7 @@ def autoconversa_stop() -> ResponseReturnValue:
 def autoconversa_status() -> ResponseReturnValue:
     return jsonify(
         {
+            **({"interrupted": True} if _autoconv_state.get("interrupted") else {}),
             "running": _autoconv_state["running"],
             "modelo": _autoconv_state.get("modelo", "llama3"),
             "intervalo": _autoconv_state.get("intervalo", 30),
@@ -699,47 +784,71 @@ def _set_conversation_agent(agent: Any) -> None:
 
 
 def _autoconv_worker(params: dict[str, Any]) -> None:
-    run_conversation(
-        params,
-        code_root=CODE_ROOT,
-        state=_autoconv_state,
-        log=_autoconv_log,
-        notify=_autoconv_notify,
-        load_module=_load_mod,
-        set_agent=_set_conversation_agent,
+    if not _begin_job("conversations", _autoconv_state):
+        _autoconv_state["running"] = False
+        _autoconv_state["worker_active"] = False
+        _autoconv_log("Registro de jobs indisponivel", "error")
+        _autoconv_notify({"type": "running", "data": False})
+        return
+    _finish_job(
+        "conversations",
+        _autoconv_state,
+        _autoconv_log,
+        _autoconv_notify,
+        lambda: run_conversation(
+            params,
+            code_root=CODE_ROOT,
+            state=_autoconv_state,
+            log=_autoconv_log,
+            notify=_autoconv_notify,
+            load_module=_load_mod,
+            set_agent=_set_conversation_agent,
+        ),
     )
 
 
 def _send_worker(params: dict[str, Any]) -> None:
-    run_outreach(
-        params,
-        workspace=BASE_DIR,
-        code_root=CODE_ROOT,
-        leads_dir=LEADS_DIR,
-        project_names=PROJECT_NAMES,
-        project_urls=PROJECT_URLS,
-        conversation_state=_autoconv_state,
-        state=_send_state,
-        log=_send_log,
-        notify=_send_notify,
-        load_sent=_carregar_log_envios,
-        save_sent=_salvar_log_envios,
-        run_conversation=_autoconv_worker,
-        notify_conversation=_autoconv_notify,
+    _finish_job(
+        "outreach",
+        _send_state,
+        _send_log,
+        _send_notify,
+        lambda: run_outreach(
+            params,
+            workspace=BASE_DIR,
+            code_root=CODE_ROOT,
+            leads_dir=LEADS_DIR,
+            project_names=PROJECT_NAMES,
+            project_urls=PROJECT_URLS,
+            conversation_state=_autoconv_state,
+            state=_send_state,
+            log=_send_log,
+            notify=_send_notify,
+            load_sent=_carregar_log_envios,
+            save_sent=_salvar_log_envios,
+            run_conversation=_autoconv_worker,
+            notify_conversation=_autoconv_notify,
+        ),
     )
 
 
 def _worker(params: dict[str, Any]) -> None:
-    run_prospecting(
-        params,
-        code_root=CODE_ROOT,
-        leads_dir=LEADS_DIR,
-        prices=PRECOS_DEFAULT,
-        state=_state,
-        log=_log,
-        notify=_notify,
-        push_progress=_push_progress,
-        push_stats=_push_stats,
+    _finish_job(
+        "prospecting",
+        _state,
+        _log,
+        _notify,
+        lambda: run_prospecting(
+            params,
+            code_root=CODE_ROOT,
+            leads_dir=LEADS_DIR,
+            prices=PRECOS_DEFAULT,
+            state=_state,
+            log=_log,
+            notify=_notify,
+            push_progress=_push_progress,
+            push_stats=_push_stats,
+        ),
     )
 
 
@@ -816,6 +925,13 @@ def captcha_resolvido() -> ResponseReturnValue:
 
 
 def run(options: RuntimeOptions) -> None:
+    lease = BASE_DIR / "data" / "logs" / "runtime"
+    with file_lock(lease, wait=False):
+        _recover_job_states()
+        _run_server(options)
+
+
+def _run_server(options: RuntimeOptions) -> None:
     local_url = f"http://127.0.0.1:{options.port}"
     print(f"ProspectFlow: {local_url}", flush=True)
     lan = options.host == "0.0.0.0"
