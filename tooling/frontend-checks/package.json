@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint:legacy": "biome check --max-diagnostics=60 --error-on-warnings ../../prospectflow/static ../../prospectflow/ui_kit ../../scripts/ui",
+    "lint:legacy": "biome check --max-diagnostics=60 --error-on-warnings ../../apps/api/src/prospectflow/static ../../apps/api/src/prospectflow/ui_kit ../../scripts/ui",
     "test:legacy": "node --test ../../scripts/ui/*.test.mjs"
   },
   "devDependencies": {"@biomejs/biome": "2.6.12"}

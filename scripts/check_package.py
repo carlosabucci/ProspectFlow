@@ -121,7 +121,7 @@ def main() -> None:
         )
         subprocess.run([*build, "."], cwd=checkout, check=True)
         (wheel,) = dist.glob("prospectflow-*.whl")
-        subprocess.run([*build, "./prospectflow/ui_kit"], cwd=checkout, check=True)
+        subprocess.run([*build, "./apps/api/src/prospectflow/ui_kit"], cwd=checkout, check=True)
         (kit_wheel,) = dist.glob("prospectflow_ui_kit-*.whl")
         _assert_wheel_contents(wheel)
         _assert_kit_assets(wheel, kit_wheel)

@@ -1,6 +1,6 @@
 # UI development
 
-The seven workspace views share the kit shell. Use `pf_ui/components.html` for headings, navigation, metric cards, badges, panels, table scroll regions and sparkline markup. Application-level controls and API contracts belong in `prospectflow/templates/` and `prospectflow/static/`, not in the reusable package. Add visible labels to form inputs, keep keyboard focus in native dialogs, and use `hidden` for inactive content. Keep product labels in PT-BR and add their EN equivalents in `prospectflow/locales/en.json`.
+The seven workspace views share the kit shell. Use `pf_ui/components.html` for headings, navigation, metric cards, badges, panels, table scroll regions and sparkline markup. Application-level controls and API contracts belong in `apps/api/src/prospectflow/templates/` and `apps/api/src/prospectflow/static/`, not in the reusable package. Add visible labels to form inputs, keep keyboard focus in native dialogs, and use `hidden` for inactive content. Keep product labels in PT-BR and add their EN equivalents in `apps/api/src/prospectflow/locales/en.json`.
 
 ## Sources and assets
 

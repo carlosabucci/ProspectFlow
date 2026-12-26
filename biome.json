@@ -2,9 +2,9 @@
 	"$schema": "./tooling/frontend-checks/node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
 		"includes": [
-			"prospectflow/static/**/*.css",
-			"prospectflow/static/**/*.js",
-			"prospectflow/ui_kit/**/*.css",
+			"apps/api/src/prospectflow/static/**/*.css",
+			"apps/api/src/prospectflow/static/**/*.js",
+			"apps/api/src/prospectflow/ui_kit/**/*.css",
 			"scripts/ui/**/*.mjs"
 		]
 	},

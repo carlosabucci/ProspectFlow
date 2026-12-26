@@ -11,7 +11,9 @@ def workspace_root() -> Path:
     override = os.environ.get("PROSPECTFLOW_HOME")
     if override:
         return Path(override).expanduser().resolve()
-    # Editable installs and checkouts keep historically project-relative state.
-    if (CODE_ROOT / "pyproject.toml").is_file() and (CODE_ROOT / "requirements.txt").is_file():
-        return CODE_ROOT
+    # The source tree now lives under apps/api/src; persisted data stays at the checkout root.
+    if CODE_ROOT.parts[-3:] == ("apps", "api", "src"):
+        checkout = CODE_ROOT.parents[2]
+        if (checkout / "pyproject.toml").is_file() and (checkout / "pnpm-workspace.yaml").is_file():
+            return checkout
     return Path.home() / ".prospectflow"

@@ -4,12 +4,12 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 
 ## Where things live
 
-- `prospectflow/app.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
-- `prospectflow/web/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
-- `prospectflow/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
-- `core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
-- `prospectflow/templates/` and `prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
-- `prospectflow/ui_kit/`: installable Jinja shell and visual primitives. Do not import product code here.
+- `apps/api/src/prospectflow/app.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
+- `apps/api/src/prospectflow/web/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
+- `apps/api/src/prospectflow/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
+- `apps/api/src/core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
+- `apps/api/src/prospectflow/templates/` and `apps/api/src/prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
+- `apps/api/src/prospectflow/ui_kit/`: installable Jinja shell and visual primitives. Do not import product code here.
 - `scripts/`: checks and the isolated demo. `tests/` holds HTTP and storage characterization with temporary fixtures.
 - `docs/`: architecture, parity evidence, operations and decisions.
 

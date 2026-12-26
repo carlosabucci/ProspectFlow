@@ -7,11 +7,11 @@ from importlib.util import find_spec
 
 def main() -> None:
     checks = (
-        ("ruff", "check", "scripts", "tests", "prospectflow"),
-        ("ruff", "format", "--check", "scripts", "tests", "prospectflow"),
+        ("ruff", "check", "scripts", "tests", "apps/api/src/prospectflow"),
+        ("ruff", "format", "--check", "scripts", "tests", "apps/api/src/prospectflow"),
         ("mypy",),
         ("unittest", "discover", "-v"),
-        ("compileall", "-q", "server.py", "core", "scripts", "tests", "prospectflow"),
+        ("compileall", "-q", "server.py", "prospectflow", "apps/api/src", "scripts", "tests"),
     )
     for check in checks:
         command = [sys.executable, "-m", *check]

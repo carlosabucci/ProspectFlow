@@ -33,7 +33,7 @@ Starting Flask does not configure any external provider. Do not use production a
 
 Brazilian Portuguese is the default. The PT and EN buttons switch the displayed interface and remember the choice in a browser cookie. You can also open `/?lang=en`, `/central?lang=en` or `/relatorio?lang=en`. Language does not change lead data, saved notes, API field names, currency, exported spreadsheets, or the language of provider-generated content and logs.
 
-English UI strings live in `prospectflow/locales/en.json` and ship in the wheel. Add UI labels to the catalog when updating a template. The browser gate checks language switching, the CRM and spreadsheet preview, including that fixture names remain unchanged.
+English UI strings live in `apps/api/src/prospectflow/locales/en.json` and ship in the wheel. Add UI labels to the catalog when updating a template. The browser gate checks language switching, the CRM and spreadsheet preview, including that fixture names remain unchanged.
 
 ## Verification
 

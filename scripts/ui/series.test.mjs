@@ -3,7 +3,7 @@ import test from "node:test";
 import {
 	recordSample,
 	seriesPaths,
-} from "../../prospectflow/static/js/series.js";
+} from "../../apps/api/src/prospectflow/static/js/series.js";
 
 test("retains at most 24 changes from valid counts and skips duplicate updates", () => {
 	const counts = Array.from({ length: 60 }, (_, index) => index);

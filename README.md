@@ -41,10 +41,10 @@ The wheel bundles code, templates, translations and local UI assets. It does not
 
 ## Reuse the UI kit
 
-The separate `prospectflow-ui-kit` wheel provides the shared workspace shell, page headings, navigation, cards, status badges, scroll regions and chart markup. It requires Flask, but not the ProspectFlow app or its credentials. See the [kit API and installation guide](prospectflow/ui_kit/README.md).
+The separate `prospectflow-ui-kit` wheel provides the shared workspace shell, page headings, navigation, cards, status badges, scroll regions and chart markup. It requires Flask, but not the ProspectFlow app or its credentials. See the [kit API and installation guide](apps/api/src/prospectflow/ui_kit/README.md).
 
 ```bash
-python -m pip wheel --no-deps --wheel-dir dist ./prospectflow/ui_kit
+python -m pip wheel --no-deps --wheel-dir dist ./apps/api/src/prospectflow/ui_kit
 ```
 
 ## Develop
