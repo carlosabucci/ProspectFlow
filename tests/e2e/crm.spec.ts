@@ -35,6 +35,8 @@ test('the CRM hub owns all four views and keeps old entry links working', async 
   const hub = page.getByRole('navigation', { name: 'Áreas do CRM' });
   const tabs = ['Funil', 'Planilhas', 'Central de Leads', 'Relatório de envios'];
   await expect(hub.getByRole('link')).toHaveText(tabs);
+  const desktopBounds = await hub.boundingBox();
+  expect(desktopBounds?.height ?? Infinity).toBeLessThanOrEqual(42);
   await expect(hub.getByRole('link', { name: 'Funil' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#crmStatTotal')).toHaveText('4');
   if (captures) await page.screenshot({ path: `${captures}/crm-hub-desktop.png` });
