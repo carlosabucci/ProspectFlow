@@ -1,42 +1,28 @@
-"""Manage the response lifecycle for local Server-Sent Events."""
+"""Encode a workspace event feed as Server-Sent Events."""
 
 import json
-from collections.abc import Iterable, Iterator, Mapping
-from queue import Empty, Queue
-from typing import Any
+from collections.abc import Generator, Iterable, Iterator
+from contextlib import closing
 
 from flask import Response
 
+from prospectflow.application.ports.events import EventSource
+from prospectflow.application.use_cases.events import event_feed
+from prospectflow.domain.events import Event
 
-def _event(message: Mapping[str, Any]) -> str:
-    return f"data: {json.dumps(dict(message))}\n\n"
 
-
-def event_response(
-    subscribers: list[Queue[Mapping[str, Any]]],
-    init: Mapping[str, Any],
-    history: Iterable[Mapping[str, Any]],
-) -> Response:
-    def generate() -> Iterator[str]:
-        subscription: Queue[Mapping[str, Any]] = Queue()
-        subscribers.append(subscription)
-        try:
-            yield _event(init)
-            for item in history:
-                yield _event(item)
-            while True:
-                try:
-                    yield _event(subscription.get(timeout=25))
-                except Empty:
+def event_response(source: EventSource, initial: Event, history: Iterable[Event]) -> Response:
+    def generate() -> Generator[str, None, None]:
+        with closing(event_feed(source, initial, history)) as events:
+            for event in events:
+                if event is None:
                     yield 'data: {"type":"ping"}\n\n'
-        finally:
-            try:
-                subscribers.remove(subscription)
-            except ValueError:
-                pass
+                else:
+                    yield f"data: {json.dumps(dict(event))}\n\n"
 
+    body: Iterator[str] = generate()
     return Response(
-        generate(),
+        body,
         mimetype="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

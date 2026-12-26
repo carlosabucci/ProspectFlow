@@ -4,7 +4,7 @@ import io
 from contextlib import redirect_stderr
 from unittest import TestCase
 
-from prospectflow.runtime import RuntimeOptions, parse_runtime_options
+from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
 
 
 class RuntimeTest(TestCase):

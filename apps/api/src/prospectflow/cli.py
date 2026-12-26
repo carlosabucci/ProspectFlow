@@ -1,17 +1,20 @@
-"""Console entrypoints for a local workspace and the isolated fictional demo."""
+"""Wire the historically named console scripts to their local runtimes."""
 
 import os
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from prospectflow.runtime import parse_runtime_options
+from prospectflow.interfaces.cli.main import serve
+from prospectflow.interfaces.cli.options import RuntimeOptions
 
 
 def main() -> None:
-    options = parse_runtime_options()
-    from prospectflow.app import run
+    def start(options: RuntimeOptions) -> None:
+        from prospectflow.app import run
 
-    run(options)
+        run(options)
+
+    serve(start)
 
 
 def demo() -> None:

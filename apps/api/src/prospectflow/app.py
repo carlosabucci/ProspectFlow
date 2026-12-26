@@ -25,10 +25,12 @@ import importlib.util as ilu
 
 from prospectflow.bootstrap.crm import build_crm
 from prospectflow.bootstrap.workbooks import build_workbooks
+from prospectflow.infrastructure.events.queues import QueueEventSource
+from prospectflow.infrastructure.i18n.catalog import messages_for
 from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
 from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
-from prospectflow.runtime import RuntimeOptions, parse_runtime_options
+from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
 from prospectflow.interfaces.http import crm as crm_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
@@ -67,7 +69,7 @@ LOGS_DIR.mkdir(parents=True, exist_ok=True)
 _CRM_FILE = LOGS_DIR / "crm_status.json"
 
 app = Flask(__name__, template_folder=str(TMPL_DIR))
-register_locales(app)
+register_locales(app, messages_for)
 register_ui_kit(app)
 app.config["JSON_AS_ASCII"] = False
 
@@ -317,7 +319,7 @@ def stop():
 
 @app.route("/api/stream")
 def stream():
-    return event_response(_subscribers, {
+    return event_response(QueueEventSource(_subscribers), {
         "type": "init", "stats": dict(_state["stats"]), "running": _state["running"],
         "progress": dict(_state["progress"]),
     }, _state["logs"][-100:])
@@ -414,7 +416,7 @@ def send_stop():
 
 @app.route("/api/send/stream")
 def send_stream():
-    return event_response(_send_subscribers, {
+    return event_response(QueueEventSource(_send_subscribers), {
         "type": "init", "stats": dict(_send_state["stats"]), "running": _send_state["running"],
         "progress": dict(_send_state["progress"]),
     }, _send_state["logs"][-50:])
@@ -493,7 +495,7 @@ def autoconversa_status():
 
 @app.route("/api/autoconversa/stream")
 def autoconversa_stream():
-    return event_response(_autoconv_subscribers, {
+    return event_response(QueueEventSource(_autoconv_subscribers), {
         "type": "init", "stats": dict(_autoconv_state["stats"]), "running": _autoconv_state["running"],
     }, _autoconv_state["logs"][-50:])
 

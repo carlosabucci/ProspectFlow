@@ -1,40 +1,20 @@
 """Select the HTML language without changing API values or workspace data."""
 
-import json
-from collections.abc import Mapping
-from functools import lru_cache
-from typing import Literal, cast
-
 from flask import Flask, Response, request
 
-from prospectflow.paths import PACKAGE_ROOT
+from prospectflow.application.ports.locales import LocaleCatalog
+from prospectflow.domain.locales import DEFAULT_LOCALE, parse_locale
 
-Locale = Literal["pt-BR", "en"]
-DEFAULT_LOCALE: Locale = "pt-BR"
 COOKIE_NAME = "prospectflow_locale"
 HTML_PAGES = frozenset({"index", "central_leads", "relatorio_mobile"})
 
 
-def _locale(value: str | None) -> Locale | None:
-    if value is None:
-        return None
-    variants: dict[str, Locale] = {"pt-br": "pt-BR", "en": "en"}
-    return variants.get(value.casefold())
-
-
-@lru_cache(maxsize=2)
-def messages_for(locale: Locale) -> Mapping[str, str]:
-    if locale == DEFAULT_LOCALE:
-        return {}
-    catalog = PACKAGE_ROOT / "locales" / f"{locale}.json"
-    with catalog.open(encoding="utf-8") as source:
-        return cast(dict[str, str], json.load(source))
-
-
-def register_locales(app: Flask) -> None:
+def register_locales(app: Flask, messages_for: LocaleCatalog) -> None:
     @app.context_processor
     def localized_context() -> dict[str, object]:
-        locale = _locale(request.args.get("lang")) or _locale(request.cookies.get(COOKIE_NAME))
+        locale = parse_locale(request.args.get("lang")) or parse_locale(
+            request.cookies.get(COOKIE_NAME)
+        )
         selected = locale or DEFAULT_LOCALE
         messages = messages_for(selected)
 
@@ -48,7 +28,7 @@ def register_locales(app: Flask) -> None:
         if request.endpoint not in HTML_PAGES or response.status_code != 200:
             return response
         response.vary.add("Cookie")
-        selected = _locale(request.args.get("lang"))
+        selected = parse_locale(request.args.get("lang"))
         if selected is not None:
             response.set_cookie(
                 COOKIE_NAME,
