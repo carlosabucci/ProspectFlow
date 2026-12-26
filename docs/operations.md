@@ -15,11 +15,9 @@ Use `--browser /path/to/chrome` to use an installed Chromium/Chrome executable i
 
 ## Run the original app
 
-The legacy `python server.py` entrypoint may be used in a private development setting; prefer an explicit loopback test run:
+`python server.py` listens on `127.0.0.1:5000` by default, and opens a browser. `python server.py --no-browser --port 5051` runs on a different loopback port without opening a browser. `--lan` opts in to access from another device on a trusted private network. Do not use LAN mode on a public or shared network.
 
-```bash
-python -m flask --app server run --host 127.0.0.1 --port 5000
-```
+CRM status and notes are stored in `data/logs/crm_status.json`. Back it up before edits outside the app. If a save fails or the state is unreadable, do not delete the file to make the error disappear. Stop the local app and restore a verified backup. The app keeps the existing file intact on a failed save and is designed for one process writing to the data directory.
 
 Starting Flask does not configure any external provider. Do not use production accounts or real contact data for reviews or automated tests. The example environment and credential files describe the expected local configuration. Keep `.env`, credentials, session state and workbook data out of version control. The Flask [development server documentation](https://flask.palletsprojects.com/en/stable/server/) describes why it is not a production deployment target.
 

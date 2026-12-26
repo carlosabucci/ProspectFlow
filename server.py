@@ -23,6 +23,7 @@ import webbrowser
 
 import importlib.util as ilu
 
+from prospectflow.runtime import parse_runtime_options
 from prospectflow.web import crm as crm_views
 from prospectflow.web import workbooks as workbook_views
 
@@ -2140,20 +2141,22 @@ def captcha_resolvido():
     return jsonify({"ok": True})
 
 
-# Entry point
+def main() -> None:
+    options = parse_runtime_options()
+    local_url = f"http://127.0.0.1:{options.port}"
+    print(f"ProspectFlow: {local_url}", flush=True)
+    if options.host == "0.0.0.0":
+        print("LAN mode: use only on a trusted network. This app has no built-in login.", flush=True)
+        print(f"LAN: http://{_get_local_ip()}:{options.port}", flush=True)
+
+    if options.open_browser:
+        def open_browser() -> None:
+            time.sleep(1.5)
+            webbrowser.open(local_url)
+
+        threading.Thread(target=open_browser, daemon=True).start()
+    app.run(debug=False, host=options.host, port=options.port, threaded=True)
+
+
 if __name__ == "__main__":
-    _ip = _get_local_ip()
-    print("=" * 58)
-    print("  Leads Scraper Pro — Interface Web")
-    print(f"  PC (localhost):    http://localhost:5000")
-    print(f"  Celular (Wi-Fi):   http://{_ip}:5000")
-    print(f"  Relatorio:         http://{_ip}:5000/relatorio")
-    print(f"  Central Leads:     http://{_ip}:5000/central")
-    print("=" * 58)
-
-    def _open():
-        time.sleep(1.5)
-        webbrowser.open("http://localhost:5000")
-
-    threading.Thread(target=_open, daemon=True).start()
-    app.run(debug=False, host="0.0.0.0", port=5000, threaded=True)
+    main()
