@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leads Scraper Pro</title>
+{% include "components/theme.html" %}
 <style>
 /* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -11,8 +12,8 @@ html { height: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
                "Helvetica Neue", Arial, sans-serif;
-  background: #f5f5f7;
-  color: #1d1d1f;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -23,10 +24,8 @@ body {
 /* Top Bar */
 .topbar {
   height: 52px;
-  background: rgba(255,255,255,0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 0.5px solid rgba(0,0,0,0.12);
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-line);
   display: flex;
   align-items: center;
   padding: 0 20px;
@@ -44,7 +43,7 @@ body {
   font-size: 15px;
   color: #1d1d1f;
 }
-.topbar-brand svg { color: #0071e3; }
+.topbar-brand svg { color: var(--ui-accent); }
 .tab-nav { display: flex; gap: 4px; margin-left: 8px; }
 .tab-btn {
   min-height: 32px;
@@ -58,8 +57,8 @@ body {
   cursor: pointer;
   transition: background-color .15s, color .15s;
 }
-.tab-btn.active { background: rgba(0,0,0,0.06); color: #1d1d1f; }
-.tab-btn:hover:not(.active) { background: rgba(0,0,0,0.04); color: #1d1d1f; }
+.tab-btn.active { background: var(--ui-accent-tint); color: var(--ui-accent); }
+.tab-btn:hover:not(.active) { background: var(--ui-panel); color: var(--ui-ink); }
 .tab-btn:focus-visible, .action-bar button:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .topbar-status {
@@ -91,7 +90,7 @@ body {
   width: 340px;
   flex-shrink: 0;
   background: #fff;
-  border-right: 0.5px solid rgba(0,0,0,0.1);
+  border-right: 1px solid var(--ui-line);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 12px 0 24px;
@@ -107,7 +106,7 @@ body {
   .tab-nav { order: 2; flex: 1 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
   .tab-btn { min-height: 36px; padding-inline: 4px; white-space: nowrap; }
   .layout { flex-direction: column; }
-  .sidebar { width: 100%; max-height: 36vh; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.1); }
+  .sidebar { width: 100%; max-height: min(31vh, 264px); border-right: 0; border-bottom: 1px solid var(--ui-line); }
   .main { min-height: 0; padding: 16px; }
 }
 .main::-webkit-scrollbar { width: 6px; }
@@ -420,15 +419,16 @@ select:focus, .input:focus {
   margin-bottom: 16px;
 }
 .stat-card {
-  background: white;
-  border-radius: 12px;
+  background: var(--ui-surface);
+  border-radius: var(--ui-card);
+  border: 1px solid var(--ui-line);
   padding: 12px 16px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 0 0 0.5px rgba(0,0,0,.06);
+
 }
 .stat-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #6e6e73;
+  color: var(--ui-muted);
   margin-bottom: 4px;
   display: flex;
   align-items: center;
@@ -436,7 +436,7 @@ select:focus, .input:focus {
 }
 .stat-label svg { flex-shrink: 0; }
 .stat-value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
-.stat-sub { font-size: 11px; color: #6e6e73; margin-top: 4px; }
+.stat-sub { font-size: 12px; color: var(--ui-muted); margin-top: 4px; }
 .c-blue  { color: #0071e3; }
 .c-green { color: #34c759; }
 .c-red   { color: #ff3b30; }
@@ -445,6 +445,10 @@ select:focus, .input:focus {
 .c-teal  { color: #5ac8fa; }
 .c-pink  { color: #ff2d55; }
 .c-indig { color: #5856d6; }
+
+#page-dashboard .stat-value { color: var(--ui-ink); }
+#page-dashboard .stat-card:first-child { background: var(--ui-accent-tint); border-color: #bfd6ed; }
+#page-dashboard .stat-card:first-child .stat-value { color: var(--ui-accent); }
 
 /* Action Bar */
 .action-bar {
@@ -459,17 +463,17 @@ select:focus, .input:focus {
   align-items: center;
   gap: 7px;
   padding: 9px 20px;
-  background: #0071e3;
+  background: var(--ui-accent);
   color: white;
   border: none;
   border-radius: 980px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all .15s;
+  transition: background-color .15s, color .15s, border-color .15s;
   white-space: nowrap;
 }
-.btn-primary:hover { background: #0077ed; transform: scale(1.01); }
+.btn-primary:hover { background: var(--ui-accent-hover); }
 .btn-primary:active { transform: scale(.99); }
 .btn-primary:disabled { background: #aeaeb2; cursor: not-allowed; transform: none; }
 .btn-secondary {
@@ -484,7 +488,7 @@ select:focus, .input:focus {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all .15s;
+  transition: background-color .15s, color .15s, border-color .15s;
   white-space: nowrap;
 }
 .btn-secondary:hover { background: #f5f5f7; }
@@ -515,8 +519,8 @@ select:focus, .input:focus {
 
 /* Log Terminal */
 .log-card {
-  background: #1c1c1e;
-  border-radius: 14px;
+  background: #182330;
+  border-radius: var(--ui-card);
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,.15);
   flex: 1;
@@ -530,15 +534,15 @@ select:focus, .input:focus {
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  background: #2c2c2e;
+  background: #223144;
   border-bottom: 0.5px solid rgba(255,255,255,.06);
 }
 .log-dots { display: flex; gap: 6px; }
 .log-dot { width: 11px; height: 11px; border-radius: 50%; }
-.log-title { font-size: 12px; color: #8e8e93; font-weight: 500; }
+.log-title { font-size: 12px; color: #d4deeb; font-weight: 500; }
 .btn-clear {
   font-size: 11px;
-  color: #636366;
+  color: #a9b9cb;
   background: none;
   border: none;
   cursor: pointer;
@@ -716,9 +720,9 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 .moeda-seg { margin-bottom: 0; }
 
 /* Enviar page */
-.send-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:20px; }
+.send-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; padding:0 0 16px; }
 
-.send-card { background:#fff; border-radius:14px; border:0.5px solid rgba(0,0,0,.08); padding:18px 20px; }
+.send-card { background:var(--ui-surface); border-radius:var(--ui-card); border:1px solid var(--ui-line); padding:16px 20px; }
 .send-card-title { font-size:12px; font-weight:700; color:#6e6e73; text-transform:uppercase; letter-spacing:.4px; margin-bottom:12px; }
 .channel-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:0.5px solid rgba(0,0,0,.06); }
 .channel-row:last-child { border-bottom:none; }
@@ -747,12 +751,12 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 .tmpl-input, .tmpl-textarea { width:100%; border:0.5px solid rgba(0,0,0,.15); border-radius:9px; padding:8px 10px; font-size:12px; font-family:inherit; color:#1d1d1f; background:#f9f9fb; outline:none; resize:vertical; transition:border .15s; }
 .tmpl-input:focus, .tmpl-textarea:focus { border-color:#0071e3; }
 .tmpl-textarea { min-height:70px; }
-.send-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:0 20px 16px; }
-.send-stat { background:#fff; border-radius:10px; border:0.5px solid rgba(0,0,0,.08); padding:12px 14px; text-align:center; }
-.send-stat-val { font-size:22px; font-weight:700; color:#1d1d1f; }
+.send-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 0 16px; }
+.send-stat { background:var(--ui-surface); border-radius:var(--ui-card); border:1px solid var(--ui-line); padding:12px 16px; text-align:start; }
+.send-stat-val { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ui-ink); }
 .send-stat-lbl { font-size:10px; color:#8e8e93; font-weight:600; text-transform:uppercase; letter-spacing:.3px; }
-.send-action-bar { display:flex; gap:10px; align-items:center; padding:0 20px 16px; flex-wrap:wrap; }
-.send-log-wrap { margin:0 20px 20px; border-radius:14px; overflow:hidden; }
+.send-action-bar { display:flex; gap:8px; align-items:center; padding:0 0 16px; flex-wrap:wrap; }
+.send-log-wrap { margin:0 0 20px; border-radius:var(--ui-card); overflow:hidden; }
 @media (max-width: 700px) {
   .send-grid { grid-template-columns: minmax(0, 1fr); padding: 0 0 16px; }
   .send-card { min-width: 0; padding: 16px; }
@@ -998,6 +1002,9 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
     <!-- Dashboard -->
     <div class="page active" id="page-dashboard">
+      <header class="workspace-heading">
+        <div><h1>{{ t('Painel de prospecção') }}</h1><p>{{ t('Use os filtros para ajustar a busca e acompanhe os resultados abaixo.') }}</p></div>
+      </header>
 
       <!-- Progress -->
       <div class="progress-wrap" id="progressWrap">
@@ -1115,8 +1122,8 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
     <!-- Planilhas -->
     <div class="page" id="page-planilhas">
-      <div class="files-header">
-        <div class="files-title">{{ t('Planilhas Geradas') }}</div>
+      <div class="workspace-heading">
+        <div><h2>{{ t('Planilhas Geradas') }}</h2><p>{{ t('As planilhas geradas ficam disponíveis para prévia ou download.') }}</p></div>
         <button class="btn-secondary" onclick="loadFiles()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
@@ -1138,11 +1145,12 @@ td.site-baixa { color: #34c759; font-weight: 600; }
 
     <!-- Enviar -->
     <div class="page" id="page-enviar">
+      <header class="workspace-heading"><div><h2>{{ t('Envios') }}</h2><p>{{ t('Configure seus canais e selecione as planilhas que deseja usar.') }}</p></div></header>
       <div class="send-stats-grid">
         <div class="send-stat"><div class="send-stat-val" id="ss-total">0</div><div class="send-stat-lbl">{{ t('Processados') }}</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-emails" style="color:#0071e3">0</div><div class="send-stat-lbl">Emails</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-wpp" style="color:#34c759">0</div><div class="send-stat-lbl">WhatsApp</div></div>
-        <div class="send-stat"><div class="send-stat-val" id="ss-err" style="color:#ff3b30">0</div><div class="send-stat-lbl">{{ t('Erros') }}</div></div>
+        <div class="send-stat"><div class="send-stat-val" id="ss-emails">0</div><div class="send-stat-lbl">Emails</div></div>
+        <div class="send-stat"><div class="send-stat-val" id="ss-wpp">0</div><div class="send-stat-lbl">WhatsApp</div></div>
+        <div class="send-stat"><div class="send-stat-val" id="ss-err" style="color:var(--ui-bad)">0</div><div class="send-stat-lbl">{{ t('Erros') }}</div></div>
       </div>
       <div class="send-action-bar">
         <button class="btn-primary" id="sendBtnStart" onclick="startSend()">

@@ -66,6 +66,7 @@ def verify(browser: Browser, origin: str, output: Path | None) -> None:
                     )
                 if slug == "dashboard":
                     layout = page.locator("#page-dashboard")
+                    expect(layout.get_by_role("heading", level=1)).to_be_visible()
                     expect(layout.locator(".stat-card")).to_have_count(8)
                     assert layout.locator(".stat-card, .action-bar button").evaluate_all(
                         "items => items.every(item => item.getBoundingClientRect().right <= innerWidth)"
@@ -143,10 +144,14 @@ def verify_locales(browser: Browser, origin: str, output: Path | None) -> None:
             expect(page.get_by_role("heading", name="Lead catalog")).to_be_visible()
             expect(page.locator(".pg-info")).to_have_text("Page 1 of 1 (4 leads)")
             expect(page.locator("tbody tr")).to_have_count(4)
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            if width != 1280:
+                expect(page.get_by_text("Swipe the table to see more columns.")).to_be_visible()
             if output and width == 390:
                 page.screenshot(path=output / "i18n-central-en-390.png", animations="disabled")
             page.goto(f"{origin}/relatorio", wait_until="domcontentloaded")
             expect(page.get_by_role("heading", name="Outreach report")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             page.get_by_role("link", name="Português do Brasil").click()
             expect(page.locator("html")).to_have_attribute("lang", "pt-BR")
 
