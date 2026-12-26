@@ -28,7 +28,10 @@ export default [
     plugins: { boundaries },
     settings: {
       'import/resolver': {
-        typescript: { project: ['apps/web/tsconfig.json', 'packages/**/tsconfig.json'] },
+        typescript: {
+          noWarnOnMultipleProjects: true,
+          project: ['apps/web/tsconfig.json', 'packages/**/tsconfig.json'],
+        },
         node: true,
       },
       'boundaries/elements': [

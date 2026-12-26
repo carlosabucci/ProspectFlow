@@ -219,6 +219,31 @@ importers:
         specifier: 8.77.0
         version: 8.77.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
 
+  apps/web:
+    dependencies:
+      '@prospectflow/catalog':
+        specifier: workspace:*
+        version: link:../../packages/features/catalog
+      '@prospectflow/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@prospectflow/report':
+        specifier: workspace:*
+        version: link:../../packages/features/report
+      '@prospectflow/ui-kit':
+        specifier: workspace:*
+        version: link:../../packages/ui-kit
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)
+
   packages/api-client:
     dependencies:
       '@prospectflow/contracts':
@@ -229,6 +254,38 @@ importers:
         version: 0.17.0
 
   packages/contracts: {}
+
+  packages/features/catalog:
+    dependencies:
+      '@prospectflow/api-client':
+        specifier: workspace:*
+        version: link:../../api-client
+      '@prospectflow/i18n':
+        specifier: workspace:*
+        version: link:../../i18n
+      '@prospectflow/ui-kit':
+        specifier: workspace:*
+        version: link:../../ui-kit
+    devDependencies:
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+
+  packages/features/report:
+    dependencies:
+      '@prospectflow/api-client':
+        specifier: workspace:*
+        version: link:../../api-client
+      '@prospectflow/i18n':
+        specifier: workspace:*
+        version: link:../../i18n
+      '@prospectflow/ui-kit':
+        specifier: workspace:*
+        version: link:../../ui-kit
+    devDependencies:
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
 
   packages/i18n:
     devDependencies:
