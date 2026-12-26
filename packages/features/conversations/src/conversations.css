@@ -1,0 +1,83 @@
+.conversations {
+  grid-column: 1 / -1;
+}
+.conversations-actions,
+.conversations-row,
+.conversations-dialog header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.conversations-row,
+.conversations-dialog header {
+  justify-content: space-between;
+}
+.conversations-row small {
+  display: block;
+  color: var(--ui-secondary);
+}
+.conversations-fields,
+.conversations-controls {
+  display: grid;
+  gap: 14px;
+}
+.conversations-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.conversations-controls .ui-input,
+.conversations-fields label textarea,
+.conversations-fields label .ui-input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.conversations-log,
+.conversations-dialog {
+  overflow: auto;
+}
+.conversations-log {
+  max-height: 220px;
+  overflow-wrap: anywhere;
+}
+.conversations-log time,
+.conversation-history time {
+  color: var(--ui-secondary);
+}
+.conversations-dialog {
+  width: min(660px, calc(100vw - 24px));
+  max-height: 88dvh;
+}
+.conversations-dialog .conversations-fields {
+  margin: 14px 0;
+}
+.conversations-fields[hidden] {
+  display: none;
+}
+.conversations-fields textarea {
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--ui-control-line);
+  border-radius: var(--ui-control);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: inherit;
+}
+.conversations-actions [aria-pressed='true'] {
+  background: var(--ui-accent);
+  color: var(--ui-surface);
+}
+.conversation-history {
+  list-style: none;
+  padding: 0;
+}
+.conversation-history li {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-control);
+  padding: 12px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.conversation-history blockquote {
+  margin: 0 0 8px;
+}

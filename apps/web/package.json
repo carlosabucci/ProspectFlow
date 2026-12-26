@@ -1,0 +1,27 @@
+{
+  "name": "@prospectflow/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prospectflow/ui-kit": "workspace:*",
+    "@prospectflow/i18n": "workspace:*",
+    "@prospectflow/report": "workspace:*",
+    "@prospectflow/catalog": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@prospectflow/workbooks": "workspace:*",
+    "@prospectflow/crm": "workspace:*",
+    "@prospectflow/prospecting": "workspace:*",
+    "@prospectflow/outreach": "workspace:*",
+    "@prospectflow/conversations": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

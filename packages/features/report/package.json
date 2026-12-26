@@ -1,0 +1,23 @@
+{
+  "name": "@prospectflow/report",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prospectflow/ui-kit": "workspace:*",
+    "@prospectflow/i18n": "workspace:*",
+    "@prospectflow/api-client": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "19.3.1"
+  }
+}

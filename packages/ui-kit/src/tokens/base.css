@@ -1,0 +1,48 @@
+@font-face {
+	font-family: "Geist";
+	src: url("./geist-latin-wght.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Playfair Display";
+	src: url("./playfair-display-latin-wght.woff2") format("woff2");
+	font-weight: 400 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: light;
+	--ui-motion-scale: 1;
+	--ui-bg: #ffffff;
+	--ui-surface: #ffffff;
+	--ui-panel: #f4f4f4;
+	--ui-line: #e6e6e6;
+	--ui-control-line: #8b8b8b;
+	--ui-ink: #171717;
+	--ui-secondary: #3e3e3e;
+	--ui-muted: #606060;
+	--ui-accent: #171717;
+	--ui-accent-hover: #373737;
+	--ui-accent-tint: #ededed;
+	--ui-good: #126842;
+	--ui-good-tint: #e4f6eb;
+	--ui-warn: #825206;
+	--ui-warn-tint: #fff4de;
+	--ui-bad: #a6292a;
+	--ui-bad-tint: #fcebed;
+	--ui-control: 12px;
+	--ui-card: 20px;
+	--ui-gap: 16px;
+	--ui-page-gutter: 28px;
+	--ui-rail-width: 248px;
+	--ui-font: "Geist", system-ui, sans-serif;
+	--ui-brand-font: "Playfair Display", Georgia, serif;
+	--ui-weight-regular: 450;
+	--ui-weight-label: 585;
+	--ui-weight-strong: 650;
+	--ui-weight-title: 670;
+}

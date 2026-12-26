@@ -1,0 +1,338 @@
+[
+  {
+    "endpoint": "index",
+    "path": "/",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_config",
+    "path": "/api/autoconversa/config",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_historico",
+    "path": "/api/autoconversa/historico",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_start",
+    "path": "/api/autoconversa/start",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_status",
+    "path": "/api/autoconversa/status",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_stop",
+    "path": "/api/autoconversa/stop",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "autoconversa_stream",
+    "path": "/api/autoconversa/stream",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "captcha_resolvido",
+    "path": "/api/captcha/resolvido",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "captcha_status",
+    "path": "/api/captcha/status",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "get_cities",
+    "path": "/api/cities",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "crm_get",
+    "path": "/api/crm",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "crm_update_status",
+    "path": "/api/crm/status",
+    "methods": [
+      "OPTIONS",
+      "PATCH"
+    ]
+  },
+  {
+    "endpoint": "get_data",
+    "path": "/api/data",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "enrich_cnpj_route",
+    "path": "/api/enrich/cnpj",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_completo",
+    "path": "/api/enrich/completo",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_emails",
+    "path": "/api/enrich/emails",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_redes",
+    "path": "/api/enrich/redes",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_score",
+    "path": "/api/enrich/score",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_seo",
+    "path": "/api/enrich/seo",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_site",
+    "path": "/api/enrich/site",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "enrich_telefone",
+    "path": "/api/enrich/telefone",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "list_leads",
+    "path": "/api/leads",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "leads_central",
+    "path": "/api/leads/central",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "download_lead",
+    "path": "/api/leads/download/<path:filename>",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "leads_filtros",
+    "path": "/api/leads/filtros",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "leads_historico",
+    "path": "/api/leads/historico",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "preview_lead",
+    "path": "/api/leads/preview/<path:filename>",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "send_files",
+    "path": "/api/send/files",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "send_relatorio_json",
+    "path": "/api/send/relatorio",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "send_start",
+    "path": "/api/send/start",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "send_status",
+    "path": "/api/send/status",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "send_stop",
+    "path": "/api/send/stop",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "send_stream",
+    "path": "/api/send/stream",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "start",
+    "path": "/api/start",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "status",
+    "path": "/api/status",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "stop",
+    "path": "/api/stop",
+    "methods": [
+      "OPTIONS",
+      "POST"
+    ]
+  },
+  {
+    "endpoint": "stream",
+    "path": "/api/stream",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "central_leads",
+    "path": "/central",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  },
+  {
+    "endpoint": "relatorio_mobile",
+    "path": "/relatorio",
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  }
+]

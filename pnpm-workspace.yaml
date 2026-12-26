@@ -1,0 +1,6 @@
+packages:
+  - apps/web
+  - packages/*
+  - packages/features/*
+allowBuilds:
+  esbuild: true

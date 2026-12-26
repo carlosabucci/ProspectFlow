@@ -19,7 +19,7 @@ python -m pip install .
 prospectflow-demo
 ```
 
-Open <http://127.0.0.1:5050>, choose **Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
+Open <http://127.0.0.1:5050>, choose **CRM → Planilhas**, then open or download `demo-leads.xlsx`. Open **CRM → Funil** to view the same leads by stage. The demo uses a temporary directory and four fictional leads. It does not need credentials, Playwright browser binaries, or provider accounts, and it cannot run live discovery or send messages.
 
 ## What the app does
 
@@ -37,27 +37,27 @@ From a source checkout, `python -m pip install .` installs the `prospectflow` an
 python -m pip wheel --no-deps --wheel-dir dist .
 ```
 
-The wheel bundles code, templates, translations and local UI assets. It does not include credentials, state, lead files or browser profiles. An installed app writes to `~/.prospectflow` by default; set `PROSPECTFLOW_HOME` to point it at a different local workspace. No package has been published to a registry.
+The wheel bundles Python code, the built React UI, translations and local assets. It does not include credentials, state, lead files or browser profiles. An installed app writes to `~/.prospectflow` by default; set `PROSPECTFLOW_HOME` to point it at a different local workspace. No Node installation is needed to install or run the app. No package has been published to a registry.
 
 ## Reuse the UI kit
 
-The separate `prospectflow-ui-kit` wheel provides the shared workspace shell, page headings, navigation, cards, status badges, scroll regions and chart markup. It requires Flask, but not the ProspectFlow app or its credentials. See the [kit API and installation guide](prospectflow/ui_kit/README.md).
-
-```bash
-python -m pip wheel --no-deps --wheel-dir dist ./prospectflow/ui_kit
-```
+The reusable [React UI kit](packages/ui-kit/) lives in the pnpm workspace. It provides the shared page shell, cards and other components without importing the product, Flask or provider code.
 
 ## Develop
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m scripts.check
-python -m playwright install chromium
-python -m scripts.check_browser
-python -m scripts.check_package
-npm ci
-npm run check:ui
+uv sync --locked
+uv run --locked python -m scripts.check
+uv run --locked python -m playwright install chromium
+uv run --locked python -m scripts.check_browser
+uv run --locked python -m scripts.check_package
+pnpm install --frozen-lockfile
+pnpm check:ui
+pnpm web:bundle:check
+pnpm dev demo
 ```
+
+`pnpm dev demo` builds the React UI and serves it with the read-only API on port 5050. `pnpm dev real` builds and serves both with your local workspace on port 5000. Restart the command after UI edits to rebuild.
 
 See [architecture and boundaries](docs/architecture.md), the [parity matrix](docs/parity.md), [local operations](docs/operations.md), and the [architecture decision records](docs/adr/README.md).
 

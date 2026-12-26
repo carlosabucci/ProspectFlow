@@ -1,0 +1,20 @@
+[data-ui-theme='dark'] {
+  color-scheme: dark;
+  --ui-bg: #151515;
+  --ui-surface: #1c1c1c;
+  --ui-panel: #252525;
+  --ui-line: #434343;
+  --ui-control-line: #9e9e9e;
+  --ui-ink: #f6f6f6;
+  --ui-secondary: #dbdbdb;
+  --ui-muted: #b9b9b9;
+  --ui-accent: #f2f2f2;
+  --ui-accent-hover: #d5d5d5;
+  --ui-accent-tint: #363636;
+  --ui-good: #a4efd1;
+  --ui-good-tint: #213b31;
+  --ui-warn: #fce197;
+  --ui-warn-tint: #3d301f;
+  --ui-bad: #ffc6c9;
+  --ui-bad-tint: #45272b;
+}

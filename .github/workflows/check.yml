@@ -1,4 +1,4 @@
-name: Python checks
+name: Workspace checks
 
 on:
   push:
@@ -8,6 +8,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
 
 jobs:
   check:
@@ -25,12 +28,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m scripts.check
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked python -m scripts.check
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -41,11 +44,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: python -m pip install -r requirements.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m scripts.check_browser
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: uv run --locked --no-dev python -m playwright install --with-deps chromium
+      - run: uv run --locked --no-dev python -m scripts.check_browser
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -56,9 +61,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: python -m scripts.check_package
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+      - run: uv run --locked --no-dev python -m playwright install --with-deps chromium
+      - run: uv run --locked --no-dev python -m scripts.check_package --browser
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -66,9 +73,51 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run check:ui
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:ui
+      - run: pnpm web:bundle:check
+
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build:storybook
+      - run: pnpm test:storybook
+
+  react-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test

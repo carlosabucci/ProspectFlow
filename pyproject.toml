@@ -10,15 +10,24 @@ readme = "README.md"
 requires-python = ">=3.10"
 dynamic = ["dependencies"]
 
+[dependency-groups]
+dev = [
+    "import-linter>=2.11,<3",
+    "mypy==2.5.0",
+    "ruff==0.17.8",
+]
+
 [project.scripts]
 prospectflow = "prospectflow.cli:main"
 prospectflow-demo = "prospectflow.cli:demo"
 
 [tool.setuptools]
 py-modules = ["server"]
+package-dir = {"" = "apps/api/src"}
 include-package-data = false
 
 [tool.setuptools.packages.find]
+where = ["apps/api/src"]
 include = ["prospectflow*", "core"]
 namespaces = false
 
@@ -26,11 +35,16 @@ namespaces = false
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-prospectflow = ["templates/*.html", "templates/components/*.html", "locales/*.json", "static/css/*.css", "static/js/*.js", "static/brand/*.svg"]
-"prospectflow.ui_kit.prospectflow_ui_kit" = ["templates/pf_ui/*.html", "static/*.css", "static/*.woff2", "static/*.txt"]
+prospectflow = ["static/web/*.html", "static/web/assets/*", "static/web/licenses/*"]
 
 [tool.ruff]
-extend-exclude = ["prospectflow/app.py"]
+src = ["apps/api/src", "."]
+# The moved worker and browser-provider bodies are checked in follow-up cuts.
+extend-exclude = [
+    "apps/api/src/prospectflow/infrastructure/jobs/*.py",
+    "apps/api/src/prospectflow/infrastructure/providers/whatsapp_sender.py",
+    "apps/api/src/prospectflow/infrastructure/providers/enrichment.py",
+]
 target-version = "py310"
 line-length = 100
 
@@ -38,12 +52,32 @@ line-length = 100
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 
 [tool.mypy]
-exclude = ["^prospectflow/app[.]py$"]
+exclude = [
+    "^apps/api/src/prospectflow/infrastructure/jobs/[^/]+[.]py$",
+    "^apps/api/src/prospectflow/infrastructure/providers/(whatsapp_sender|enrichment)[.]py$",
+]
 python_version = "3.10"
-files = ["scripts", "tests", "prospectflow"]
+files = ["scripts", "apps/api/tests", "apps/api/src/prospectflow"]
+mypy_path = "apps/api/src"
 strict = true
 follow_imports = "silent"
 
 [[tool.mypy.overrides]]
 module = "openpyxl.*"
 ignore_missing_imports = true
+
+[tool.importlinter]
+root_packages = ["prospectflow", "core"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Composition wires independent HTTP and infrastructure adapters over application and domain"
+type = "layers"
+containers = ["prospectflow"]
+layers = ["app", "bootstrap", "interfaces | infrastructure", "application", "domain"]
+
+[[tool.importlinter.contracts]]
+name = "Application and domain must not import framework, provider or unlayered runtime code"
+type = "forbidden"
+source_modules = ["prospectflow.application", "prospectflow.domain"]
+forbidden_modules = ["core", "flask", "werkzeug", "openpyxl", "requests", "playwright", "prospectflow.paths", "prospectflow.cli", "prospectflow.demo"]

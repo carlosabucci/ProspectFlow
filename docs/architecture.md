@@ -19,16 +19,16 @@ flowchart LR
 
 | Path | Responsibility |
 | --- | --- |
-| `prospectflow/app.py` (legacy `server.py` shim) | Flask route registration, worker orchestration, in-memory progress, path configuration |
-| `prospectflow/web/` | Workbook and CRM HTTP response adapters |
-| `prospectflow/storage/` | CRM JSON persistence without Flask imports |
-| `core/discovery.py`, `core/scraper.py`, `core/enricher.py` | Catalog, discovery and enrichment |
-| `core/lead_scorer.py` | Lead scoring |
-| `core/email_generator.py`, `core/email_sender.py`, `core/whatsapp.py` | Outreach content and provider adapters; not exercised offline |
-| `prospectflow/templates/` | Product views, shared workspace configuration and translation wiring |
-| `prospectflow/static/` | Feature-specific styles, ES modules, event bindings and SSE presentation |
-| `prospectflow/ui_kit/` | Standalone Flask distribution: workspace shell, Jinja macros, shared tokens and local fonts |
-| `scripts/demo.py`, `scripts/capture_demo.py`, `tests/` | Demo allowlist and capture, reproducible fixtures, characterization |
+| `apps/api/src/prospectflow/bootstrap/server.py` (legacy `server.py` shim) | Flask route registration, worker orchestration, in-memory progress, path configuration |
+| `apps/api/src/prospectflow/interfaces/http/` | Workbook and CRM HTTP response adapters |
+| `apps/api/src/prospectflow/infrastructure/storage/` | CRM JSON persistence without Flask imports |
+| `apps/api/src/core/discovery.py`, `apps/api/src/core/scraper.py`, `apps/api/src/core/enricher.py` | Catalog, discovery and enrichment |
+| `apps/api/src/core/lead_scorer.py` | Lead scoring |
+| `apps/api/src/core/email_generator.py`, `apps/api/src/core/email_sender.py`, `apps/api/src/core/whatsapp.py` | Outreach content and provider adapters; not exercised offline |
+| `apps/web/src/`, `packages/features/` | React application composition and isolated workspace views |
+| `apps/api/src/prospectflow/static/web/` | Reproducible Vite bundle shipped in the Python wheel |
+| `packages/ui-kit/`, `packages/i18n/` | Shared React components, tokens and translations |
+| `scripts/demo.py`, `scripts/capture_demo.py`, `apps/api/tests/` | Demo allowlist and capture, reproducible fixtures, characterization |
 
 The measured baseline at `6c755f9`: 41 Flask route declarations; `server.py` has 2,300 lines and the dashboard template has 2,759. The tests start at behavior boundaries rather than asserting on this layout.
 

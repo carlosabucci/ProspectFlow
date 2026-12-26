@@ -4,20 +4,20 @@ ProspectFlow is a local Flask workspace for lead research, exports and CRM. Use 
 
 ## Where things live
 
-- `prospectflow/app.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
-- `prospectflow/web/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
-- `prospectflow/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
-- `core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
-- `prospectflow/templates/` and `prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
-- `prospectflow/ui_kit/`: installable Jinja shell and visual primitives. Do not import product code here.
-- `scripts/`: checks and the isolated demo. `tests/` holds HTTP and storage characterization with temporary fixtures.
+- `apps/api/src/prospectflow/bootstrap/server.py` (with a `server.py` compatibility entrypoint): composition, route registration, legacy worker state and entrypoint. It is the contract surface, not the place for new domain logic.
+- `apps/api/src/prospectflow/interfaces/http/`: workbook and CRM HTTP adapters. Pass filesystem paths from the entrypoint.
+- `apps/api/src/prospectflow/infrastructure/storage/`: local persistence. Do not import Flask, web adapters, or `server` here.
+- `apps/api/src/core/`: existing discovery, enrichment, scoring and external-provider code. Do not import `server` or `templates` from core.
+- `apps/api/src/prospectflow/templates/` and `apps/api/src/prospectflow/static/`: browser views and feature behavior. Treat route methods, payloads and `data-*` values as contracts.
+- `packages/ui-kit/`: shared React shell and visual primitives. Do not import product code here.
+- `scripts/`: checks and the isolated demo. `apps/api/tests/` holds HTTP and storage characterization with temporary fixtures.
 - `docs/`: architecture, parity evidence, operations and decisions.
 
 ## Checks
 
-- Install: `python -m pip install -r requirements-dev.txt`
-- Python: `python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
-- Frontend: `npm ci` and `npm run check:ui` (warnings fail the build). Run `python -m scripts.check_browser` with Chromium and `python -m scripts.check_package` for both wheel targets.
+- Install development dependencies: `uv sync --locked`. Legacy checkout installs using pip still work.
+- Python: `uv run --locked python -m scripts.check` (lint, format, types, tests, compilation and dependency consistency).
+- Frontend: `pnpm install --frozen-lockfile` and `pnpm check:ui` (warnings fail the build). Run `uv run --locked python -m scripts.check_browser` with Chromium and `uv run --locked python -m scripts.check_package` for both wheel targets.
 - See `docs/ui.md` for the fixture, visual plan and capture commands.
 - Local development: `python server.py --no-browser`. Loopback by default; use `--lan` only on a trusted network.
 - Demo: `python -m scripts.demo`, localhost only; do not invoke external integrations in tests or capture media from real contacts.

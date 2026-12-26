@@ -1,0 +1,178 @@
+.file-card {
+	background: white;
+	border-radius: 12px;
+	padding: 14px 18px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	box-shadow:
+		0 1px 3px rgba(0, 0, 0, 0.06),
+		0 0 0 0.5px rgba(0, 0, 0, 0.06);
+	transition: box-shadow calc(0.2s * var(--ui-motion-scale));
+	cursor: default;
+}
+.file-card:hover {
+	box-shadow:
+		0 2px 8px rgba(0, 0, 0, 0.1),
+		0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+.file-icon {
+	color: #34c759;
+	flex-shrink: 0;
+}
+.file-info {
+	flex: 1;
+	min-width: 0;
+}
+.file-name {
+	font-weight: 600;
+	font-size: 13px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.file-meta {
+	font-size: 11px;
+	color: var(--ui-muted);
+	margin-top: 2px;
+	display: flex;
+	gap: 12px;
+}
+.file-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 600;
+	flex-shrink: 0;
+}
+.badge-leads {
+	background: rgba(0, 113, 227, 0.1);
+	color: var(--ui-accent);
+}
+.file-actions {
+	display: flex;
+	gap: 6px;
+	flex-shrink: 0;
+}
+.btn-icon {
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	border: 0.5px solid rgba(0, 0, 0, 0.1);
+	background: white;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ui-ink);
+	transition:
+		background-color calc(0.15s * var(--ui-motion-scale)),
+		border-color calc(0.15s * var(--ui-motion-scale)),
+		color calc(0.15s * var(--ui-motion-scale));
+}
+.btn-icon:hover {
+	background: var(--ui-panel);
+}
+.btn-icon.download {
+	color: var(--ui-accent);
+	border-color: var(--ui-line);
+	background: var(--ui-panel);
+}
+.btn-icon.download:hover {
+	background: var(--ui-accent-tint);
+}
+
+/* Native dialogs for spreadsheets and outreach. */
+.modal-backdrop {
+	padding: 0;
+	max-width: min(960px, calc(100vw - 24px));
+	max-height: 90dvh;
+	width: 100%;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-card);
+}
+.modal-backdrop::backdrop {
+	background: rgba(0, 0, 0, 0.4);
+}
+.modal {
+	background: var(--ui-panel);
+	border-radius: 18px;
+	width: 100%;
+	max-width: 960px;
+	max-height: 90vh;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+	overflow: hidden;
+}
+.modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 18px 24px;
+	background: white;
+	border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+}
+.modal-title {
+	font-weight: 700;
+	font-size: 16px;
+}
+.modal-sub {
+	font-size: 12px;
+	color: var(--ui-muted);
+	margin-top: 2px;
+}
+.btn-close {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: none;
+	background: rgba(0, 0, 0, 0.07);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ui-secondary);
+	transition: background calc(0.15s * var(--ui-motion-scale));
+}
+.btn-close:hover {
+	background: rgba(0, 0, 0, 0.12);
+}
+.modal-body {
+	flex: 1;
+	overflow: auto;
+	padding: 0;
+}
+
+.workbook-panel table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+.workbook-panel thead {
+	background: white;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.workbook-panel thead th {
+	padding: 10px 12px;
+	text-align: left;
+	font-size: 10px;
+	font-weight: 700;
+	color: var(--ui-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+	white-space: nowrap;
+}
+.workbook-panel td { padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--ui-line); }
+.workbook-panel .table-wrap { max-height: 64vh; overflow: auto; }
+@media (max-width: 560px) {
+  .workbook-panel .file-card { padding: 12px; gap: 8px; flex-wrap: wrap; }
+  .workbook-panel .file-meta { gap: 6px; flex-wrap: wrap; }
+  .workbook-panel .file-actions { margin-inline-start: auto; }
+}
