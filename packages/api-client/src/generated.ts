@@ -79,6 +79,50 @@ export interface components {
       retype?: boolean;
       retype_prioridades?: Array<string>;
     };
+    OutreachFile: { name: string; path: string; dir: string };
+    OutreachStats: { total: number; emails: number; whatsapp: number; errors: number };
+    OutreachTemplates: { email_subject?: string; email_body?: string; wpp_body?: string };
+    OutreachStart: {
+      files: Array<string>;
+      channels: Array<string>;
+      project?: string;
+      priorities?: Array<string>;
+      max_sends?: number;
+      templates?: components['schemas']['OutreachTemplates'];
+      auto_conversa?: boolean;
+      ac_modelo?: string;
+      ac_intervalo?: number;
+      ac_pausa?: number;
+      limite_diario?: number;
+      delay_min?: number;
+      delay_max?: number;
+      pausa_a_cada?: number;
+      pausa_duracao?: number;
+      nichos_filtro?: Array<string>;
+      cidades_filtro?: Array<string>;
+      ac_ollama_url?: string;
+    };
+    ConversationConfiguration: {
+      nome_agente?: string;
+      empresa?: string;
+      objetivo?: string;
+      regras_extras?: string;
+      servicos?: string;
+      system_prompt_custom?: string;
+    };
+    ConversationStats: { respondidos: number; bots_ignorados: number; sem_interesse: number };
+    ConversationHistoryEntry: {
+      nome?: string;
+      nicho?: string;
+      cidade?: string;
+      numero?: string;
+      status?: string;
+      ultima_ts?: string;
+      ultima_de?: string;
+      ultima_msg?: string;
+      total_eles?: number;
+      total_nos?: number;
+    };
   };
 }
 export interface operations {
@@ -92,45 +136,72 @@ export interface operations {
   autoconversa_config: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': components['schemas']['ConversationConfiguration'] } };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
   autoconversa_config_post: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: {
+      content: { 'application/json': components['schemas']['ConversationConfiguration'] };
+    };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   autoconversa_historico: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: {
+          'application/json': {
+            total: number;
+            conversas: Array<components['schemas']['ConversationHistoryEntry']>;
+          };
+        };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
   autoconversa_start: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: {
+      content: {
+        'application/json': {
+          modelo?: string;
+          intervalo?: number;
+          pausa?: number;
+          ollama_url?: string;
+        };
+      };
+    };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean; modelo: string; intervalo: number } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   autoconversa_status: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: {
+          'application/json': {
+            running: boolean;
+            modelo: string;
+            intervalo: number;
+            stats: components['schemas']['ConversationStats'];
+          };
+        };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
   autoconversa_stop: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   autoconversa_stream: {
@@ -328,7 +399,9 @@ export interface operations {
   send_files: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: { 'application/json': { files: Array<components['schemas']['OutreachFile']> } };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
@@ -341,24 +414,32 @@ export interface operations {
   };
   send_start: {
     parameters: { query?: never; path?: never };
-    requestBody?: { content: { 'application/json': { [key: string]: unknown } } };
+    requestBody?: { content: { 'application/json': components['schemas']['OutreachStart'] } };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   send_status: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
+      200: {
+        content: {
+          'application/json': {
+            running: boolean;
+            stats: components['schemas']['OutreachStats'];
+            progress: components['schemas']['ProspectingProgress'];
+          };
+        };
+      };
       default: { content: { 'application/json': { [key: string]: unknown } } };
     };
   };
   send_stop: {
     parameters: { query?: never; path?: never };
     responses: {
-      200: { content: { 'application/json': { [key: string]: unknown } } };
-      default: { content: { 'application/json': { [key: string]: unknown } } };
+      200: { content: { 'application/json': { ok: boolean } } };
+      default: { content: { 'application/json': components['schemas']['Error'] } };
     };
   };
   send_stream: {

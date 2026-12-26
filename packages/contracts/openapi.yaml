@@ -58,8 +58,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/ConversationConfiguration"
                 }
               }
             }
@@ -86,7 +85,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }
@@ -96,8 +102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -107,8 +112,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/ConversationConfiguration"
               }
             }
           }
@@ -126,7 +130,21 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "conversas": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConversationHistoryEntry"
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "conversas"
+                  ]
                 }
               }
             }
@@ -155,7 +173,22 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "modelo": {
+                      "type": "string"
+                    },
+                    "intervalo": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "modelo",
+                    "intervalo"
+                  ]
                 }
               }
             }
@@ -165,8 +198,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -177,7 +209,21 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "properties": {
+                  "modelo": {
+                    "type": "string"
+                  },
+                  "intervalo": {
+                    "type": "integer"
+                  },
+                  "pausa": {
+                    "type": "integer"
+                  },
+                  "ollama_url": {
+                    "type": "string"
+                  }
+                },
+                "required": []
               }
             }
           }
@@ -194,7 +240,26 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "modelo": {
+                      "type": "string"
+                    },
+                    "intervalo": {
+                      "type": "integer"
+                    },
+                    "stats": {
+                      "$ref": "#/components/schemas/ConversationStats"
+                    }
+                  },
+                  "required": [
+                    "running",
+                    "modelo",
+                    "intervalo",
+                    "stats"
+                  ]
                 }
               }
             }
@@ -223,7 +288,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }
@@ -233,8 +305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1226,7 +1297,17 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OutreachFile"
+                      }
+                    }
+                  },
+                  "required": [
+                    "files"
+                  ]
                 }
               }
             }
@@ -1283,7 +1364,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }
@@ -1293,8 +1381,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1304,8 +1391,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/OutreachStart"
               }
             }
           }
@@ -1322,7 +1408,22 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "stats": {
+                      "$ref": "#/components/schemas/OutreachStats"
+                    },
+                    "progress": {
+                      "$ref": "#/components/schemas/ProspectingProgress"
+                    }
+                  },
+                  "required": [
+                    "running",
+                    "stats",
+                    "progress"
+                  ]
                 }
               }
             }
@@ -1351,7 +1452,14 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }
@@ -1361,8 +1469,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -2069,6 +2176,220 @@
           "cidades",
           "nichos"
         ]
+      },
+      "OutreachFile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path",
+          "dir"
+        ]
+      },
+      "OutreachStats": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "emails": {
+            "type": "integer"
+          },
+          "whatsapp": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "emails",
+          "whatsapp",
+          "errors"
+        ]
+      },
+      "OutreachTemplates": {
+        "type": "object",
+        "properties": {
+          "email_subject": {
+            "type": "string"
+          },
+          "email_body": {
+            "type": "string"
+          },
+          "wpp_body": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "OutreachStart": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project": {
+            "type": "string"
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_sends": {
+            "type": "integer"
+          },
+          "templates": {
+            "$ref": "#/components/schemas/OutreachTemplates"
+          },
+          "auto_conversa": {
+            "type": "boolean"
+          },
+          "ac_modelo": {
+            "type": "string"
+          },
+          "ac_intervalo": {
+            "type": "integer"
+          },
+          "ac_pausa": {
+            "type": "integer"
+          },
+          "limite_diario": {
+            "type": "integer"
+          },
+          "delay_min": {
+            "type": "integer"
+          },
+          "delay_max": {
+            "type": "integer"
+          },
+          "pausa_a_cada": {
+            "type": "integer"
+          },
+          "pausa_duracao": {
+            "type": "integer"
+          },
+          "nichos_filtro": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cidades_filtro": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ac_ollama_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "files",
+          "channels"
+        ]
+      },
+      "ConversationConfiguration": {
+        "type": "object",
+        "properties": {
+          "nome_agente": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "objetivo": {
+            "type": "string"
+          },
+          "regras_extras": {
+            "type": "string"
+          },
+          "servicos": {
+            "type": "string"
+          },
+          "system_prompt_custom": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "ConversationStats": {
+        "type": "object",
+        "properties": {
+          "respondidos": {
+            "type": "integer"
+          },
+          "bots_ignorados": {
+            "type": "integer"
+          },
+          "sem_interesse": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "respondidos",
+          "bots_ignorados",
+          "sem_interesse"
+        ]
+      },
+      "ConversationHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "nicho": {
+            "type": "string"
+          },
+          "cidade": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ultima_ts": {
+            "type": "string"
+          },
+          "ultima_de": {
+            "type": "string"
+          },
+          "ultima_msg": {
+            "type": "string"
+          },
+          "total_eles": {
+            "type": "integer"
+          },
+          "total_nos": {
+            "type": "integer"
+          }
+        },
+        "required": []
       }
     }
   }
