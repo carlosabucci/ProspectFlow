@@ -23,6 +23,7 @@ import webbrowser
 
 import importlib.util as ilu
 
+from prospectflow.bootstrap.catalog import build_catalog
 from prospectflow.bootstrap.crm import build_crm
 from prospectflow.bootstrap.workbooks import build_workbooks
 from prospectflow.domain.prospecting.contact import classificar_telefone as _classificar_numero
@@ -32,6 +33,7 @@ from prospectflow.paths import CODE_ROOT, PACKAGE_ROOT, workspace_root
 from prospectflow.interfaces.http.locales import register_locales
 from prospectflow.ui_kit.prospectflow_ui_kit import register_ui_kit
 from prospectflow.interfaces.cli.options import RuntimeOptions, parse_runtime_options
+from prospectflow.interfaces.http import catalog as catalog_views
 from prospectflow.interfaces.http import crm as crm_views
 from prospectflow.interfaces.http import workbooks as workbook_views
 from prospectflow.interfaces.http.events import event_response
@@ -619,137 +621,18 @@ def leads_historico():
     return jsonify({"historico": historico, "total": len(historico), "hoje": hoje_count})
 
 
+def _catalog():
+    return build_catalog(LEADS_DIR, BASE_DIR, lambda: _carregar_log_envios().get("whatsapp", {}).keys())
+
+
 @app.route("/api/leads/central")
 def leads_central():
-    """Agrega leads de TODOS os arquivos xlsx com filtros opcionais."""
-    import openpyxl as _opx
-
-    filtro_nicho    = request.args.get("nicho",    "").lower()
-    filtro_cidade   = request.args.get("cidade",   "").lower()
-    filtro_prio     = request.args.get("prio",     "")
-    filtro_status   = request.args.get("status",   "")
-    filtro_tipo_tel = request.args.get("tipo_tel", "")
-    try:
-        page_num = int(request.args.get("page", 1))
-        per_page = int(request.args.get("per", 50))
-        if page_num < 1 or per_page < 1:
-            raise ValueError("Pagination values must be positive")
-    except ValueError:
-        return jsonify({"error": "Página e tamanho da página devem ser inteiros positivos"}), 400
-
-    log = _carregar_log_envios()
-    ja_enviados_wa = set(log.get("whatsapp", {}).keys())
-
-    todos = []
-    arquivos = list(sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True))
-    arquivos += list(sorted(BASE_DIR.glob("*.xlsx"),  key=lambda x: x.stat().st_mtime, reverse=True))
-    arquivos_vistos = set()
-
-    for path in arquivos:
-        if path.name in arquivos_vistos:
-            continue
-        arquivos_vistos.add(path.name)
-        try:
-            wb = _opx.load_workbook(str(path), read_only=True, data_only=True)
-            ws = wb["Leads"]
-            hdrs = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
-            col_nome   = hdrs.get("Nome",         1)
-            col_nicho  = hdrs.get("Nicho",        2)
-            col_cidade = hdrs.get("Cidade",       3)
-            col_prio   = hdrs.get("Prioridade",   7)
-            col_email  = hdrs.get("Email",        10)
-            col_wpp    = hdrs.get("WhatsApp",     11)
-            col_senv   = hdrs.get("Status Envio", None)
-            col_tipo   = hdrs.get("Tipo Tel",     None)
-            col_wstat  = hdrs.get("WA Status",    None)
-
-            for row in range(2, ws.max_row + 1):
-                nome = ws.cell(row, col_nome).value
-                if not nome:
-                    continue
-                wpp_raw  = str(ws.cell(row, col_wpp  ).value or "").strip()
-                nicho    = str(ws.cell(row, col_nicho ).value or "")
-                cidade   = str(ws.cell(row, col_cidade).value or "")
-                prio     = str(ws.cell(row, col_prio  ).value or "")
-                email    = str(ws.cell(row, col_email ).value or "").strip()
-                status   = str(ws.cell(row, col_senv  ).value or "") if col_senv  else ""
-                tipo_tel = str(ws.cell(row, col_tipo  ).value or "") if col_tipo  else _classificar_numero(wpp_raw) if wpp_raw else ""
-                wa_stat  = str(ws.cell(row, col_wstat ).value or "") if col_wstat else ""
-
-                num_d = re.sub(r"\D", "", wpp_raw)
-                if num_d and not num_d.startswith("55"):
-                    num_d = "55" + num_d
-                ja_enviou_wa = num_d in ja_enviados_wa if num_d else False
-
-                if filtro_nicho  and filtro_nicho  not in nicho.lower():   continue
-                if filtro_cidade and filtro_cidade not in cidade.lower():   continue
-                if filtro_prio   and filtro_prio   not in prio:             continue
-                if filtro_tipo_tel and filtro_tipo_tel != tipo_tel.lower(): continue
-                if filtro_status == "enviado"     and not (ja_enviou_wa or "enviado" in status.lower()): continue
-                if filtro_status == "nao_enviado" and (ja_enviou_wa or "enviado" in status.lower()):     continue
-
-                todos.append({
-                    "nome":      str(nome),
-                    "nicho":     nicho,
-                    "cidade":    cidade,
-                    "prio":      prio,
-                    "email":     email,
-                    "wpp":       wpp_raw,
-                    "tipo_tel":  tipo_tel,
-                    "wa_stat":   wa_stat,
-                    "status":    status,
-                    "enviado":   ja_enviou_wa or "enviado" in status.lower(),
-                    "arquivo":   path.name,
-                })
-            wb.close()
-        except Exception:
-            pass
-
-    total = len(todos)
-    inicio = (page_num - 1) * per_page
-    pagina = todos[inicio: inicio + per_page]
-    return jsonify({"leads": pagina, "total": total, "page": page_num, "per": per_page,
-                    "pages": max(1, (total + per_page - 1) // per_page)})
+    return catalog_views.central(_catalog())
 
 
 @app.route("/api/leads/filtros")
 def leads_filtros():
-    """Retorna nichos, cidades e prioridades disponíveis."""
-    import openpyxl as _opx
-    arquivos_param = request.args.getlist("arquivo")
-
-    nichos   = set()
-    cidades  = set()
-    prios    = set()
-    todos_arqs = list(sorted(LEADS_DIR.glob("*.xlsx"), key=lambda x: x.stat().st_mtime, reverse=True))
-    todos_arqs+= list(sorted(BASE_DIR.glob("*.xlsx"),  key=lambda x: x.stat().st_mtime, reverse=True))
-
-    for path in todos_arqs:
-        if arquivos_param and path.name not in arquivos_param:
-            continue
-        try:
-            wb = _opx.load_workbook(str(path), read_only=True, data_only=True)
-            ws = wb["Leads"]
-            hdrs = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
-            col_nicho  = hdrs.get("Nicho",      2)
-            col_cidade = hdrs.get("Cidade",     3)
-            col_prio   = hdrs.get("Prioridade", 7)
-            for row in range(2, ws.max_row + 1):
-                n = ws.cell(row, col_nicho ).value
-                c = ws.cell(row, col_cidade).value
-                p = ws.cell(row, col_prio  ).value
-                if n: nichos.add(str(n))
-                if c: cidades.add(str(c))
-                if p: prios.add(str(p))
-            wb.close()
-        except Exception:
-            pass
-
-    return jsonify({
-        "nichos":  sorted(nichos),
-        "cidades": sorted(cidades),
-        "prios":   sorted(prios),
-    })
+    return catalog_views.facets(_catalog())
 
 
 @app.route("/central")
