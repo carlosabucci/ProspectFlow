@@ -1,5 +1,3 @@
-![carlosabucci/ProspectFlow](docs/repo-card.svg)
-
 # ProspectFlow
 
 ProspectFlow is a Flask workspace for finding local businesses, reviewing lead data, exporting spreadsheets, and tracking follow-ups. The interface opens in Brazilian Portuguese. Use PT or EN in the workspace navigation to switch to English or back.
